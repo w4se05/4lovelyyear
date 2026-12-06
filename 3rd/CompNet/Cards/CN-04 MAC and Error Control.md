@@ -1,13 +1,13 @@
 ---
 course: Computer Networks
-source: "[[04-Data-Link-MAC-Error-Control]]"
+source: "[[CN 04 Data Link MAC and Error Control]]"
 ---
 #flashcards/cn/04-mac-error
 
 # CN-04 Data Link Layer: Medium Access and Error Control — Cards (script 05)
 
 > [!info] How to use
-> Fill every ✍️ answer from memory first (CRC on paper!), then check in [[04-Data-Link-MAC-Error-Control|CN-04]] or script 05. Plan: [[00 CompNet Plan]]
+> Fill every ✍️ answer from memory first (CRC on paper!), then check in [[CN 04 Data Link MAC and Error Control|CN-04]] or script 05. Plan: [[00 CompNet Plan]]
 
 ## Medium access
 
@@ -31,7 +31,7 @@ Why collision avoidance (CSMA/CA) in WLANs?::Collisions cannot be detected relia
 
 DIFS and SIFS?::DIFS (about 50 µs): the medium must be idle this long before a station sends. SIFS (about 10 µs): the receiver waits this long before sending the ACK.
 
-CSMA/CA backoff?::Random value between minimum and maximum contention window × slot time; the counter pauses while the medium is busy and continues after an idle DIFS.
+CSMA/CA backoff?::$\text{random value between min. and max. contention window} \times \text{slot time}$; the counter pauses while the medium is busy and continues after an idle DIFS.
 
 MACA idea?::Sender and receiver first exchange RTS and CTS control frames that announce how long the medium will be occupied, so all stations (also hidden ones) learn about the transmission.
 
@@ -53,13 +53,13 @@ Typical BER: radio, Ethernet, fiber?::Radio link 10^-3 to 10^-4; Ethernet 10^-9 
 
 Single-bit errors or burst errors — which are more common?::Burst errors (consecutive bit errors).
 
-Codeword structure n, m, r?::n = m + r bits: m payload bits and r > 0 checksum bits.
+Codeword structure $n$, $m$, $r$?::$n = m + r$ bits: $m$ payload bits and $r > 0$ checksum bits.
 
 Hamming distance of a code?::The minimum number of differing bits between two valid codewords.
 
-Hamming distance needed to detect k errors / correct k errors?::Detect k errors: d = k + 1. Correct k errors: d = 2k + 1.
+Hamming distance needed to detect $k$ errors / correct $k$ errors?::Detect $k$ errors: $d = k + 1$. Correct $k$ errors: $d = 2k + 1$.
 
-1-D parity on 7-bit characters: Hamming distance and capability?::d = 2: detects 1-bit errors (any odd number of errors), corrects none.
+1-D parity on 7-bit characters: Hamming distance and capability?::$d = 2$: detects 1-bit errors (any odd number of errors), corrects none.
 
 What does 2-D parity detect?::All 1-, 2- and 3-bit errors and most 4-bit errors.
 
@@ -73,22 +73,22 @@ Which CRC does Ethernet use?::CRC-32.
 
 Error detection + retransmission vs. forward error correction?::Detection is cheaper on fairly reliable links; FEC (e.g. Hamming code) is cheaper on error-prone links like wireless because it saves retransmissions.
 
-Code with only 0000000000, 0000011111, 1111100000, 1111111111: distance, detect, correct?::d = 5: detects up to 4, corrects up to 2 bit errors.
+Code with only 0000000000, 0000011111, 1111100000, 1111111111: distance, detect, correct?::$d = 5$: detects up to 4, corrects up to 2 bit errors.
 
 ## Understanding — write your own answers ✍️
 
-✍️ Compute the CRC checksum for payload 10101 with generator x^5 + x^2 + 1. What is the transmitted frame?
+✍️ Compute the CRC checksum for payload 10101 with generator $x^5 + x^2 + 1$. What is the transmitted frame?
 ?
-✍️ your answer (paper, XOR division) — then check [[04-Data-Link-MAC-Error-Control|CN-04]] gold example 1
+✍️ your answer (paper, XOR division) — then check [[CN 04 Data Link MAC and Error Control|CN-04]] gold example 1
 
 ✍️ Explain the hidden terminal problem and how RTS/CTS solves it.
 ?
-✍️ your answer — then check [[04-Data-Link-MAC-Error-Control|CN-04]]
+✍️ your answer — then check [[CN 04 Data Link MAC and Error Control|CN-04]]
 
 ✍️ Which requirements must a code fulfil to detect and to correct errors? (self-check question)
 ?
-✍️ your answer — then check [[04-Data-Link-MAC-Error-Control|CN-04]]
+✍️ your answer — then check [[CN 04 Data Link MAC and Error Control|CN-04]]
 
 ✍️ Which performance can ALOHA, CSMA variants and contention-free MAC achieve, and when is which preferable? (self-check question)
 ?
-✍️ your answer — then check [[04-Data-Link-MAC-Error-Control|CN-04]]
+✍️ your answer — then check [[CN 04 Data Link MAC and Error Control|CN-04]]

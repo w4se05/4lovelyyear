@@ -1,0 +1,141 @@
+---
+title: "Statistics exam practice"
+author: "Phuc"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    number_sections: true
+---
+
+```{r setup, include=FALSE}
+# Knit this file once at the start of the exam to check that everything works (Ctrl+Shift+K).
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, comment = "#>")
+set.seed(123)                       # use the seed the task gives, otherwise any fixed seed
+```
+
+```{=html}
+<!--
+Workflow per subtask (keep it this way, it is where the points are):
+  1. One chunk of code that creates every object it uses (the file must knit top to bottom).
+  2. Print the result with a name: c(exact = ..., clt = ...).
+  3. Write 1-3 sentences: the number in words, the model or assumption, the interpretation.
+Checklist before handing in: knit works, every task has a sentence, plots have title + axis labels + units.
+-->
+```
+
+# Question 1: Probability
+
+## (a) Model and data
+
+```{r q1a}
+d<-data(Titanic)
+tab   <- Titanic[, "Male", "Adult", ]   # change the slice for the task (dims: Class, Sex, Age, Survived)
+N     <- sum(tab)
+S     <- sum(tab[, "Yes"])
+p_hat <- S / N
+c(N = N, S = S, p_hat = p_hat)
+```
+
+**Answer.** There are `r N` passengers in the group and `r S` survived, so $\hat p =$ `r round(p_hat, 4)`. Each passenger either survives or not (one yes/no outcome), so survival is a Bernoulli($p$) variable.
+
+## (b) Exact probability
+
+```{r q1b}
+n <- 200; k <- 50
+p_exact <- 1 - pbinom(k - 1, n, p_hat)      # P(X >= k) = 1 - P(X <= k - 1)
+p_exact
+```
+
+**Answer.** Drawing with replacement gives $n$ independent Bernoulli($p$) trials, so $X \sim \mathrm{Bin}(n, p)$ with $n =$ `r n` and $p = \hat p$. $P(X \ge `r k`) =$ `r signif(p_exact, 4)`.
+
+## (c) CLT approximation
+
+```{r q1c}
+mu <- n * p_hat
+s  <- sqrt(n * p_hat * (1 - p_hat))
+p_clt    <- 1 - pnorm(k, mu, s)
+p_clt_cc <- 1 - pnorm(k - 0.5, mu, s)      # continuity correction
+c(mean = mu, var = s^2, clt = p_clt, clt_cc = p_clt_cc)
+```
+
+**Answer.** $E[X] = np =$ `r round(mu, 2)`, $\mathrm{Var}(X) = np(1-p) =$ `r round(s^2, 2)`. By the CLT $X \approx N(np, np(1-p))$, giving `r signif(p_clt, 4)` (with continuity correction `r signif(p_clt_cc, 4)`).
+
+## (d) Comparison
+
+```{r q1d}
+c(exact = p_exact, clt = p_clt, clt_cc = p_clt_cc,
+  np = n * p_hat, n1p = n * (1 - p_hat))
+```
+
+**Answer.** (1) Which is larger and by how much. (2) Reason: the binomial is discrete (mass at exactly $k$; continuity correction) and skewed for $p$ far from 0.5, the normal is continuous and symmetric, so tails are approximated worst. (3) Rule of thumb $np \ge 10$ and $n(1-p) \ge 10$: state both numbers and conclude.
+
+## (e) Simulation
+
+```{r q1e}
+B   <- 200000
+X   <- rbinom(B, n, p_hat)
+p_mc <- mean(X >= k)
+se   <- sqrt(p_mc * (1 - p_mc) / B)
+c(mc = p_mc, se = se, lower = p_mc - 1.96 * se, upper = p_mc + 1.96 * se, exact = p_exact)
+```
+
+**Answer.** The Monte Carlo estimate `r signif(p_mc, 4)` (SE `r signif(se, 2)`) agrees with the exact value within simulation error; by the LLN it converges to the exact probability as $B$ grows, and the SE shrinks like $1/\sqrt{B}$.
+
+# Question 2: Descriptive statistics
+
+```{r q2-data}
+df <- mtcars                         # replace with the task's data
+str(df)
+colSums(is.na(df))
+```
+
+## Summaries
+
+```{r q2-summary}
+summary(df$mpg)
+c(sd = sd(df$mpg), IQR = IQR(df$mpg), range = diff(range(df$mpg)))
+df %>% group_by(am) %>% summarise(n = n(), mean = mean(mpg), median = median(mpg),
+                                  sd = sd(mpg), IQR = IQR(mpg))
+```
+
+## Plots
+
+```{r q2-plots, fig.width=7, fig.height=4}
+ggplot(df, aes(mpg)) +
+  geom_histogram(binwidth = 2, fill = "steelblue", colour = "white") +
+  labs(title = "Distribution of fuel economy", x = "Miles per gallon", y = "Count") +
+  theme_minimal()
+
+ggplot(df, aes(factor(am, labels = c("automatic", "manual")), mpg)) +
+  geom_boxplot(fill = "lightgray") +
+  labs(title = "Fuel economy by transmission", x = "Transmission", y = "Miles per gallon") +
+  theme_minimal()
+```
+
+**Answer.** Shape (symmetric / skewed / bimodal), centre and spread with units, group comparison, outliers.
+
+## Two variables
+
+```{r q2-two}
+c(pearson = cor(df$wt, df$mpg), spearman = cor(df$wt, df$mpg, method = "spearman"))
+ggplot(df, aes(wt, mpg)) + geom_point() +
+  labs(title = "Fuel economy vs. weight", x = "Weight (1000 lbs)", y = "Miles per gallon") +
+  theme_minimal()
+```
+
+**Answer.** Direction, strength, linear or not, $r$ with its value, possible groups or outliers.
+
+## Contingency table
+
+```{r q2-table}
+ct <- margin.table(Titanic, c(2, 4))          # Sex x Survived
+addmargins(ct)
+prop.table(ct, margin = 1)
+chisq.test(ct)$expected
+OR <- (ct[1, 1] * ct[2, 2]) / (ct[1, 2] * ct[2, 1])
+RR <- (ct[1, 1] / sum(ct[1, ])) / (ct[2, 1] / sum(ct[2, ]))
+c(OR = OR, RR = RR)
+```
+
+**Answer.** "The odds of [event in column 1] for [row 1] are `r round(OR, 2)` times the odds for [row 2]." State the orientation.

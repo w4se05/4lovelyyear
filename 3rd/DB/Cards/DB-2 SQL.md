@@ -1,13 +1,13 @@
 ---
 course: Databases
-source: "[[2.SQL]]"
+source: "[[DB 04 SQL Basics]]"
 ---
 #flashcards/db/2-sql
 
 # DB-2 SQL — Cards (SQL 1–8)
 
 > [!info] How to use
-> Write the ✍️ queries on paper first (the exam is on paper!), then run them in HSQLDB and compare. Core sheet: [[2.SQL]]. Plan: [[00 DB Plan]]
+> Write the ✍️ queries on paper first (the exam is on paper!), then run them in HSQLDB and compare. Core sheet: [[DB 04 SQL Basics]]. Plan: [[00 DB Plan]]
 
 ## Basic queries
 
@@ -39,9 +39,9 @@ EXISTS R?::True iff the subquery result R is not empty.
 
 s IN R?::True iff tuple s equals one of the tuples of R.
 
-s θ ANY R and s θ ALL R?::ANY: the comparison holds for at least one tuple of R. ALL: it holds for all tuples of R — and is true if R is empty.
+$s \;\theta\;$ ANY $R$ and $s \;\theta\;$ ALL $R$?::ANY: the comparison holds for at least one tuple of R. ALL: it holds for all tuples of R — and is true if R is empty.
 
-Is "θ ALL" a universal quantifier?::No (slides): it only compares with the values of a subquery result. SQL has no universal quantifier.
+Is "$\theta$ ALL" a universal quantifier?::No (slides): it only compares with the values of a subquery result. SQL has no universal quantifier.
 
 IN vs. EXISTS — expressive power?::Every condition with IN can be replaced by an equivalent (correlated) condition with EXISTS.
 
@@ -81,13 +81,13 @@ Uses and drawback of views?::Structure complex queries, data privacy (users see 
 
 ✍️ Names of students who attend all lectures — with double NOT EXISTS.
 ?
-✍️ your query (paper) — then run it in HSQLDB and compare with [[2.SQL]] gold example 1
+✍️ your query (paper) — then run it in HSQLDB and compare with [[DB 04 SQL Basics]] gold example 1
 
 ✍️ The same query with GROUP BY and HAVING count(*).
 ?
-✍️ your query (paper) — then compare with [[2.SQL]] gold example 1
+✍️ your query (paper) — then compare with [[DB 04 SQL Basics]] gold example 1
 
-✍️ Ranking of professors by the average grade of their exams, only passed exams (grade < 5), ascending. (sheet 5, d+e)
+✍️ Ranking of professors by the average grade of their exams, only passed exams ($\text{grade} < 5$), ascending. (sheet 5, d+e)
 ?
 ✍️ your query (paper) — then run it
 
@@ -97,11 +97,11 @@ Uses and drawback of views?::Structure complex queries, data privacy (users see 
 
 ✍️ Why does "x NOT IN (subquery)" return no rows at all if the subquery result contains a NULL?
 ?
-✍️ your answer — then check the three-valued logic in [[2.SQL]]
+✍️ your answer — then check the three-valued logic in [[DB 04 SQL Basics]]
 
 ✍️ T(A, B), A key, no NULLs. Q1: select B from T where B >= all (select B from T). Q3: select max(B) from T. Equivalent? If not, give an instance of T. (sheet 7, 2)
 ?
-✍️ your answer — then check [[2.SQL]] gold example 3
+✍️ your answer — then check [[DB 04 SQL Basics]] gold example 3
 
 ✍️ All students "lecture-connected" to Smith (chain of shared lectures) with WITH RECURSIVE. (sheet 7, 1c)
 ?

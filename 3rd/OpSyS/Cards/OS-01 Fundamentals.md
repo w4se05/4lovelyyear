@@ -1,13 +1,13 @@
 ---
 course: Operating Systems
-source: "[[01_OS_Fundamentals_and_Generations]]"
+source: "[[OS 01 Fundamentals and Generations]]"
 ---
 #flashcards/os/01-fundamentals
 
 # OS-01 Fundamentals and Generations — Cards
 
 > [!info] How to use
-> Before your first review: replace every ✍️ answer with your own answer from memory, then check it in [[01_OS_Fundamentals_and_Generations|OS-01]]. After that, review daily. Plan: [[00 OpSys Plan]]
+> Before your first review: replace every ✍️ answer with your own answer from memory, then check it in [[OS 01 Fundamentals and Generations|OS-01]]. After that, review daily. Plan: [[00 OpSys Plan]]
 
 ## Place and structure
 
@@ -55,16 +55,16 @@ Generation 6 (2022–): keyword?::Generative AI available to everyone (public re
 
 ✍️ Why does batch processing speed up the execution of several jobs compared to manual operation?
 ?
-✍️ your answer — then check [[01_OS_Fundamentals_and_Generations|OS-01]] §7
+✍️ your answer — then check [[OS 01 Fundamentals and Generations|OS-01]]
 
 ✍️ Compare batch processing and time-sharing: interaction, objective, generation.
 ?
-✍️ your answer — then check [[01_OS_Fundamentals_and_Generations|OS-01]] §8
+✍️ your answer — then check [[OS 01 Fundamentals and Generations|OS-01]]
 
 ✍️ In 1975 one user's program crashes, but all other users keep working. Which concept makes this possible, and how does it work?
 ?
-✍️ your answer — then check [[01_OS_Fundamentals_and_Generations|OS-01]] §8
+✍️ your answer — then check [[OS 01 Fundamentals and Generations|OS-01]]
 
 ✍️ Trace how the main objective of operating systems changed from generation 2 → 3 → 5.
 ?
-✍️ your answer — then check [[01_OS_Fundamentals_and_Generations|OS-01]] §9
+✍️ your answer — then check [[OS 01 Fundamentals and Generations|OS-01]]

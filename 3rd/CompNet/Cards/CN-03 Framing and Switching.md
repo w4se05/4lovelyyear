@@ -1,13 +1,13 @@
 ---
 course: Computer Networks
-source: "[[03-Data-Link-Framing-Switching]]"
+source: "[[CN 03 Data Link Framing and Switching]]"
 ---
 #flashcards/cn/03-framing-switching
 
 # CN-03 Data Link Layer: Framing and Switching — Cards (script 04)
 
 > [!info] How to use
-> Fill every ✍️ answer from memory first, then check in [[03-Data-Link-Framing-Switching|CN-03]] or [script 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-04.pdf). Plan: [[00 CompNet Plan]]
+> Fill every ✍️ answer from memory first, then check in [[CN 03 Data Link Framing and Switching|CN-03]] or [script 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-04.pdf). Plan: [[00 CompNet Plan]]
 
 ## Tasks and framing
 
@@ -53,7 +53,7 @@ VLAN tag?::Optional 4 bytes (IEEE 802.1Q) with a 12-bit VLAN ID and a 3-bit prio
 
 Format of a MAC address?::48 bits (6 bytes), written in hex with dashes or colons, e.g. 00-16-41-52-DF-D7.
 
-What is the OUI?::The first 24 bits of a MAC address, identifying the manufacturer; the other 24 bits give 2^24 device addresses per OUI.
+What is the OUI?::The first 24 bits of a MAC address, identifying the manufacturer; the other 24 bits give $2^{24}$ device addresses per OUI.
 
 What does the I/G bit mean?::Least significant bit of the first byte: 1 = group address (multicast/broadcast), 0 = unicast. A switch forwards such frames to several (possibly all) ports.
 
@@ -95,7 +95,7 @@ What are BPDUs?::Bridge Protocol Data Units — STP messages with bridge IDs and
 
 ✍️ Mark the payload (and unstuff it): 16 16 01 99 98 97 96 95 02 10 03 10 10 10 03 03 92 55 (sheet 3)
 ?
-✍️ your answer — then check [[03-Data-Link-Framing-Switching|CN-03]] gold example 1
+✍️ your answer — then check [[CN 03 Data Link Framing and Switching|CN-03]] gold example 1
 
 ✍️ Bit-stuff 01111110 10100111 11111000 11110010 10011111 10111111 11100101 (sheet 3)
 ?
@@ -103,7 +103,7 @@ What are BPDUs?::Bridge Protocol Data Units — STP messages with bridge IDs and
 
 ✍️ Three switches in a loop, empty tables, A sends to B: explain step by step how the copies multiply and why it never stops.
 ?
-✍️ your answer — then check [[03-Data-Link-Framing-Switching|CN-03]] gold example 3
+✍️ your answer — then check [[CN 03 Data Link Framing and Switching|CN-03]] gold example 3
 
 ✍️ How do switching and forwarding work, and what causes loops at the data link layer? (self-check questions)
 ?

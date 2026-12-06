@@ -1,13 +1,13 @@
 ---
 course: Databases
-source: "[[1.Relations]]"
+source: "[[DB 02 Relational Model and Relational Algebra]]"
 ---
 #flashcards/db/1-relational
 
 # DB-1 Relational Model, Relational Algebra, Tuple Calculus — Cards
 
 > [!info] How to use
-> Fill every ✍️ answer on paper first, then check in [[1.Relations|DB-1]] or the slides. The tuple-calculus cards fill the gap in your note (it stops before tuple calculus). Plan: [[00 DB Plan]]
+> Fill every ✍️ answer on paper first, then check in [[DB 02 Relational Model and Relational Algebra|DB-1]] or the slides. The tuple-calculus cards fill the gap in your note (it stops before tuple calculus). Plan: [[00 DB Plan]]
 
 ## Introduction (lectures 1–2)
 
@@ -39,7 +39,7 @@ Relation: schema vs. instance?::Schema: relation name and attributes (with domai
 
 Tuple / attribute / domain / cardinality?::Tuple = row. Attribute = column. Domain = set of allowed values (type) of an attribute. Cardinality = number of tuples.
 
-Formal definition of a relation?::A subset of the Cartesian product of the domains: R ⊆ D1 × D2 × … × Dn.
+Formal definition of a relation?::A subset of the Cartesian product of the domains: $R \subseteq D_1 \times D_2 \times \dots \times D_n$.
 
 Key / candidate key / primary key?::Key: minimal set of attributes whose values identify a tuple uniquely. A relation can have several candidate keys; one is chosen as primary key.
 
@@ -51,17 +51,17 @@ DDL — what is it used for?::Data Definition Language: define the schema (creat
 
 Closure of the relational algebra?::Every operator takes relations as input and returns a relation, so operators can be nested freely.
 
-Projection π?::Keeps only the listed attributes; duplicates are eliminated (set semantics).
+Projection $\pi$?::Keeps only the listed attributes; duplicates are eliminated (set semantics).
 
-Selection σ?::Keeps the tuples that fulfil predicate p (comparisons combined with and, or, not).
+Selection $\sigma$?::Keeps the tuples that fulfil predicate $p$ (comparisons combined with and, or, not).
 
-Cardinality of R1 × R2?::|R1| · |R2|.
+Cardinality of $R_1 \times R_2$?::$|R_1| \cdot |R_2|$.
 
-Join in terms of basic operators?::A cross product followed by a selection: R1 ⋈θ R2 = σθ(R1 × R2).
+Join in terms of basic operators?::A cross product followed by a selection: $R_1 \bowtie_\theta R_2 = \sigma_\theta(R_1 \times R_2)$.
 
-θ-join vs. equi-join vs. natural join?::θ-join: arbitrary comparison predicate. Equi-join: only equality comparisons. Natural join: equality on all attributes with the same name; these appear only once in the result.
+$\theta$-join vs. equi-join vs. natural join?::$\theta$-join: arbitrary comparison predicate. Equi-join: only equality comparisons. Natural join: equality on all attributes with the same name; these appear only once in the result.
 
-Why rename (ρ)?::To avoid name collisions between attributes, e.g. when joining a relation with itself.
+Why rename ($\rho$)?::To avoid name collisions between attributes, e.g. when joining a relation with itself.
 
 Left outer join?::Result of the inner join plus the left tuples without a partner, padded with NULL.
 
@@ -69,9 +69,9 @@ Precondition for union, intersection, difference?::Both relations must have comp
 
 What is relational division used for?::Queries with an "all" statement, e.g. students who attend all lectures.
 
-Element-wise definition of R1 ÷ R2?::t is in the result iff for each v in R2 there is a u in R1 whose non-R2 part equals t and whose R2 part equals v.
+Element-wise definition of $R_1 \div R_2$?::$t$ is in the result iff for each $v$ in $R_2$ there is a $u$ in $R_1$ whose non-$R_2$ part equals $t$ and whose $R_2$ part equals $v$.
 
-Division expressed with basic operators (X = sch(R1) − sch(R2))?::R1 ÷ R2 = πX(R1) − πX((πX(R1) × R2) − R1).
+Division expressed with basic operators ($X = \text{sch}(R_1) - \text{sch}(R_2)$)?::$R_1 \div R_2 = \pi_X(R_1) - \pi_X((\pi_X(R_1) \times R_2) - R_1)$.
 
 Relational algebra vs. SQL semantics?::Relational algebra works on sets (no duplicates); SQL works on bags (duplicates possible, use DISTINCT).
 
@@ -79,21 +79,21 @@ Relational algebra vs. SQL semantics?::Relational algebra works on sets (no dupl
 
 General form of a tuple-calculus query?::{ t | P(t) } — t is a tuple variable, P a formula.
 
-Atoms of the tuple calculus?::s ∈ R; s.A θ t.B; s.A θ c (θ is a comparison operator, c a constant).
+Atoms of the tuple calculus?::$s \in R$; $s.A \;\theta\; t.B$; $s.A \;\theta\; c$ ($\theta$ is a comparison operator, $c$ a constant).
 
-Free vs. bound variable?::Bound: bound by a quantifier ∃ or ∀. Free: not bound — the result variable t must be free.
+Free vs. bound variable?::Bound: bound by a quantifier $\exists$ or $\forall$. Free: not bound — the result variable $t$ must be free.
 
-Replace ∀ by ∃?::∀t ∈ R (P(t)) ≡ ¬∃t ∈ R (¬P(t)).
+Replace $\forall$ by $\exists$?::$\forall t \in R\,(P(t)) \equiv \lnot\exists t \in R\,(\lnot P(t))$.
 
-Replace an implication?::P ⇒ Q ≡ ¬P ∨ Q.
+Replace an implication?::$P \Rightarrow Q \equiv \lnot P \lor Q$.
 
-De Morgan in formulas?::¬(P ∧ Q) ≡ ¬P ∨ ¬Q and ¬(P ∨ Q) ≡ ¬P ∧ ¬Q.
+De Morgan in formulas?::$\lnot(P \land Q) \equiv \lnot P \lor \lnot Q$ and $\lnot(P \lor Q) \equiv \lnot P \land \lnot Q$.
 
-What is a safe expression? Unsafe example?::The result must be a subset of the domain of the formula (constants in the formula + attribute values of the relations used) → finite. Unsafe: { n | ¬(n ∈ Professor) }.
+What is a safe expression? Unsafe example?::The result must be a subset of the domain of the formula (constants in the formula + attribute values of the relations used) → finite. Unsafe: $\{ n \mid \lnot (n \in \text{Professor}) \}$.
 
 Power of expression of the three languages?::Relational algebra, safe tuple calculus and safe domain calculus have the same power (domain calculus is not part of this course).
 
-All professors in room 201 (tuple calculus)?::{ p | p ∈ Professor ∧ p.RoomNr = 201 }
+All professors in room 201 (tuple calculus)?::$\{ p \mid p \in \text{Professor} \land p.\text{RoomNr} = 201 \}$
 
 ## Understanding — write your own answers ✍️
 
@@ -103,7 +103,7 @@ All professors in room 201 (tuple calculus)?::{ p | p ∈ Professor ∧ p.RoomNr
 
 ✍️ Names of students who attend all lectures — tuple calculus. (sheet 5, 1c)
 ?
-✍️ your answer — then check: ∀l ∈ Lecture ∃a ∈ attends (…)
+✍️ your answer — then check: $\forall l \in \text{Lecture}\; \exists a \in \text{attends}\,(\dots)$
 
 ✍️ Names that belong both to a professor and to a student, as a one-attribute relation — relational algebra. (sheet 4, 1c)
 ?
@@ -115,4 +115,4 @@ All professors in room 201 (tuple calculus)?::{ p | p ∈ Professor ∧ p.RoomNr
 
 ✍️ Why must the projection in relational algebra remove duplicates, but SQL's SELECT does not? What do you write in SQL?
 ?
-✍️ your answer — then check [[1.Relations|DB-1]] §4.1
+✍️ your answer — then check [[DB 02 Relational Model and Relational Algebra|DB-1]]

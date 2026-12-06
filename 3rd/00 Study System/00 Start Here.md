@@ -1,80 +1,59 @@
 ---
 tags: [study-system]
-updated: 2026-11-25
+updated: 2026-11-27
 ---
 
 # 🎯 WS26/27 Study System — Start Here
 
 > [!abstract] The whole idea in one sentence
-> Your lecture notes are now a **reference library**: you *search* them, you don't re-read them. You study from a **thin layer on top**: per lecture **1 mind map + 15–30 flashcards + 3–5 gold examples** — and you always **try before you look**.
+> Each course gets **one method that matches how it is graded**: past exams for OS, explaining out loud for CompNet, paper drills for DB, timed R for Statistics, and writing the report as you learn for SWE-A. Your long notes are a **reference library**: you search them, you don't re-read them.
 
-## Why you felt overwhelmed — and what changes
-| Before | From now on |
-|---|---|
-| AI writes 6,000–9,000-word notes, you read them | Notes = reference. New lectures get a **lean note** (1–2 screens) via [[AI Prompts v2#Prompt A — Recall layer for a new lecture\|Prompt A]] |
-| SR plugin installed, 0 cards in 3rd year | One **deck per lecture** in each course's `Cards/` folder, reviewed **daily** |
-| 1 mind map in the whole vault, notes not linked | Mind map in every note's **🧠 Recall Layer** + one per course, **drawn from memory first** |
-| Exercise sheets and past exams at the very end | Exercise sheet **closed-book within 48 h** of the lecture; past exams from Christmas on |
-| Last-minute cheatsheets ("Final Boss", "Ultimate…") | Cheat sheets built **during revision**, in versions (OS: 1 A4 side · Stats: 2 sides) |
+## 🎯 One method per course
+| Course | Graded by | Method | Plan |
+|---|---|---|---|
+| **SWE-A** | Team report, **Mon 25 Jan**: ≥ 10 pages + 4 UML diagrams per person | Write one report section per topic, the week you learn it | [[00 SWE-A Plan]] |
+| **Operating Systems** | Written, 90 min, 90 pts · calculator + 1 handwritten A4, **one side** | Past exams and sheets closed-book · A4 sheet as your summary · OS cards daily | [[00 OpSys Plan]] |
+| **Computer Networks** | Written, 90 min · aids not announced | Exercise session every week · self-check questions out loud after each lecture · formula sheet | [[00 CompNet Plan]] |
+| **Databases** | Written, 120 min, on paper · aids not announced | Sheets on paper → HSQLDB → log why it was wrong · one-page pattern list | [[00 DB Plan]] |
+| **Statistics** | Computer-based in R, 90 min · notes + Intro to R on the PC, 1 double-sided sheet, own keyboard | Blank Rmd against a timer, then the solution · interpretation sentence after every result · cheat sheet grows | [[00 Statistics Plan]] |
+Exam weeks: **1–20 Feb 2027**. Week by week for everything: **[[Master Calendar]]**.
 
-## ✅ Do this first (today / tomorrow)
-- [x] ⚠️ **Obsidian → Settings → Spaced Repetition → Flashcards → turn OFF "Convert \*\*bolded text\*\* to clozes"** (also "highlights" and "curly brackets" if you don't use clozes). Your notes contain thousands of bold phrases; with this setting on, tagging a note creates hundreds of junk cards. That's why all cards live in separate `Cards/` files.
-- [x] Open the flashcard review (ribbon icon or command "Spaced Repetition: Review flashcards in all decks") and check that 4 decks appear: `os`, `cn`, `db`, `stats`.
-- [ ] **Exam registration:** for OS, exchange students must register **in person at the Prüfungsamt** (Prof. Baun's FAQ) — ask there about the other three and the deadline.
-- [ ] New rule since WS26/27: you can no longer withdraw from an exam without a reason — missing it without a medical certificate = **5.0**.
+## ✅ Still open
+- [ ] **Exam registration:** for OS, exchange students must register **in person at the Prüfungsamt** (Prof. Baun's FAQ). Ask there about the other three and the deadline.
+- [ ] New rule since WS26/27: you can no longer withdraw from an exam without a reason. Missing it without a medical certificate = **5.0**.
 - [ ] Ask Prof. Hahm (CompNet) and Prof. Klingemann (DB): allowed aids? exam date? sample questions?
-- [ ] Turn your **Obsidian Git** backup back on — the last backup was on 8 July; none of your 3rd-year notes are backed up.
+- [ ] Ask in SWE-A: is there also a written exam?
+- [ ] Turn your **Obsidian Git** backup back on. The last backup was on 8 July; none of your 3rd-year notes are backed up.
 
-## 📅 The four exams (exam weeks 1–20 Feb 2027)
-| Course | Format | Allowed | 1.0 means | Plan |
-|---|---|---|---|---|
-| Operating Systems | written, 90 min, 90 pts | calculator + 1 handwritten A4 sheet, **one side** | ≥ 85.5 / 90 | [[00 OpSys Plan]] |
-| Computer Networks | written, 90 min | not announced yet | — | [[00 CompNet Plan]] |
-| Databases | written, 120 min | not announced yet | — | [[00 DB Plan]] |
-| Statistics | computer-based in R, 90 min | lecture notes + Intro to R on the PC, 1 double-sided handwritten sheet, own keyboard | — | [[00 Statistics Plan]] |
-Week-by-week overview of all four: **[[Master Calendar]]**
+## 🔁 The rhythm
+**Until 24 Jan (~8–9 h a week on top of lectures):** two SWE-A blocks, one practice session per exam course, OS cards in the evening. Weekends free. Details and the default week: [[Master Calendar#🧩 Default week until 24 Jan|Master Calendar]].
+**From 25 Jan:** one 90–120 min exam block a day, rotating the four courses, with past exams and mocks.
+**From E−14 of each exam:** exam mode for that course (see its plan).
+**Sunday, 20 min:** tick the calendar, read the [[Error Log]] (anything that happened twice becomes a card or a line on your A4/cheat sheet), look at next week.
+**Minimum day** (sick/tired): OS cards only. Never zero.
 
-## 🔁 The daily loop (~2.5–3 h on weekdays)
-Your vault's backup history clusters around **9–13 h** and **20–22 h** → deep work in the morning, reviews in the evening (move blocks around your timetable).
-1. **🧠 Deep block, 90–120 min (morning):** the 48-hour loop for the latest lecture **or** a practice set (exercise sheet / past-exam questions).
-2. **🃏 Flashcards, 20–30 min (evening):** review all due cards. New cards: about 20 per day in total.
-3. **✍️ 2 min log:** tick the plan, write every mistake into the [[Error Log]].
-**Minimum day** (sick/tired): 15 min cards + 1 exercise. Never zero.
+## 🃏 Flashcards: OS only
+- Review the **`os` deck** every evening, 10–15 min. Answer ✍️ cards **out loud**; you don't need to write the answers into the files.
+- Delete any card that never comes up in a sheet or past exam. Add new cards only from questions you got wrong (max 3 per sheet or exam).
+- The `cn`, `db` and `stats` decks stay in the vault but are **paused**. DB keeps only the NULL/duplicate trap cards. Open the others in exam mode if you want them.
+- ⚠️ Keep **Settings → Spaced Repetition → "Convert \*\*bolded text\*\* to clozes" OFF**, otherwise your notes turn into hundreds of junk cards.
 
-## ⏱️ The 48-hour loop — after every lecture
-1. **Before** the lecture (10 min): answer the **pre-questions** in the course plan. Wrong answers are fine — they make the lecture stick.
-2. **Same day** (10 min): **blank page** — draw everything you remember as a mind map. No looking.
-3. **Fix it** (15 min) against the slides — mark gaps in red. The gaps become cards first.
-4. **Lean note + deck** (20 min): [[AI Prompts v2#Prompt A — Recall layer for a new lecture|Prompt A]] → save the note in the course folder, the cards in `Cards/` → write the ✍️ answers **yourself**.
-5. **Exercise sheet closed-book** (45–60 min) → then the solution → mistakes into the [[Error Log]].
+## 🛑 Four rules
+1. **Start every session with a problem**, not with reading.
+2. **Never re-read a whole note.** Search it (Ctrl+F / Ctrl+Shift+F) for what you got wrong.
+3. **Stuck for more than 20 min?** Mark it ❓, move on, ask in the exercise session.
+4. **No new summary files.** Your summaries are the OS A4 sheet, the CN formula sheet, the DB pattern list, the Stats cheat sheet and the SWE-A report.
 
-## 🗓️ The weekly loop (Sunday, 60–90 min)
-1. Redraw each course mind map from memory (5 min each), compare with the plan.
-2. Redo 2 old problems from *different* courses/weeks (interleaving).
-3. Update the **Confidence** column (1–5) in each topic tracker.
-4. Read the Error Log: anything that happened twice becomes a card.
-5. Look at next week in the [[Master Calendar]].
+## 🗑️ What was dropped on 27 Nov (and why)
+The first version of this system (25 Nov) ran the same loop on every course: pre-questions, a blank-page mind map, a lean note and a deck for every lecture, ✍️ answers written into the card files. That was ~385 cards and several hours of overhead a week, and it left SWE-A out. It is replaced by the methods above. Mind maps and lean notes are now optional, only for topics that really confuse you ([[AI Prompts v2#Prompt A — Recall layer for a new lecture|Prompt A]] still works for that). Old versions: `00 Study System/.backup 2026-11-27/` (and `.backup 2026-11-25/` for your notes before the first edit), visible in File Explorer.
 
-## 🃏 How to use the flashcards
-- **Where:** `3rd/OpSyS/Cards`, `3rd/CompNet/Cards`, `3rd/DB/Cards`, `3rd/Statistics/Cards` — one file per lecture, each with its own deck tag (`#flashcards/os/05-memory` …).
-- **Fact cards** (`Question::Answer`): written from your own notes. Rate honestly: *Hard* if you hesitated, *Good* if right, *Easy* only if instant.
-- **✍️ cards** (only the question is given): **before** reviewing a new deck, open its file and replace every `✍️ your answer` line with **your own answer from memory**, then check it with the linked section. Writing that answer *is* the learning — don't let AI fill it in.
-- Cards are yours: too long → split it, useless → delete it.
-- Phase 1: unlock about one deck per day (see the plans), so reviews don't pile up.
-
-## 🗺️ Mind maps
-Every lecture note now ends with a **🧠 Recall Layer** (mind map, gold examples, connections, exam lens); every plan has a course mind map. Always **draw from memory first** (paper or an Obsidian canvas), *then* compare. Looking at a mind map is not the same as knowing it.
-
-## 🛑 Five rules against overwhelm
-1. **Start every session with a question**, not with reading.
-2. **Never re-read a whole note** — search it (Ctrl+F / Ctrl+Shift+F) for what you got wrong.
-3. **Card cap per lecture: ~25** (30 for very dense ones). If it doesn't fit, it isn't core.
-4. **Stuck for more than 20 min?** Mark it ❓, move on, ask in the exercise session.
-5. **One source of truth per topic**: lean note + deck. No new "Ultimate Cheatsheet" files.
-
-## 🧭 Map of the system
-- [[Master Calendar]] · [[Error Log]] · [[AI Prompts v2]]
-- Plans: [[00 OpSys Plan]] · [[00 CompNet Plan]] · [[00 DB Plan]] · [[00 Statistics Plan]]
-- Lean notes (new): [[03-Data-Link-Framing-Switching]] · [[04-Data-Link-MAC-Error-Control]] · [[2.SQL]] · [[P1 Probability]] · [[P2 Descriptive Statistics]]
-- Your notes with a new Recall Layer: [[01_OS_Fundamentals_and_Generations|OS-01]] · [[02_OS_Classifications_Kernels_Layers_Booting|OS-02]] · [[03_Computer_Architecture_IO_Storage|OS-03]] · [[04_HDD_SSD_RAID|OS-04]] · [[05_Memory_Management_Paging_Replacement|OS-05]] · [[01-Basics|CN-01]] · [[02-Physical-Layer|CN-02]] · [[1.Relations|DB-1]]
-- Backups of your 8 notes before I edited them: `3rd/00 Study System/.backup 2026-11-25/` — the dot hides the folder inside Obsidian (so the duplicate note names don't confuse your links); open it in File Explorer if you ever need it.
+## 🧭 Map
+- [[Master Calendar]] · [[Error Log]] · [[AI Prompts v2]] · [[AI Tutor Prompts]] (one tutor prompt per course) · `Project Instructions/` (one Claude Project instruction per course)
+- Plans: [[00 SWE-A Plan]] · [[00 OpSys Plan]] · [[00 CompNet Plan]] · [[00 DB Plan]] · [[00 Statistics Plan]]
+- Notes (main study material, one per lecture, same format everywhere: [[Note Format]]):
+  - OS [[OS 01 Fundamentals and Generations|01]] · [[OS 02 Classifications, Kernels and Booting|02]] · [[OS 03 Computer Architecture, IO and Storage|03]] · [[OS 04 HDD, SSD and RAID|04]] · [[OS 05 Memory Management|05]] · [[OS 06 File Systems|06]] · [[OS 07 Processes and Process Management|07]] · [[OS 08 Scheduling|08]] · [[OS 09 Synchronization, Deadlocks and IPC|09]] · [[OS 10 Virtualization|10]] · practice [[OS Calculations]] · [[OS Shell Reference]] · summary [[OS A4 Sheet Draft]]
+  - CN [[CN 01 Basics|01]] · [[CN 02 Physical Layer|02]] · [[CN 03 Data Link Framing and Switching|03]] · [[CN 04 Data Link MAC and Error Control|04]] · [[CN 05 Network Layer IP|05]] · practice [[CN Formula Sheet]]
+  - DB [[DB 01 Introduction|01]] · [[DB 02 Relational Model and Relational Algebra|02]] · [[DB 03 Relational Tuple Calculus|03]] · [[DB 04 SQL Basics|04]] · [[DB 05 SQL Subqueries, Aggregation and Grouping|05]] · [[DB 06 SQL Quantifiers, Recursion, Modification and Views|06]] · [[DB 07 ER Model and Conceptual Design|07]] · practice [[DB Query Patterns]] · [[DB Test Database]]
+  - ST [[ST 01 Probability Models, Counting and Bayes|01]] · [[ST 02 Random Variables and Distributions|02]] · [[ST 03 Expectation, Limit Theorems and Monte Carlo|03]] · [[ST 04 Describing One Variable|04]] · [[ST 05 Two Variables, Contingency Tables and Data Workflow|05]] · practice [[ST R Cookbook]] · [[ST Timed Tasks]] · [[ST Exam Template.Rmd]] · summary [[ST Cheat Sheet Draft]]
+  - SE [[SE 01 Introduction and Motivation|01]] · [[SE 02 Requirements Engineering|02]] · [[SE 03 UML Class Diagrams and Object-Oriented Analysis|03]] · [[SE 04 UML Behaviour Diagrams|04]] · [[SE 05 Software Process Models|05]] · [[SE 06 Scrum|06]] · practice [[SE UML Notation and Mistakes]] · summary [[SE Report Skeleton]]
+  - Old notes (before the rewrite) are in `00 Study System/.backup 2026-11-27/old notes/`.

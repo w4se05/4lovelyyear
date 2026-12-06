@@ -1,7 +1,7 @@
 ---
 tags: [study-plan, statistics, R]
 course: "Statistics (WS2627) — Prof. Simon, Prof. Falkenberg"
-updated: 2026-11-25
+updated: 2026-11-27 (notes rewritten: ST 01–05, cookbook, timed tasks, template, cheat sheet draft)
 ---
 
 # 📊 Statistics — Study Plan (target 1.0)
@@ -45,19 +45,19 @@ mindmap
 ```
 
 ## 📍 Topic tracker
-| Part | Topic | Lean note | Deck | Practice | Conf. | Status |
+| Part | Topic | Note | Deck | Practice | Conf. | Status |
 |---|---|---|---|---|---|---|
-| 1 | Probability models, Bayes | [[P1 Probability]] | [[ST-P1 Probability]] | [Ex02](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week2/Ex02_Probability_Theory.Rmd) | | ☐ |
-| 1 | Random variables, distributions | [[P1 Probability]] | [[ST-P1 Probability]] | [Ex03](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week3/Ex03_Probability_Theory.Rmd) · [redraw game](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week4/Challenge_redraw_game.pdf) · [Monty Hall](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/VGU_Monday/monty_hall.R) | | ☐ |
-| 1 | Expectation, LLN, CLT | [[P1 Probability]] | [[ST-P1 Probability]] | [Ex04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week5/Ex04_Probability_Theory.Rmd) · [mock Q1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/MockExam/Question1_Exam_Binomial_CLT_Titanic.Rmd) | | ☐ |
-| 2 | Descriptive statistics | [[P2 Descriptive Statistics]] | [[ST-P2 Descriptive]] | [Ex05 DWD lab](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week6/Ex05_DWD_Data.pdf) + exercises in Notes Part II | | ☐ |
-| 3 | Inferential statistics | *make lean note* | *make deck* | coming | | ☐ |
-| — | R basics | [[R Guide for Statistics Part 1]] | (R reflex cards in both decks) | [Ex01](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week1/Ex01_Intro_to_R.Rmd) | | ☐ |
+| 1 | Probability models, counting, Bayes, independence | [[ST 01 Probability Models, Counting and Bayes]] | [[ST-P1 Probability]] | [Ex02](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week2/Ex02_Probability_Theory.Rmd) · [Monty Hall](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/VGU_Monday/monty_hall.R) | | ☐ |
+| 1 | Random variables, distributions, simulation | [[ST 02 Random Variables and Distributions]] | [[ST-P1 Probability]] | [Ex03](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week3/Ex03_Probability_Theory.Rmd) · [redraw game](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week4/Challenge_redraw_game.pdf) | | ☐ |
+| 1 | Expectation, LLN, CLT, Monte Carlo | [[ST 03 Expectation, Limit Theorems and Monte Carlo]] | [[ST-P1 Probability]] | [Ex04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week5/Ex04_Probability_Theory.Rmd) · [mock Q1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/MockExam/Question1_Exam_Binomial_CLT_Titanic.Rmd) | | ☐ |
+| 2 | One variable: tables, plots, centre, spread | [[ST 04 Describing One Variable]] | [[ST-P2 Descriptive]] | exercises in Notes Part 2, sections 2–9 | | ☐ |
+| 2 | Two variables, contingency tables, DWD, tidyverse | [[ST 05 Two Variables, Contingency Tables and Data Workflow]] | [[ST-P2 Descriptive]] | [Ex05 DWD lab](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week6/Ex05_DWD_Data.pdf) + Notes Part 2, sections 10–15 | | ☐ |
+| 3 | Inferential statistics | — (write ST 06+ when Part 3 is out) | — | coming | | ☐ |
+| — | R basics and exam workflow | [[ST R Cookbook]] · [[ST Exam Template.Rmd]] | — | [Ex01](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week1/Ex01_Intro_to_R.Rmd) · [[ST Timed Tasks]] | | ☐ |
 
-Solutions: `WS2627/Statistics/Ex/WeekN/…_with_Solutions.Rmd` — open them **only after** your own attempt. For Part 3 use [[AI Prompts v2#Prompt A — Recall layer for a new lecture|Prompt A]] → lean note + deck "ST-P3 Inference".
+Every note follows the same layout: big picture → exam focus → sections with worked exercise solutions (collapsed) → ✍️ practice with hidden answers → ✅ Can I…? checklist. All numbers in the notes were checked (exact formulas, or the same datasets loaded outside R); simulation values vary with the seed.
 
-## ❓ Pre-questions for Part 3 (answer before it starts)
-What does "least squares" minimize? · What does R² = 0.8 mean in words? · What is the difference between an estimator and an estimate? · What does a 95 % confidence interval *really* say? · What is a p-value — and what is it *not*? · Type I vs. Type II error with a medical-test example? · When do you use a paired vs. an unpaired t-test? · When Wilcoxon instead of t-test?
+Solutions: `WS2627/Statistics/Ex/WeekN/…_with_Solutions.Rmd` — open them **only after** your own attempt. Part 3: no note yet, practise it in blank Rmds.
 
 ## ⚡ R reflex drills (20 min, timed — repeat until each takes < 1 min)
 1. P(X = 3), P(X ≤ 3), P(X ≥ 3) for X ~ Bin(10, 0.3)
@@ -72,48 +72,45 @@ What does "least squares" minimize? · What does R² = 0.8 mean in words? · Wha
 10. `dplyr`: mean mpg per number of cylinders
 *(after Part 3)* `lm(mpg ~ wt, mtcars)` + `summary` + R² + `confint` · `t.test` · `prop.test` · `chisq.test` · `wilcox.test`
 
-## 🟦 Phase 1 — Study & consolidate (26 Nov – 20 Dec)
-**Week 26–29 Nov**
-- [ ] Fill the first half of ✍️ in [[ST-P1 Probability]] → start daily reviews
-- [ ] Redo **Ex02** in a blank Rmd **without** the solutions → then compare with `Ex02_with_Solutions-2.Rmd`
+## 🛠️ Method: get fast in R, because the notes are allowed anyway
+- **One session a week (45 min, Wednesday):** open a **blank Rmd**, set a timer, solve the exercise, knit it, and only then compare with the `…_with_Solutions.Rmd` file. Write what was different into the [[Error Log]].
+- **Write one interpretation sentence after every result** ("The odds of … are … times …", "p = … < 0.05, so …"). That is where points are lost, not in the code.
+- **Cheat sheet grows as you go:** start from [[ST Cheat Sheet Draft]], copy it by hand, and add every R line you had to look up. Start v1 on 21–27 Dec.
+- **Timed tasks:** [[ST Timed Tasks]] has three 45-minute sets in mock style (with checked answers). Use them in Phase B instead of re-doing the same sheets.
+- **Know where things are in the notes PDF** (page index on side B of the cheat sheet).
+- **Cards: optional.** Formulas are in the allowed notes. The ST decks ([[ST-P1 Probability]], [[ST-P2 Descriptive]]) are kept for 10-minute gaps; the R reflex drills above are the better use of time.
 
-**Week 30 Nov – 6 Dec**
-- [ ] Lecture(s) → 48-hour loop
-- [ ] Fill the remaining ✍️ in [[ST-P1 Probability]]
-- [ ] Redo **Ex03** (simulation) + **Ex04** (LLN/CLT) from scratch
+## 📅 Week by week (matches the [[Master Calendar]])
+**Phase A, one Stats session a week (30 Nov – 24 Jan)**
+- [ ] **30 Nov – 6 Dec:** Ex02 in a blank Rmd
+- [ ] **7–13 Dec:** Ex03 (simulation)
+- [ ] **14–20 Dec:** Ex04 (LLN / CLT)
+- [ ] **21–27 Dec:** cheat sheet v1
+- [ ] **28 Dec – 3 Jan:** DWD lab (Ex05) end-to-end in a new Rmd
+- [ ] **4–10 Jan · 11–17 Jan:** Part 3 exercise of the week in a blank Rmd
 
-**Week 7–13 Dec**
-- [ ] Fill ✍️ in [[ST-P2 Descriptive]]
-- [ ] Redo the **DWD lab (Ex05)** end-to-end in a new Rmd · redraw game + Monty Hall
+**Phase B, build-up (25 Jan until E−14)**
+- [ ] 🧪 **Mock Q1** under exam conditions (45 min, only notes PDF + Intro to R)
+- [ ] **"Which test when" table** (H0, assumptions, R function, interpretation template)
+- [ ] 🧪 **Full mock 1** (90 min, own keyboard): Q1 probability · Q2 descriptive on a built-in dataset · Q3 regression or a test
+- [ ] Cheat sheet v2
 
-**Week 14–20 Dec**
-- [ ] Lecture(s) → 48-hour loop
-- [ ] 🧪 **Mock Q1 under exam conditions**: 45 min, only notes PDF + Intro to R → score /50
-- [ ] Course mind map from memory → confidence ratings · ✅ checkpoint: 0 overdue cards
-
-## 🟨 Phase 2 — Revise & close gaps (21 Dec – 24 Jan)
-**Mock recipe (90 min, Rmd):** Q1 probability (like the mock) · Q2 descriptive (summary + plot + correlation/contingency + interpretation on a built-in dataset) · Q3 inference (after Part 3: regression or a test). Mark yourself: code runs? numbers right? **every result interpreted in words?**
-- [ ] **21–27 Dec:** **cheat sheet v1** (double-sided, see below) · R reflex drills daily
-- [ ] **28 Dec – 3 Jan:** fix the top-5 weaknesses from mock Q1 · pre-questions Part 3
-- [ ] **4–10 Jan:** Part 3 lectures → loop (lean note + deck) · one 45-min Rmd task on a new dataset (`mtcars`, `iris`, `penguins`, `airquality`)
-- [ ] **11–17 Jan:** loop · build your own **"which test when" table** (H0, assumptions, R function, interpretation template)
-- [ ] **18–24 Jan:** loop · 🧪 **full mock 1** (90 min, exam conditions, own keyboard)
-
-## 🟥 Phase 3 — Exam mode (E = exam day)
-- [ ] **25–31 Jan:** **full mock 2** · cheat sheet v2
-- [ ] **E−14 … E−8:** one test type per day (H0/H1 → R → interpretation sentence) + R reflex drill
-- [ ] **E−7 … E−3:** **full mocks 3 and 4** · final cheat sheet · practise finding things in the notes PDF fast (page index!)
-- [ ] **E−2 … E−1:** Error Log + weakest cards · check your keyboard works with the lab layout · sleep
+**Phase C, exam mode**
+- [ ] **E−14 … E−8:** one test type a day (H0/H1 → R → interpretation sentence) + one R reflex drill
+- [ ] **E−7 and E−4:** 🧪 **full mocks 2 and 3** · final cheat sheet · practise finding things in the notes PDF fast
+- [ ] **E−2 … E−1:** Error Log · check your keyboard works with the lab layout · sleep
 
 ## ⭐ Gold examples — master these
-1. **Mock Q1**: exact Binomial vs. CLT vs. simulation, and *why* they differ → [[P1 Probability]] gold 2
-2. **Bayes / medical test** with simulation check → [[P1 Probability]] gold 1
-3. **Monty Hall** and the **redraw game** by simulation → Monte Carlo recipe in [[P1 Probability]]
-4. **Titanic odds ratio / relative risk / expected counts** → [[P2 Descriptive Statistics]] gold 2
-5. **Bin choice** and the bimodal faithful data → [[P2 Descriptive Statistics]] gold 1
-6. **Mean vs. median counterexample** → [[P2 Descriptive Statistics]] gold 3
-7. **DWD workflow** under time pressure → [[P2 Descriptive Statistics]] gold 5
+1. **Mock Q1**: exact Binomial vs. CLT vs. simulation, and *why* they differ → [[ST 03 Expectation, Limit Theorems and Monte Carlo]] §6
+2. **Bayes / medical test** with simulation check → [[ST 01 Probability Models, Counting and Bayes]] §3
+3. **Monty Hall** → [[ST 01 Probability Models, Counting and Bayes]] §3 · **redraw game** → [[ST 02 Random Variables and Distributions]] §7
+4. **Birthday problem / hash collisions**: exact, simulation, SE, how many N → [[ST 01 Probability Models, Counting and Bayes]] §2 and [[ST 03 Expectation, Limit Theorems and Monte Carlo]] §7
+5. **Titanic odds ratio / relative risk / expected counts** → [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §3–4
+6. **Bin choice** and the bimodal faithful data → [[ST 04 Describing One Variable]] §2
+7. **Robustness with an outlier** (mean / sd vs. median / IQR) → [[ST 04 Describing One Variable]] §5
+8. **Simpson's paradox** in penguins (overall r < 0, within species r > 0) → [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §2
+9. **DWD workflow** under time pressure → [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §5
 
-## 📝 Your cheat sheet (double-sided, handwritten)
+## 📝 Your cheat sheet (double-sided, handwritten) → full draft: [[ST Cheat Sheet Draft]]
 - **Side A — R syntax:** d/p/q/r table with the parameter names (`sd`, `rate`!) · `1 - p…(k - 1)` for "≥ k" · simulation recipe · `table/prop.table/addmargins` · `quantile/IQR/summary` · `cor(…, method =)` · `chisq.test()$expected` · ggplot templates (bar, histogram, boxplot, scatter) · dplyr verbs · Rmd chunk basics.
 - **Side B — decisions & sentences:** which distribution when · which plot when · robust vs. non-robust · which test when (Part 3) · interpretation templates ("The odds of … are … times …", "With 95 % confidence …", "p = … < 0.05, so we reject H0 …") · **page index** of Notes Part I and II.

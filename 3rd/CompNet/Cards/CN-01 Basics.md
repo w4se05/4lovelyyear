@@ -1,13 +1,13 @@
 ---
 course: Computer Networks
-source: "[[01-Basics]]"
+source: "[[CN 01 Basics]]"
 ---
 #flashcards/cn/01-basics
 
 # CN-01 Basics — Cards (script 02)
 
 > [!info] How to use
-> The exam asks you to explain in your own words, so the ✍️ cards matter most here. Fill them from memory, then check in [[01-Basics|CN-01]]. Plan: [[00 CompNet Plan]]
+> The exam asks you to explain in your own words, so the ✍️ cards matter most here. Fill them from memory, then check in [[CN 01 Basics|CN-01]]. Plan: [[00 CompNet Plan]]
 
 ## Components and terms
 
@@ -37,13 +37,13 @@ Simplex / half-duplex / full-duplex?::Simplex: only one direction. Half-duplex: 
 
 ## Performance
 
-Bandwidth vs. throughput vs. goodput?::Bandwidth: bits per time the network can transmit. Throughput: bits actually transmitted per time. Goodput: useful payload actually delivered (without overhead/retransmissions). Bandwidth ≥ throughput ≥ goodput.
+Bandwidth vs. throughput vs. goodput?::Bandwidth: bits per time the network can transmit. Throughput: bits actually transmitted per time. Goodput: useful payload actually delivered (without overhead/retransmissions). $\text{Bandwidth} \geq \text{throughput} \geq \text{goodput}$.
 
-Latency formula?::t_lat = t_prop + t_trans + t_wait, with propagation delay t_prop = d / (c · v_f) and transmission delay t_trans = message size / bandwidth.
+Latency formula?::$t_{\text{lat}} = t_{\text{prop}} + t_{\text{trans}} + t_{\text{wait}}$, with propagation delay $t_{\text{prop}} = \dfrac{d}{c \cdot v_f}$ and transmission delay $t_{\text{trans}} = \dfrac{\text{message size}}{\text{bandwidth}}$.
 
 Velocity factors: vacuum, twisted pair, optical fiber?::1, about 0.6, about 0.67.
 
-Link volume (bits "inside" the line)?::V = R · t_prop (bandwidth × propagation delay).
+Link volume (bits "inside" the line)?::$V = R \cdot t_{\text{prop}}$ (bandwidth × propagation delay).
 
 ## Topologies
 
@@ -53,7 +53,7 @@ Ring topology?::Node to node, data passed on until the destination; disruption o
 
 Star topology?::All nodes connected to a central component (switch); the central component is a single point of failure; standard for wired LANs today.
 
-Mesh topology?::Nodes connected to one or more others; redundant paths; fully connected mesh with n nodes needs n(n−1)/2 links.
+Mesh topology?::Nodes connected to one or more others; redundant paths; fully connected mesh with $n$ nodes needs $\dfrac{n(n-1)}{2}$ links.
 
 ## Reference models
 
@@ -75,20 +75,20 @@ Services / interfaces / protocols in OSI?::Service: what a layer does. Interface
 
 ✍️ Prussian semaphore (sheet 1): 6 arms with 4 positions, new setting every 10 s, 62 stations, 1 min forwarding per station. Data rate? End-to-end delay? Time for 24 bits and for 512 bits?
 ?
-✍️ your answer (show the steps) — then check [[01-Basics|CN-01]] §6 and exercise session 02
+✍️ your answer (show the steps) — then check [[CN 01 Basics|CN-01]] and exercise session 02
 
 ✍️ Explain the difference between bandwidth, throughput and latency with the tube analogy. (self-check question)
 ?
-✍️ your answer — then check [[01-Basics|CN-01]] §6
+✍️ your answer — then check [[CN 01 Basics|CN-01]]
 
 ✍️ What is a reference model, and why are layers useful? (self-check question)
 ?
-✍️ your answer — then check [[01-Basics|CN-01]] §8
+✍️ your answer — then check [[CN 01 Basics|CN-01]]
 
 ✍️ Why are the Session and Presentation layers hardly used? (sheet 2)
 ?
-✍️ your answer — then check [[01-Basics|CN-01]] §9
+✍️ your answer — then check [[CN 01 Basics|CN-01]]
 
 ✍️ What is a computer network, and what are its objectives? (self-check question)
 ?
-✍️ your answer — then check [[01-Basics|CN-01]] §1–2
+✍️ your answer — then check [[CN 01 Basics|CN-01]]–2

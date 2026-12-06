@@ -1,13 +1,13 @@
 ---
 course: Operating Systems
-source: "[[03_Computer_Architecture_IO_Storage]]"
+source: "[[OS 03 Computer Architecture, IO and Storage]]"
 ---
 #flashcards/os/03-architecture
 
 # OS-03 Computer Architecture, I/O, Data Storage — Cards
 
 > [!info] How to use
-> Fill every ✍️ answer from memory first, then check in [[03_Computer_Architecture_IO_Storage|OS-03]]. Plan: [[00 OpSys Plan]]
+> Fill every ✍️ answer from memory first, then check in [[OS 03 Computer Architecture, IO and Storage|OS-03]]. Plan: [[00 OpSys Plan]]
 
 ## CPU and buses
 
@@ -17,13 +17,13 @@ Three components of the CPU (official solution)?::Control unit, arithmetic logic
 
 Task of the data bus?::Transmits data between CPU, main memory and I/O devices; the number of lines = how much data per clock cycle.
 
-Task of the address bus?::Transmits memory addresses; its width n limits the addressable memory to 2^n addresses.
+Task of the address bus?::Transmits memory addresses; its width $n$ limits the addressable memory to $2^n$ addresses.
 
 Task of the control bus?::Transmits commands (e.g. read/write requests) from the CPU and status signals from the I/O devices (also interrupt lines).
 
 Address bus vs. control bus in one sentence?::Components are addressed via the address bus and told what to do via the control bus.
 
-How many address lines are needed to address 8 GB (byte-addressed)?::33, because 8 GB = 2^3 · 2^30 = 2^33 bytes.
+How many address lines are needed to address 8 GB (byte-addressed)?::33, because $8\,\text{GB} = 2^3 \cdot 2^{30} = 2^{33}$ bytes.
 
 What is the Front Side Bus?::The bus between CPU and chipset (northbridge) containing address, data and control bus — used until about 2008/9.
 
@@ -69,16 +69,16 @@ Registers / cache / main memory — access speed?::Registers: immediately, at CP
 
 ✍️ Explain the Von Neumann (fetch–decode–execute) cycle phase by phase.
 ?
-✍️ your answer — then check [[03_Computer_Architecture_IO_Storage|OS-03]] §2
+✍️ your answer — then check [[OS 03 Computer Architecture, IO and Storage|OS-03]]
 
 ✍️ Keyboard, SSD, sound card: which I/O method would you choose for each, and why?
 ?
-✍️ your answer — then check [[03_Computer_Architecture_IO_Storage|OS-03]] §5
+✍️ your answer — then check [[OS 03 Computer Architecture, IO and Storage|OS-03]]
 
 ✍️ Trace write-through vs. write-back for: modify A, modify A, modify B, evict A, evict B. How many writes reach the lower layer in each case?
 ?
-✍️ your answer — then check [[03_Computer_Architecture_IO_Storage|OS-03]] §8
+✍️ your answer — then check [[OS 03 Computer Architecture, IO and Storage|OS-03]]
 
 ✍️ 36-line address bus, 64-line data bus: maximum addressable memory? Bytes per transfer?
 ?
-✍️ your answer — then check [[03_Computer_Architecture_IO_Storage|OS-03]] §12
+✍️ your answer — then check [[OS 03 Computer Architecture, IO and Storage|OS-03]]

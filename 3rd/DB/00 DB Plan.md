@@ -1,7 +1,7 @@
 ---
 tags: [study-plan, databases]
 course: "Databases (WS2627) — Prof. Klingemann"
-updated: 2026-11-25
+updated: 2026-11-27
 ---
 
 # 🗄️ Databases — Study Plan (target 1.0)
@@ -9,7 +9,7 @@ updated: 2026-11-25
 > [!abstract] Exam facts
 > - **Written exam, 120 min** (module handbook B.Sc. Informatik). Allowed aids, exam date and old exams: **not announced** → ask Prof. Klingemann after a lecture (also: *"Are there sample exam questions?"*).
 > - Two lectures per week (Mondays 11:45, room 4-8, + second slot). The slides are **cumulative**: always study from the newest file ("Relational Model", "SQL 1 - N").
-> - Taught so far: introduction · relational model · relational algebra · tuple calculus · SQL 1–8. **Still to come** (module handbook): ER modelling + mapping to relations · normalization · SQL programming (functions, procedures, triggers) · transactions · user administration.
+> - Taught so far: introduction · relational model · relational algebra · tuple calculus · SQL 1–8 (now one file, `db2627_sql.pdf`) · **Database Design 1–2: ER model** (4 Dec). **Still to come** (module handbook): mapping ER → relations · normalization · SQL programming (functions, procedures, triggers) · transactions · user administration.
 > - Practice tool: **HSQLDB** (`WS2627/Databases/runHSQLDB.sh`, [hsqldb.org](https://hsqldb.org)). The exam is on **paper** → always write first, run second.
 > - Back to [[00 Start Here]] · [[Master Calendar]]
 
@@ -36,8 +36,13 @@ mindmap
       for all patterns
       recursion
       modification DDL views
+    Database design
+      phases
+      ER model and cardinalities
+      weak entities, is_a, part-of
+      design decisions
     Coming next
-      ER model and mapping
+      mapping ER to relations
       normalization
       SQL programming and triggers
       transactions
@@ -46,61 +51,55 @@ mindmap
 ## 📍 Topic tracker
 | Lectures | Topic | Note | Deck | Sheets | Conf. | Status |
 |---|---|---|---|---|---|---|
-| 1–2 | Introduction | (slides only) | [[DB-1 Relational Model]] §Introduction | [sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet01.pdf) | | ☐ |
-| 2–6 | Relational model, algebra, tuple calculus | [[1.Relations]] (+ recall layer, tuple calculus gap filled) | [[DB-1 Relational Model]] | [sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet02.pdf) · [sheet 3](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet03.pdf) · [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet04.pdf) | | ☐ |
-| 7–14 | SQL 1–8 | [[2.SQL]] | [[DB-2 SQL]] | [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet04.pdf) · [sheet 5](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet05.pdf) · [sheet 6](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet06.pdf) · [sheet 7](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet07.pdf) | | ☐ |
-| 15+ | ER modelling, normalization, transactions … | *make lean notes* | *make decks* | coming | | ☐ |
+| 1–2 | Introduction | [[DB 01 Introduction]] | [[DB-1 Relational Model]] §Introduction | [sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet01.pdf) | | ☐ |
+| 2–5 | Relational model, relational algebra | [[DB 02 Relational Model and Relational Algebra]] | [[DB-1 Relational Model]] | [sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet02.pdf) · [sheet 3](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet03.pdf) · [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet04.pdf) ex. 1 | | ☐ |
+| 5–6 | Tuple calculus | [[DB 03 Relational Tuple Calculus]] | [[DB-1 Relational Model]] | sheet 4 ex. 2 · [sheet 5](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet05.pdf) ex. 1 | | ☐ |
+| 7–9 | SQL basics, NULL, joins, set operations, DDL | [[DB 04 SQL Basics]] | [[DB-2 SQL]] | sheet 3 ex. 3 · sheet 4 ex. 3–4 | | ☐ |
+| 9–12 | Subqueries, aggregation, group by / having | [[DB 05 SQL Subqueries, Aggregation and Grouping]] | [[DB-2 SQL]] | sheet 5 ex. 2 · [sheet 6](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet06.pdf) | | ☐ |
+| 12–14 | For all, recursion, modification, views | [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] | [[DB-2 SQL]] | [sheet 7](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Ex/db2627_sheet07.pdf) | | ☐ |
+| 15–16 | Database design 1–2: ER model, (min, max), weak entities, generalization, design decisions | [[DB 07 ER Model and Conceptual Design]] | [[DB-3 ER Model]] | sheet 8 is SQL → [[DB 06 SQL Quantifiers, Recursion, Modification and Views\|DB 06]] §7; no ER sheet yet | | ☐ |
+| 17+ | ER → relations, normalization, transactions … | DB 08+ (added when taught) | — | coming | | ☐ |
 
-For every new topic: [[AI Prompts v2#Prompt A — Recall layer for a new lecture|Prompt A]] on the newest slides → lean note + deck. Because DB slides grow lecture by lecture, update the deck **once per week** (after the second lecture).
+**Your study material:** the notes `Notes/DB 01–07` (each ends with ✍️ Practice: every sheet task with my worked solution hidden, plus extra drills, and ✅ Can I…?) · [[DB Query Patterns]] (the pattern list: every query type in RA, tuple calculus and SQL, plus the 16 traps) · [[DB Test Database]] (paste into HSQLDB; expected results for all sheet tasks). New topics get a note **DB 07, 08…** when they are taught.
 
-## ❓ Pre-questions — answer *before* the new topics start
-**ER model:** Entity vs. relationship vs. attribute? · What do 1:1, 1:n, n:m mean, and how does each become tables? · What is a weak entity?
-**Normalization:** What is a functional dependency? · Why is a table with redundancy bad (update/insert/delete anomalies)? · 2NF vs. 3NF vs. BCNF in one sentence each?
-**Transactions:** What do the letters of ACID mean? · Why does the lost update from lecture 1 happen, and how could a DBMS prevent it?
+## 🛠️ Method: write queries on paper until the patterns are automatic
+- **One session a week (60–90 min, after Monday's lecture):** one sheet **on paper** → predict the result on a tiny instance → run it in HSQLDB (include an empty table, a NULL and a tie) → log *why* it was wrong in the [[Error Log]]. Details in "How to practise SQL" below.
+- **Pattern list:** [[DB Query Patterns]] already holds the patterns and traps. Drill it with the RA/TC/SQL columns covered; every new trap you hit goes into its Traps section.
+- **Cards:** keep only the NULL / duplicate / trap cards in [[DB-2 SQL]]. Everything else is practised by writing queries, not by flashcards.
+- **New topics** (ER, normalization, transactions): a new note per topic in the same format, plus their sheets.
 
-## 🟦 Phase 1 — Study & consolidate (26 Nov – 20 Dec)
-**Week 26–29 Nov**
-- [ ] Fill ✍️ in [[DB-1 Relational Model]] (incl. introduction) → start daily reviews
-- [ ] Redo sheet 1 + sheet 2 on paper (RA evaluation on the small relations)
+## 📅 Week by week (matches the [[Master Calendar]])
+**Phase A, one DB session a week (30 Nov – 24 Jan)**
+- [ ] **30 Nov – 6 Dec:** sheets 1–2 on paper (RA evaluation on the small relations)
+- [ ] **7–13 Dec:** sheets 3–4 (RA, tuple calculus, first SQL), paper first, then HSQLDB
+- [ ] **14–20 Dec:** sheet 5
+- [ ] **21–27 Dec:** [[DB Query Patterns]] mini-marathon on paper + add your own traps
+- [ ] **4–10 Jan:** sheet 6
+- [ ] **11–17 Jan:** sheet 7 (`all`, recursion, query equivalence)
+- [ ] **18–24 Jan:** sheet 8 (best per group, views, generalization) + draw the restaurant ER diagram from memory ([[DB 07 ER Model and Conceptual Design|DB 07]] §8)
+- [ ] Ask Prof. Klingemann: allowed aids? exam date? old exam or sample questions?
 
-**Week 30 Nov – 6 Dec**
-- [ ] Both lectures → update deck/lean note
-- [ ] Redo sheet 3 (RA) on paper · sheet 4: RA + tuple calculus + first SQL — **paper first, then HSQLDB**
-- [ ] Fill the first 4 ✍️ in [[DB-2 SQL]]
+**Phase B, build-up (25 Jan until E−14)**
+- [ ] 🧪 **SQL marathon:** 15 queries from sheets 4–7 on paper in 60 min → run all in HSQLDB
+- [ ] **Three-languages drill:** 5 queries each in RA, tuple calculus and SQL
+- [ ] ER → tables and normalization sheets
+- [ ] 🧪 **Mock 1** (120 min, recipe below)
 
-**Week 7–13 Dec**
-- [ ] Both lectures → update
-- [ ] Redo sheets 5 + 6 (paper → HSQLDB), compare every query with your first attempt
-- [ ] Fill the remaining ✍️ in [[DB-2 SQL]]
+**Phase C, exam mode**
+- [ ] **E−14 … E−8:** daily: 10 SQL queries on paper in 25 min + 1 RA / tuple-calculus task + 1 new-topic task
+- [ ] **E−7 and E−4:** 🧪 **mocks 2 and 3** (120 min) · re-read the pattern list and the traps
+- [ ] **E−2 … E−1:** Error Log · sleep · nothing new
 
-**Week 14–20 Dec**
-- [ ] Both lectures → update
-- [ ] Redo sheet 7: `all`, recursion, query equivalence
-- [ ] Course mind map from memory → confidence ratings
-- [ ] ✅ Checkpoint: all decks active, 0 overdue
-
-## 🟨 Phase 2 — Revise & close gaps (21 Dec – 24 Jan)
 **Mock recipe (120 min, paper):** evaluate 2 RA expressions on given relations (15') · 3 RA queries (20') · 2 tuple-calculus queries (15') · 6 SQL queries incl. one "for all", one GROUP BY/HAVING, one `all`/`exists`, one recursion (45') · 1 equivalence/NULL reasoning question (10') · new topics: ER → tables, normalization, transactions (15').
-- [ ] **21–27 Dec:** 🧪 **SQL marathon**: 15 queries from sheets 4–7 on paper in 60 min → run all in HSQLDB → [[Error Log]] · **three-languages drill**: 5 queries each in RA, tuple calculus and SQL
-- [ ] **28 Dec – 3 Jan:** fix the top-5 weaknesses · make sure every trap in [[2.SQL#⚠️ Traps that cost points|the traps list]] is a card you know
-- [ ] **4–10 Jan:** lectures → loop · weekly mixed set: 1 RA evaluation + 2 SQL + 1 tuple calculus + 1 new-topic task
-- [ ] **11–17 Jan:** lectures → loop · ER modelling / normalization practice (new sheets)
-- [ ] **18–24 Jan:** lectures → loop · **mock 1** (120 min)
-
-## 🟥 Phase 3 — Exam mode (E = exam day)
-- [ ] **25–31 Jan:** last lectures → loop · ask for an old exam / sample questions · **mock 2**
-- [ ] **E−14 … E−8:** daily: 10 SQL queries on paper in 25 min + 1 RA/TC task + 1 new-topic task
-- [ ] **E−7 … E−3:** **mock 3** and **mock 4** (120 min each) · re-read the traps list
-- [ ] **E−2 … E−1:** Error Log + weakest cards · sleep · nothing new
 
 ## ⭐ Gold examples — master these closed-book
-1. **Evaluate RA expressions** on the small relations R, S, T of sheets 2–3 (projection removes duplicates!)
-2. **Division** — "students who attend all lectures": RA formula → tuple calculus with ∀ → SQL double `not exists` → SQL counting · [[2.SQL]] gold 1 · [[DB-1 Relational Model]]
-3. **GROUP BY / HAVING ranking** (professors by average grade, passed exams only) → [[2.SQL]] gold 2
-4. **Query equivalence with `all`, `max` and empty relations** → [[2.SQL]] gold 3 (method: test empty, one tuple, ties)
-5. **Median via correlated counting** → [[2.SQL]] gold 4
-6. **Recursion** ("lecture-connected") → [[2.SQL]] gold 5
-7. **Tuple calculus with nested ∃** (students of Prof. Schmitt) → slides, [[DB-1 Relational Model]] ✍️
+1. **Evaluate RA expressions** on the small relations R, S, T of sheets 2–3 (projection removes duplicates!) → [[DB 02 Relational Model and Relational Algebra]] §4
+2. **Division** — "students who attend all lectures": RA formula → tuple calculus with ∀ → SQL double `not exists` → SQL counting · [[DB 02 Relational Model and Relational Algebra]] §3.8 · [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §1
+3. **GROUP BY / HAVING ranking** (professors by average grade, passed exams only) → [[DB 05 SQL Subqueries, Aggregation and Grouping]] §4 (sheet 5, 2d–e)
+4. **Query equivalence with `all`, `max` and empty relations** → [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §6 (method: test empty, one tuple, ties)
+5. **Median via correlated counting** → [[DB 05 SQL Subqueries, Aggregation and Grouping]] §4 (sheet 6, 1g)
+6. **Recursion** ("lecture-connected") → [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §6 (sheet 7, 1c)
+7. **Tuple calculus with nested ∃** (students of Prof. Schmitt) → [[DB 03 Relational Tuple Calculus]] §1.3
 
 ## 🧠 How to practise SQL so it sticks
 1. Read the task, write the query **on paper** (as in the exam).

@@ -1,13 +1,13 @@
 ---
 course: Operating Systems
-source: "[[02_OS_Classifications_Kernels_Layers_Booting]]"
+source: "[[OS 02 Classifications, Kernels and Booting]]"
 ---
 #flashcards/os/02-classifications
 
 # OS-02 Classifications, Kernels, Layers, Booting — Cards
 
 > [!info] How to use
-> Fill every ✍️ answer from memory first, then check in [[02_OS_Classifications_Kernels_Layers_Booting|OS-02]]. Plan: [[00 OpSys Plan]]
+> Fill every ✍️ answer from memory first, then check in [[OS 02 Classifications, Kernels and Booting|OS-02]]. Plan: [[00 OpSys Plan]]
 
 ## Classifications
 
@@ -23,7 +23,7 @@ Why is a multi-user, singletasking OS impossible?::Simultaneous users need sever
 
 Classify MS-DOS, Windows 95 and Linux (tasking/users).::MS-DOS: singletasking, single-user. Windows 95: multitasking, single-user. Linux/UNIX: multitasking, multi-user.
 
-What does the bit number of an OS mean?::The memory address length the OS works with internally; an n-bit OS can address 2^n memory units.
+What does the bit number of an OS mean?::The memory address length the OS works with internally; an $n$-bit OS can address $2^n$ memory units.
 
 What is a real-time OS? Two essential criteria?::A multitasking OS with additional real-time functions to comply with time conditions. Criteria: response time (short latency) and meeting deadlines.
 
@@ -67,16 +67,16 @@ First user-mode process and its PID?::init (or systemd) with PID 1; all other us
 
 ✍️ One advantage and one drawback of autonomous subsystems such as Intel ME / AMD PSP. (exam WS24/25, 4 points)
 ?
-✍️ your answer — then check [[02_OS_Classifications_Kernels_Layers_Booting|OS-02]] §9
+✍️ your answer — then check [[OS 02 Classifications, Kernels and Booting|OS-02]]
 
 ✍️ A colleague wants to move the web, mail and SSH servers into kernel mode. Give one argument for and one against.
 ?
-✍️ your answer — then check [[02_OS_Classifications_Kernels_Layers_Booting|OS-02]] §7
+✍️ your answer — then check [[OS 02 Classifications, Kernels and Booting|OS-02]]
 
 ✍️ What does a getty process do, and how many does the OS start? (exam WS24/25)
 ?
-✍️ your answer — then check slide set 2, boot step 7 / [[02_OS_Classifications_Kernels_Layers_Booting|OS-02]] §9
+✍️ your answer — then check slide set 2, boot step 7 / [[OS 02 Classifications, Kernels and Booting|OS-02]]
 
 ✍️ Convert chmod 640 to symbolic form and say what each class may do. Then convert rwxr-x--x to octal.
 ?
-✍️ your answer — then check [[02_OS_Classifications_Kernels_Layers_Booting|OS-02]] §11
+✍️ your answer — then check [[OS 02 Classifications, Kernels and Booting|OS-02]]

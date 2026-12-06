@@ -3,7 +3,7 @@ tags: [statistics, probability, R, recall-note]
 topic: "Part 1 — Probability (Lecture Notes Part I, Nov 19th)"
 course: "Statistics (WS2627)"
 ---
-
+	
 # Part 1 — Probability: Lean Recall Note
 
 > [!tip] How this note fits the exam
@@ -43,16 +43,16 @@ mindmap
 ```
 
 ## 📋 Which model when? (decision table)
-| Situation | Model | Mean · Variance | R (d/p/q/r prefix) |
-|---|---|---|---|
-| one yes/no trial | Bernoulli(p) | p · p(1−p) | `rbinom(m, 1, p)` |
-| # successes in n independent trials | Binomial(n, p) | np · np(1−p) | `dbinom(k, n, p)` |
-| # failures before the 1st success | Geometric(θ) | (1−θ)/θ · (1−θ)/θ² | `dgeom(k, θ)` |
-| # failures before the r-th success | Negative binomial(r, θ) | r(1−θ)/θ | `dnbinom(k, r, θ)` |
-| # rare events in an interval | Poisson(λ) | λ · λ | `dpois(k, λ)` |
-| any value in [L, R] equally likely | Uniform[L, R] | (L+R)/2 · (R−L)²/12 | `dunif(x, L, R)` |
-| waiting time, memoryless | Exponential(λ) | 1/λ · 1/λ² | `dexp(x, rate = λ)` |
-| sums/averages, measurement noise | Normal(μ, σ²) | μ · σ² | `dnorm(x, mean = μ, sd = σ)` |
+| Situation                           | Model                   | Mean · Variance     | R (d/p/q/r prefix)            |
+| ----------------------------------- | ----------------------- | ------------------- | ----------------------------- |
+| one yes/no trial                    | Bernoulli(p)            | p · p(1−p)          | `..binom(m, 1, p)`            |
+| # successes in n independent trials | Binomial(n, p)          | np · np(1−p)        | `..binom(k, n, p)`            |
+| # failures before the 1st success   | Geometric(θ)            | (1−θ)/θ · (1−θ)/θ²  | `..geom(k, θ)`                |
+| # failures before the r-th success  | Negative binomial(r, θ) | r(1−θ)/θ            | `..nbinom(k, r, θ)`           |
+| # rare events in an interval        | Poisson(λ)              | λ · λ               | `..pois(k, λ)`                |
+| any value in [L, R] equally likely  | Uniform[L, R]           | (L+R)/2 · (R−L)²/12 | `..unif(x, L, R)`             |
+| waiting time, memoryless            | Exponential(λ)          | 1/λ · 1/λ²          | `..exp(x, rate = λ)`          |
+| sums/averages, measurement noise    | Normal(μ, σ²)           | μ · σ²              | `..norm(x, mean = μ, sd = σ)` |
 
 **R pattern for every distribution:** `d…` = pmf/density · `p…` = P(X ≤ x) · `q…` = quantile · `r…` = random values.
 ⚠️ `P(X ≥ k) = 1 - pbinom(k - 1, n, p)` · `rnorm` wants **sd** · `rexp` wants the **rate** = 1/mean.
