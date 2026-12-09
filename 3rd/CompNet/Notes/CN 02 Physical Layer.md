@@ -75,8 +75,8 @@ Computers work with **discrete values at discrete times**; physical media are **
 ### 1.4 Symbols, bit rate and symbol rate
 - A **symbol** is one distinct signal state sent in one time step. The number of different values **V** (or n) a symbol can take is named:
   - $n = 2$ → **binary**, 3 → **ternary**, 4 → **quaternary**, 8 → **octonary**, 10 → **denary**.
-- **Bit rate** = bits transferred per second [**bit/s**, bps].
-- **Symbol rate** = symbols transferred per second [**baud**].
+- **Bit rate** = bits transferred per second (**bit/s**), bps.
+- **Symbol rate** = symbols transferred per second (**baud**).
 - The ratio between them depends on the **line encoding scheme**.
 
 > [!definition] The key relation

@@ -1,4 +1,4 @@
----
+	---
 course: Computer Networks
 lecture: 2
 title: Basics: Components, Terms, Cast Schemes, Duplex, Bandwidth and Latency, Topologies, Reference Models, History

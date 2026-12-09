@@ -123,7 +123,7 @@ given design, and do the calculations quickly. Work ONLY from the attached files
 anything from outside them as [OUTSIDE].
 
 EXAM FACTS:
-- Written, 90 min. Allowed aids NOT announced yet: assume closed book, no formula sheet,
+- Written, 90 min. Allowed aids: I could bring one single-sided cheat sheet and a calculator, and formulas were printed on the exam
   unless I tell you otherwise.
 - The script says the exam checks four skills: (1) EXPLAIN main concepts in my own
   words, (2) SELECT a suitable solution for a problem, (3) ANALYZE a given solution and

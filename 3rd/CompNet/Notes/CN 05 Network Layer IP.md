@@ -3,7 +3,7 @@ course: Computer Networks
 lecture: 6
 title: "Network Layer: Internet Protocol (logical addressing, ARP/NDP, IPv4 netmasks, classes, CIDR, subnetting, private addresses, NAT, fragmentation, IPv6 addresses and types, IPv4/IPv6 headers, ICMP, traceroute, RARP, DHCP, link-local, SLAAC)"
 source: WS2627/CompNet/Lect/compnet-ws26-06.pdf
-sheet: 4, exercises 3–9 (ex. 1–2 are error control → CN 04; no official solutions yet, answers marked "my solution")
+sheet: 4, exercises 3–9 (ex. 1–2 are error control → CN 04; checked 8 Dec 2026 against the official answers in WS25 exercise session 08, same sheet: all match)
 tags: [cn, note]
 ---
 
@@ -202,7 +202,7 @@ Slide example: a **class B** address with mask **255.255.248.0** (/21) → the f
 > 4. **First host** = network address **+ 1**. **Last host** = broadcast **− 1**.
 > 5. **Hosts** = $2^{h} - 2$, with $h$ = number of 0-bits in the mask.
 
-> [!example]- Sheet 4, ex. 4: 151.175.31.100 with three masks (my solution, checked with Python `ipaddress`)
+> [!example]- Sheet 4, ex. 4: 151.175.31.100 with three masks (matches the official answer, also checked with Python `ipaddress`)
 > Interesting bytes: 31 = `00011111`, 100 = `01100100`.
 >
 > **a) 255.255.254.0 (/23)**: 3rd byte mask `11111110` → $31 \text{ AND } 254 = 30$, host bits = last bit of byte 3 + all of byte 4.
@@ -547,7 +547,7 @@ Rules:
 > [!question]- 7. How can IP addresses be configured automatically?
 > IPv4: **DHCP** (DISCOVER/OFFER…, lease, relay agent), fallback **link-local 169.254/16** with DAD; (RARP obsolete). IPv6: **SLAAC** (link-local + DAD + RA prefix), or DHCPv6.
 
-### Sheet 4 (my solutions, no official solution yet)
+### Sheet 4 (checked against the official answers, WS25 exercise session 08: all match)
 
 > [!question]- Ex. 3.1: What is the function of ARP?
 > Map a known **IPv4 address** to the **MAC address** of the device on the **same LAN**, so a frame can be addressed to it. Request by **broadcast**, reply by **unicast**, result kept in the **ARP cache**.
@@ -557,6 +557,8 @@ Rules:
 
 > [!question]- Ex. 3.3: What effect does MAC spoofing have on ARP and NDP?
 > Neither protocol **authenticates** its answers: a device can claim any IP ↔ MAC mapping. An attacker with a spoofed MAC (or forged ARP replies / NAs, "**ARP spoofing / cache poisoning**") makes other hosts store the **wrong MAC** → traffic goes to the attacker (**man-in-the-middle**, sniffing) or nowhere (**denial of service**). If the real host changes its MAC, others keep sending to the **old MAC** until their cache entry expires or is updated. NDP has the same weakness; **SEND** (Secure Neighbor Discovery) can secure it, but is rarely used.
+>
+> Official short answer (session 08): "a requesting node may get **the same MAC address for multiple IP addresses**."
 
 > [!question]- Ex. 3.4: What is the ARP cache?
 > The **neighbor cache** for IPv4: table of IP → MAC (+ protocol, lifetime) so not every packet needs an ARP request. Entries expire after a lifetime set by the OS; used entries are refreshed. Show with `arp -n` / `ip neigh`.
@@ -596,7 +598,7 @@ Rules:
 > | 2 (router → A, WAN) | 77.182.8.252:**60789** | 65.108.193.50:**443** |
 > | 3 (A → router) | 65.108.193.50:**443** | 77.182.8.252:**60789** |
 > | 4 (router → Y) | 65.108.193.50:**443** | 192.168.178.115:**57463** |
-> (My reading of the figure: 1 = Y to router, 2 = router to server, 3 = reply to router, 4 = router to Y.)
+> (Matches the official table, WS25 session 08.)
 
 > [!question]- Ex. 7.1: Simplify 1080:0000:0000:0000:0007:0700:0003:316b · 2001:0db8:0000:0000:f065:00ff:0000:03ec · 2001:0db8:3c4d:0016:0000:0000:2a3f:2a4d · 2001:0c60:f0a1:0000:0000:0000:0000:0001 · 2111:00ab:0000:0004:0000:0000:0000:1234
 > - **1080::7:700:3:316b**
@@ -651,4 +653,4 @@ Rules:
 - [ ] explain **DHCP**, **link-local + DAD** and **SLAAC** step by step
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/Lect/compnet-ws26-06.pdf` (Network Layer – Internet Protocol, 1 Dec 2026) · Sheet 4 ex. 3–9 (no official solution yet; my answers, subnet and IPv6 results checked with Python `ipaddress`) · Sheet 4 ex. 1–2 → [[CN 04 Data Link MAC and Error Control]] · Previous: [[CN 04 Data Link MAC and Error Control]] · [[CN Formula Sheet]] · Cards: [[CN-05 Network Layer IP]] · Plan: [[00 CompNet Plan]]
+Script: `WS2627/CompNet/Lect/compnet-ws26-06.pdf` (Network Layer – Internet Protocol, 1 Dec 2026) · Sheet 4 ex. 3–9 (official answers in `WS25 reference/Sessions/compnet-ws25-exercise-08.pdf`, same sheet; subnet and IPv6 results also checked with Python `ipaddress`) · Sheet 4 ex. 1–2 → [[CN 04 Data Link MAC and Error Control]] · Previous: [[CN 04 Data Link MAC and Error Control]] · [[CN Formula Sheet]] · Cards: [[CN-05 Network Layer IP]] · Plan: [[00 CompNet Plan]]

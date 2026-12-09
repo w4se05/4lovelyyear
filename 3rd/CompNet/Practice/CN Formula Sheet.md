@@ -8,10 +8,10 @@ tags: [cn, practice, formulas]
 # CN Formula Sheet
 
 > [!info] How to use this
-> - Every calculation type from scripts 02–06 and sheets 1–4, in one place.
+> - Every calculation type from scripts 02–06 and sheets 1–4 (WS26) and the WS25 scripts 07–08 and sheets 5–6, in one place.
 > - Each block: **formula → method → trap → a fresh drill** (answer hidden, checked with a script).
 > - Do the drills closed-book with a calculator. Wrong answer → write it in the Error Log.
-> - Network layer (subnetting, IPv6 notation, fragmentation) is §8. New chapters are added when they are taught.
+> - Network layer (subnetting, IPv6 notation, fragmentation) is §8, routing §9, TCP §10 (from the WS25 material).
 
 ---
 
@@ -184,5 +184,72 @@ tags: [cn, practice, formulas]
 
 ---
 
+## 9. Routing: Dijkstra, Bellman-Ford, longest prefix match ([[CN 06 Network Layer Routing]])
+| What | Rule |
+|---|---|
+| Path cost | sum of the link metrics on the path |
+| Bellman-Ford update | if $\text{Metric}_{ij} + \text{Metric}_{jk} < \text{Metric}_{ik}$: next hop to $k$ := $j$, cost := $\text{Metric}_{ij} + \text{Metric}_{jk}$ |
+| Dijkstra | visit the unvisited node with the smallest distance; relax its unvisited neighbours; record `distance, predecessor` |
+| RIP failure detection (no triggered updates) | $15 \cdot 30\ \text{s} = 450\ \text{s} = 7{:}30$ min ($\infty = 16$) |
+| Longest prefix match | of all entries with `dest AND mask = network`, take the **longest** mask; default `/0` last |
+
+> [!tip] Method for Dijkstra in the exam
+> Step table: one row per visited node, one column per node, cells `distance, predecessor`. Once visited, a node's value is **final**. Ties: either order, same distances. Finish with the list "node: cost, predecessor" (that's what the mock exam asks).
+
+> [!warning] Traps
+> - The **direct** edge is often **not** the shortest path. Always relax.
+> - In Bellman-Ford, good news spreads **one hop per round**: a 3-hop route appears only in the 3rd exchange.
+> - Longest prefix match: a `/32` host route beats everything; check that the destination is really **inside** the range (e.g. /28 from .0 covers only .0–.15).
+
+> [!question]- Drill 25: Dijkstra from S: S–A 4, S–B 1, B–A 2, A–C 1, B–C 5, C–T 3, B–T 8. Cost and predecessor of every node?
+> Visit order S, B (1), A (3, via B), C (4, via A), T (7, via C).
+> **A 3, B** · **B 1, S** · **C 4, A** · **T 7, C**. (B–T 8 gives 9, C–T gives 7.)
+
+> [!question]- Drill 26: Routing table: 0.0.0.0/0 eth0 · 10.0.0.0/8 eth1 · 10.1.0.0/16 eth2 · 10.1.2.0/24 eth3 · 10.1.2.128/25 wlan0. Interface for 10.1.2.200, 10.1.2.5, 10.1.9.9, 10.200.0.1, 11.0.0.1?
+> **wlan0** (/25) · **eth3** (/24) · **eth2** (/16) · **eth1** (/8) · **eth0** (default).
+
+> [!question]- Drill 27: A distance vector protocol sends updates every 20 s, ∞ = 16. Worst-case time to detect a failure without triggered updates?
+> $15 \cdot 20\ \text{s} = 300\ \text{s} =$ **5 min**.
+
+---
+
+## 10. Transport layer: TCP numbers and windows ([[CN 07 Transport Layer]])
+| What | Formula |
+|---|---|
+| MSS (IPv4) | $\text{MSS} = \text{MTU} - 40$ (Ethernet: 1460) · IPv6: $\text{MTU} - 60$ |
+| Next Seq | last Seq + payload length (**SYN, FIN count 1**, pure ACK counts 0) |
+| ACK number | Seq of the received segment + its payload length (+1 for SYN/FIN) |
+| Window the sender may use | $\min(\text{rwnd}, \text{cwnd})$, rwnd max $2^{16} - 1 = 65{,}535$ B |
+| Slow start | cwnd $= 1, 2, 4, 8, \dots$ MSS per RTT until threshold / rwnd / timeout |
+| Timeout (Tahoe) | threshold $:= \text{cwnd}/2$, cwnd $:= 1$ MSS |
+| 3 duplicate ACKs (Reno) | fast retransmit; fast recovery: cwnd $:=$ threshold, then linear |
+| Throughput with fixed window | $\text{throughput} = \dfrac{\text{window}}{\text{RTT}}$, $\text{RTT} = 2 \cdot$ one-way delay |
+| Efficiency | throughput / link rate |
+| Window for a full link | $\ge$ bandwidth · RTT (bandwidth-delay product) |
+| Header overhead | $\dfrac{\text{headers}}{\text{headers} + \text{payload}}$; TCP 20, UDP 8, IPv4 20, IPv6 40 B |
+| Silly window avoidance | announce only when $\ge 25\,\%$ of the buffer or $\ge 1$ MSS is free |
+
+> [!warning] Traps
+> - RTT = **two** one-way delays.
+> - The pure ACK does **not** move the sender's Seq: the next data segment reuses the same Seq.
+> - "Window after $n$ successful transmissions" after a timeout: list the windows (1, 2, 4, 8 …) and stop at the threshold; say whether you mean the window **used** in the $n$-th transmission or the one **after** it (sheet 6 ex. 4.2).
+
+> [!question]- Drill 28: MSS 1 kB, RTT 50 ms, receive window 16 kB, no losses. When can the first full window be sent?
+> Bursts 1, 2, 4, 8 kB at 0, 50, 100, 150 ms → **16 kB at 200 ms**.
+
+> [!question]- Drill 29: MSS 1 kB, cwnd 40 kB when a timeout occurs. Windows of the next 8 transmissions (no losses, receive window large)?
+> threshold 20 kB → **1, 2, 4, 8, 16, 20, 21, 22** kB (16 → 32 is capped at the threshold 20, then +1 per RTT).
+
+> [!question]- Drill 30: Window 32,000 B, RTT 40 ms, link 100 Mbit/s. Throughput, efficiency, and window needed to fill the link?
+> $\frac{32{,}000 \cdot 8}{0.04} =$ **6.4 Mbit/s** → **6.4 %**. Needed: $100 \cdot 10^6 \cdot 0.04 = 4\ \text{Mbit} =$ **500 kB**.
+
+> [!question]- Drill 31: 1,460 B payload in TCP over IPv6. Share of payload?
+> $\frac{1460}{1460 + 20 + 40} = $ **96.1 %**.
+
+> [!question]- Drill 32: Client ISN 1000, server ISN 5000. Handshake, then the client sends 300 B, the server ACKs, the client sends 200 B, the server ACKs. All Seq/Ack values?
+> SYN Seq 1000 · SYN-ACK Seq 5000, Ack 1001 · ACK Seq 1001, Ack 5001 · data Seq **1001** (300 B), Ack 5001 · ACK Seq **5001**, Ack **1301** · data Seq **1301** (200 B), Ack 5001 · ACK Seq **5001**, Ack **1501**.
+
+---
+
 ## 🔗 Links
-[[CN 01 Basics]] · [[CN 02 Physical Layer]] · [[CN 03 Data Link Framing and Switching]] · [[CN 04 Data Link MAC and Error Control]] · [[CN 05 Network Layer IP]] · [[00 CompNet Plan]]
+[[CN 01 Basics]] · [[CN 02 Physical Layer]] · [[CN 03 Data Link Framing and Switching]] · [[CN 04 Data Link MAC and Error Control]] · [[CN 05 Network Layer IP]] · [[CN 06 Network Layer Routing]] · [[CN 07 Transport Layer]] · [[CN 08 Application Layer]] · [[CN Mock Exam]] · [[00 CompNet Plan]]

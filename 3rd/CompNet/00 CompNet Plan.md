@@ -1,113 +1,92 @@
 ---
 tags: [study-plan, computer-networks]
 course: "Computer Networks (WS2627) — Prof. Hahm"
-updated: 2026-11-27
+updated: 2026-12-08
 ---
 
-# 🌐 Computer Networks — Study Plan (target 1.0)
+# 🌐 Computer Networks — Study Plan (one loop)
 
 > [!abstract] Exam facts
-> - **Written exam, 90 min** (module handbook). Allowed aids and exam date: **not announced yet** → ask Prof. Hahm or tutor Petrozziello in your next exercise session (and ask for sample questions).
-> - What the exam checks (script 01 "About"): **explain** main concepts **in your own words**, **select** a suitable solution for a problem, **analyze** a given solution and **detect problems**, **explain** your answers. → understanding beats memorizing; explaining out loud and the exercise sessions matter most.
-> - Exercises are not mandatory, but per the script *"the vast majority of those who regularly and actively participate in the exercises pass the exam."* VGU groups: **Mon 10:00–11:30** or **Tue 16:00–17:30**, room 1-237. Lecture: **Tue 14:15–15:45**, 4-Audimax.
-> - Taught up to script 06 (network layer: IP, 1 Dec). Still to come (module handbook): routing, transport (TCP, UDP), application (DNS, HTTP), network management.
-> - Links: [course page](https://teaching.dahahm.de/teaching/compnet_ws26.html) (scripts, sheets, **Glossary**) · books: Tanenbaum/Feamster/Wetherall *Computer Networks* 6e, Kurose/Ross *Computer Networking* 8e (free via the library) · many sheet tasks come from Jörg Roth, *Prüfungstrainer Rechnernetze* (German, exam-style tasks) · back to [[00 Start Here]] · [[Master Calendar]]
+> - **Written exam, 90 min.** WS26 date and aids not announced yet (exam weeks 1–20 Feb 2027). In WS25: **one single-sided cheat sheet + calculator**, and formulas, address ranges, line codes, binary and units tables were **printed on the exam**.
+> - Official WS25 mock: [[CN Mock Exam]] — 9 tasks, 90 points, **45 to pass**, **1.0 from 85.5**. **52 of 90 points** were calculation / fill-in tasks. The lecturer warns: *"Expect different questions!"* → learn **task types**, not answers.
+> - Lecture **Tue 14:15–15:45**, 4-Audimax. Exercise groups **Mon 10:00–11:30** or **Tue 16:00–17:30**, room 1-237. The script says almost everyone who takes part regularly passes.
+> - Taught so far: scripts 02–06 (up to IP, 1 Dec). Routing, transport and application come in Dec/Jan. Notes [[CN 06 Network Layer Routing]], [[CN 07 Transport Layer]], [[CN 08 Application Layer]] are from WS25: **leave them until the lecture.**
+> - [Course page](https://teaching.dahahm.de/teaching/compnet_ws26.html) · [[00 Start Here]] · [[Master Calendar]] · [[Error Log]] · old plan: `.backup 2026-12-08/`
 
-## 🗺️ Course mind map
-```mermaid
-mindmap
-  root((Computer Networks))
-    Basics
-      components and protocols
-      cast schemes and duplex
-      bandwidth throughput latency
-      topologies
-      OSI and TCP IP models
-    Physical layer
-      signals bit rate baud
-      Hartley and Shannon
-      line codes and modulation
-      media and last mile
-    Data link layer
-      framing and stuffing
-      Ethernet frame and MAC addresses
-      bridges switches STP
-      ALOHA CSMA CSMA CA MACA
-      parity CRC Hamming
-    Network layer
-      IPv4 IPv6 addressing
-      subnetting CIDR NAT
-      ARP NDP ICMP
-      DHCP SLAAC
-    Next
-      routing
-      routing
-    Transport layer
-      UDP and TCP
-      ports and handshake
-    Application layer
-      DNS
-      HTTP
-```
+## 🧭 The rule
+**Study task types, not chapters.** The 18 types in the tracker below are the whole course. The notes are a **dictionary**: open one only when a problem goes wrong.
 
-## 📍 Topic tracker
-Note: your note numbers differ from the script numbers (script 01 is only "About").
+📘 **All question types on one page** — recipe, trap and a hidden worked example for each of the 18 types plus the explain formats: [[CN Question Types]].
 
-| Script | Topic | Lecture | Note | Deck | Sheet | Conf. | Status |
+## 🔁 The loop — one block ≈ 65 min
+1. **Pick (5 min):** the next unticked type, or a redo that's due.
+2. **Recipe (15 min):** read one official worked solution (column "Worked solution"), then write the method in **3–5 steps in your own words** on paper. Keep these papers together — they become your cheat sheet draft.
+3. **Solve (25 min):** a *new* problem of that type (column "New problems"), **notes closed**.
+4. **Check (10 min):** compare step by step. The exact step you got wrong goes into the [[Error Log]].
+5. **Explain (10 min):** 5 items from the **✅ Can I…?** list of the same note, out loud. Format: **verdict + key term + one "because"** (e.g. *"Wrong: ARP cache entries have a lifetime, so they expire."*).
+
+**Redo** each type with notes closed and no worked example: **~3 days** later (Redo 1) and **~10 days** later (Redo 2). A type is **done** when you get it right twice in a row → tick ✅.
+
+## 📆 Every week
+- **Exercise session** — try the sheet for 30 min before you go, so the session is for fixing.
+- **2 blocks** — one new type, one redo.
+- Time: 30 + 90 + 2 × 65 = 250 min ≈ **4 h/week**.
+
+## 🚫 Not part of this plan
+- Reading the notes front to back (≈ 45,000 words ≈ 5 h of passive reading).
+- The 286 cards in `Cards/` — **paused**. A fact you miss twice goes on your cheat sheet draft (or becomes a card).
+- The `Graph/` folder.
+- Memorising anything the exam prints (Hartley, Shannon, latency / propagation delay, line codes, IPv4/IPv6 special ranges, binary and units tables). Practise **using** them.
+- For CompNet, this loop replaces the 48-hour loop, the daily card review, glossary passes and the confidence column.
+
+## 🎯 Task tracker — 18 types
+**Floor** = the 6 mock-exam types (52 of 90 points in WS25). **Solid** = the rest. ⏳ = do it after the lecture.
+
+| # | Task type | Route | Worked solution | New problems | Redo 1 | Redo 2 | Done |
 |---|---|---|---|---|---|---|---|
-| [02](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-02.pdf) | Basics | 13 Oct | [[CN 01 Basics]] | [[CN-01 Basics]] | [sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-01.pdf) | | ☐ |
-| [03](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-03.pdf) | Physical layer | 27 Oct | [[CN 02 Physical Layer]] | [[CN-02 Physical Layer]] | [sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-02.pdf) | | ☐ |
-| [04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-04.pdf) | Data link: framing, switching | 10 Nov | [[CN 03 Data Link Framing and Switching]] | [[CN-03 Framing and Switching]] | [sheet 3](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-03.pdf) | | ☐ |
-| [05](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-05.pdf) | Data link: MAC, error control | 24 Nov | [[CN 04 Data Link MAC and Error Control]] | [[CN-04 MAC and Error Control]] | sheet 3 (MAC) + next sheet | | ☐ |
-| [06](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-06.pdf) | Network layer: IP (addressing, ARP/NDP, subnetting, NAT, IPv6, ICMP, DHCP/SLAAC) | 1 Dec | [[CN 05 Network Layer IP]] | [[CN-05 Network Layer IP]] | [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-04.pdf) (ex. 1–2 in CN 04, ex. 3–9 in CN 05) | | ☐ |
-| 07+ | Routing, transport, application … | Dec+ | — | — | next sheets | | ☐ |
-| … | Transport layer | Jan | — | — | | | ☐ |
-| … | Application layer | Jan | — | — | | | ☐ |
+| 1 | Transfer time / latency | Floor | [[CN 01 Basics]] §1.9 · [session 02](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-02.pdf) | [sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-01.pdf) ex. 3–4 · [[CN Formula Sheet]] §2–3 · mock Q2a | ☐ | ☐ | ☐ |
+| 2 | Should the router forward it? (special / private ranges) | Floor | [[CN 05 Network Layer IP]] §4.7 + the printed ranges | mock Q4a · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 3 | Subnet calculation (network, first/last host, broadcast, hosts, same subnet?) | Floor | [[CN 05 Network Layer IP]] §4.5–4.6 · [WS25 session 08](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-08.pdf) | [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-04.pdf) ex. 4 · [[CN Formula Sheet]] §8 · mock Q4b, Q5b | ☐ | ☐ | ☐ |
+| 4 | NAT table (4 messages) | Floor | [[CN 05 Network Layer IP]] §4.8 · [WS25 session 08](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-08.pdf) | sheet 4 ex. 6 · mock Q5a | ☐ | ☐ | ☐ |
+| 5 | ⏳ TCP table: flags, payload, Seq, Ack | Floor | [[CN 07 Transport Layer]] §4 · [WS25 session 11](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-11.pdf) | [WS25 sheet 6](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-06.pdf) ex. 3 · [[CN Formula Sheet]] §10 · mock Q6 | ☐ | ☐ | ☐ |
+| 6 | ⏳ Dijkstra step table | Floor | [[CN 06 Network Layer Routing]] §6.2 · [WS25 session 10](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-10.pdf) | [WS25 sheet 5](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-05.pdf) ex. 4 · [[CN Formula Sheet]] §9 · mock Q7 | ☐ | ☐ | ☐ |
+| 7 | Prussian semaphore: data rate + latency | Solid | [[CN 01 Basics]] §1.9 · session 02 | sheet 1 ex. 1 · [[CN Formula Sheet]] §2 | ☐ | ☐ | ☐ |
+| 8 | 33.6k modem: bits per symbol, SNR, power | Solid | [[CN 02 Physical Layer]] §1.7 · [session 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf) p. 31–38 | [sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-02.pdf) ex. 4 · [[CN Formula Sheet]] §4 | ☐ | ☐ | ☐ |
+| 9 | Draw NRZ / Manchester, NRZ's problem | Solid | [[CN 02 Physical Layer]] §2 · session 04 p. 23–30 | sheet 2 ex. 3 · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 10 | Byte stuffing + bit stuffing | Solid | [[CN 03 Data Link Framing and Switching]] §2.2–2.3 · [session 06](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-06.pdf) | [sheet 3](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-03.pdf) ex. 1–2 · [[CN Formula Sheet]] §6 | ☐ | ☐ | ☐ |
+| 11 | Switch loop + STP root election | Solid | [[CN 03 Data Link Framing and Switching]] §6 · session 06 | sheet 3 ex. 4–5 | ☐ | ☐ | ☐ |
+| 12 | CRC: compute and check | Solid | [[CN 04 Data Link MAC and Error Control]] §4.5 | [[CN Formula Sheet]] §7 · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 13 | Hamming distance (detect / correct k), Hamming(7,4) | Solid | [[CN 04 Data Link MAC and Error Control]] §4.3, §4.6 | [[CN Formula Sheet]] §7 · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 14 | CSMA/CA vs. MACA timeline, hidden terminal | Solid | [[CN 04 Data Link MAC and Error Control]] §2.3–2.4 | note ✍️ Practice | ☐ | ☐ | ☐ |
+| 15 | IPv6 shorten / expand, address types | Solid | [[CN 05 Network Layer IP]] §5.2–5.4 · WS25 session 08 | sheet 4 ex. 5, 7 · [[CN Formula Sheet]] §8 | ☐ | ☐ | ☐ |
+| 16 | ⏳ Bellman-Ford / RIP tables, count-to-infinity | Solid | [[CN 06 Network Layer Routing]] §5 · WS25 session 10 | WS25 sheet 5 ex. 3 · [[CN Formula Sheet]] §9 | ☐ | ☐ | ☐ |
+| 17 | ⏳ Slow start, timeout, throughput = window ÷ RTT | Solid | [[CN 07 Transport Layer]] §6 · WS25 session 11 | WS25 sheet 6 ex. 4 · [[CN Formula Sheet]] §10 | ☐ | ☐ | ☐ |
+| 18 | ⏳ Opening a web page / sending webmail: every protocol and its job | Solid | [[CN 08 Application Layer]] §7 · WS25 session 11 | WS25 sheet 6 ex. 8 | ☐ | ☐ | ☐ |
 
-Linux basics: [sheet 0](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-00.pdf) · official solutions in the exercise-session slides: [session 02 → sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-02.pdf) · [session 04 → sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf) · [script 01](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-01.pdf) = course info and exam goals.
-**Your study material:** the notes `Notes/CN 01–05` (each ends with ✍️ Practice: all sheet questions with hidden answers, and ✅ Can I…?) and [[CN Formula Sheet]] (every calculation type with drills). A new note **CN 05, 06…** is added for each new script (network, transport, application layer).
+**Explain checklist:** the **✅ Can I…?** list at the end of each note (99 items in total). Tick them in the notes. Do them inside the loop (step 5), plus two full passes (see the order below).
 
-## 🛠️ Method: understand it well enough to explain it
-- **Exercise session every week** (Mon 10:00 or Tue 16:00, 1-237). Try the sheet for at least 30 min **before** you go, so the session is for fixing, not for copying. The script itself says almost everyone who takes part regularly passes.
-- **After each Tuesday lecture (20 min):** answer the **self-check questions** at the end of the script out loud, or in 1–3 sentences, without notes. Mark the ones you couldn't answer: those are your revision list.
-- **Formula sheet:** [[CN Formula Sheet]]. Do its drills closed-book; new formulas (e.g. subnetting) get added there.
-- **Cards are optional.** The CN-01…04 decks stay for quick review; no new decks for later chapters. The ✍️ Practice section of each note replaces them.
+## 🗓️ Order: Floor → Solid → Top
+| When | Do |
+|---|---|
+| **8–20 Dec** | Types **1–4** (already lectured) |
+| **21 Dec – mid-Jan** | Types **7–15**; types **5–6** as soon as they're lectured. Take a rest week over Christmas if you need it. |
+| **Mid – late Jan** | Types **16–18** · ✅ Can I…? **pass 1** · 🧪 **Mock 1**: [[CN Mock Exam]], 90 min, timed, closed-book, then mark |
+| **Last week before the exam** | 🧪 **Mock 2** (recipe below) · read the [[Error Log]] · ✅ Can I…? **pass 2** · write the cheat sheet · nothing new in the last 2 days |
+| **Every week** | Exercise session + 2 blocks; redos when they're due |
 
-## 📅 Week by week (matches the [[Master Calendar]])
-**Every week until 24 Jan:** exercise session + self-check questions after the lecture.
-- [ ] **30 Nov – 6 Dec:** sheet 2 (compare with [session 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf))
-- [ ] **7–13 Dec:** sheet 3 (stuffing, bridges, STP, MAC)
-- [ ] **14–20 Dec:** all self-check questions of scripts 02–06, short written answers, no notes
-- [ ] **28 Dec – 3 Jan:** formula sheet v1 + calculation drill (data rate, latency, Shannon/Hartley, CRC, Hamming)
-- [ ] **4–10 Jan · 11–17 Jan:** sheet of the week (sheet 4: subnetting ex. 4 and NAT ex. 6 on paper first)
-- [ ] Ask Prof. Hahm or the tutor: allowed aids? exam date? sample questions?
+## 🏁 Where to stop
+| Route | Covers | Time |
+|---|---|---|
+| **Floor** | types 1–6 | 6 × 70 min ≈ **7 h** — 52 of 90 points in the WS25 mock (pass = 45) |
+| **Solid** | + types 7–18 + Can I…? pass 1 | 12 × 70 min + 99 × 2 min ≈ **+17 h** |
+| **Top (1.0)** | + 2 timed mocks + Can I…? pass 2 + cheat sheet | 2 × (90 + 45) min + 3.3 h ≈ **+8 h** — 1.0 means losing at most 90 − 85.5 = 4.5 points |
 
-**Phase B, build-up (25 Jan until E−14)**
-- [ ] 🧪 **Mock 1** (90 min, recipe below)
-- [ ] **Glossary pass 1** (course page → Glossary: one sentence per term)
-- [ ] Self-check questions of the later scripts, all of them
+One type = 40 min first attempt + 2 × 15 min redos = 70 min. Total ≈ 7 + 17 + 8 = **32 h** ÷ ~7 study weeks ≈ **4.5 h/week**. The mock is only one sample, so the Floor is where the first hours go, not a guarantee.
 
-**Phase C, exam mode**
-- [ ] **E−14 … E−8:** one chapter a day explained out loud ([[AI Prompts v2#Prompt B — Examiner quiz|Prompt B]]) + calculation drill
-- [ ] **E−7:** 🧪 **mock 2** · **Glossary pass 2**
-- [ ] **E−2 … E−1:** Error Log + your revision list · sleep · nothing new
+## 🧪 Mock 2 recipe (90 min)
+4 explain questions (from the Can I…? lists) · 3 calculations (new numbers, from the sheets) · 1 "analyze this solution" (e.g. *a switched network with redundant links and no STP — what happens?*) · 1 "choose a solution" (e.g. *MAC protocol for a busy WLAN?*). Mark with the notes, log every mistake.
 
-**Mock recipe (90 min):** 4 explain questions (self-check style) · 3 calculations (from sheets) · 1 "analyze this solution" (e.g. *"a colleague builds a switched network with redundant links and no STP — what happens?"*) · 1 "choose a solution" (e.g. *"MAC protocol for a busy WLAN?"*). Mark with your notes, log errors.
+## 📝 Cheat sheet (if allowed again: one side)
+Build it from your **recipe papers** and the facts you **missed twice**. Don't copy what the exam prints. Not printed in WS25, so worth a place: TCP Seq/Ack rules, Dijkstra steps, CRC method, Hamming rules (detect k: d = k + 1 · correct k: d = 2k + 1), subnet method, port numbers, header sizes, MSS = MTU − 40, RIP limit 15 hops.
 
-## ⭐ Gold examples — master these closed-book
-1. **Prussian semaphore**: data rate and end-to-end latency → [[CN 01 Basics]] §1.9 · sheet 1 ex. 1
-2. **Transfer time** / storing vs. transmitting data → [[CN 01 Basics]] §1.9 · sheet 1 ex. 3–4 · exercise session 02
-3. **33.6k modem**: bits per symbol, required SNR, signal power → [[CN 02 Physical Layer]] §1.7 · sheet 2 ex. 4 · official solution: [session 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf), PDF p. 31–38
-4. **Draw NRZ and Manchester** for a bit string, find the problem of NRZ → [[CN 02 Physical Layer]] §2 · sheet 2 ex. 3 · official answers: session 04, p. 23–30
-5. **Byte stuffing** (BISYNC) and **bit stuffing** (HDLC) → [[CN 03 Data Link Framing and Switching]] §2.2–2.3 · sheet 3 ex. 1–2
-6. **Switch loop + STP root election** → [[CN 03 Data Link Framing and Switching]] §6 · sheet 3 ex. 4–5
-7. **CRC** computation and check → [[CN 04 Data Link MAC and Error Control]] §4.5
-8. **Hamming distance**: detect/correct k errors → [[CN 04 Data Link MAC and Error Control]] §4.3 (+ Hamming(7,4) in §4.6)
-9. **CSMA/CA vs. MACA** timeline, hidden terminal → [[CN 04 Data Link MAC and Error Control]] §2.3–2.4
-10. **Subnet calculation** (network, first/last host, broadcast, hosts) → [[CN 05 Network Layer IP]] §4.6 · sheet 4 ex. 4 · [[CN Formula Sheet]] §8
-11. **NAT table** fill-in (4 messages) → [[CN 05 Network Layer IP]] §4.8 · sheet 4 ex. 6
-12. **IPv6 shorten / expand** and address types → [[CN 05 Network Layer IP]] §5.2–5.4 · sheet 4 ex. 5, 7
-
-## 🧮 Formulas you must be able to use without thinking
-Full version with methods and drills: [[CN Formula Sheet]].
-r_b = r_s · log₂ V · Hartley R = 2H log₂ V · Shannon R = H log₂(1 + S/N) · S/N = 10^(dB/10) · t_lat = t_prop + t_trans + t_wait · t_prop = d / (c · v_f) · t_trans = size / R · bits on the line = R · t_prop · interframe gap = 96 bit times · detect k errors: d = k + 1 · correct k errors: d = 2k + 1 · hosts = 2^(32−p) − 2 · network = IP AND mask · block = 256 − mask byte
+- [ ] Ask Prof. Hahm or the tutor: exam date? allowed aids?

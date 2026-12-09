@@ -3,7 +3,7 @@ course: Computer Networks
 lecture: 4
 title: Data Link Layer: Framing, Ethernet Frames, MAC Addresses, Bridges and Switches, Loops and STP
 source: WS2627/CompNet/Lect/compnet-ws26-04.pdf
-sheet: 3, exercises 1–5 and 7 (no official solutions yet; answers marked "my solution")
+sheet: 3, exercises 1–5 and 7 (checked 8 Dec 2026 against the official answers in WS26 exercise session 06: all match; ex. 7 research has no official answer)
 tags: [cn, note]
 ---
 
@@ -81,7 +81,7 @@ BISYNC frame layout:
 
 **Drawback:** strongly tied to the character encoding. Newer link-layer protocols are **bit-oriented** so that any encoding can be used.
 
-> [!example]- Worked example: mark the payload (sheet 3, ex. 1, my solution)
+> [!example]- Worked example: mark the payload (sheet 3, ex. 1, matches the official answer, WS26 session 06)
 > Each frame starts `16 16 01 99 98 97 96 95 02`: two SYN, SOH, header `99 98 97 96 95`, STX. The payload ends at the first unescaped `03`; the 2 bytes after it are the checksum.
 >
 > | Frame | Payload on the wire | Payload after destuffing | Checksum |
@@ -104,7 +104,7 @@ BISYNC frame layout:
 > - After a stuffed 0 the counter **restarts at 0**. So 10 ones in a row become `11111 0 11111 0`.
 > - Stuff even if the next data bit is already a 0 (`111110` → `1111100`). The receiver always removes the 0 after five 1s, so the sender must always insert it.
 
-> [!example]- Worked example: stuff these sequences (sheet 3, ex. 2, my solution, checked with a script)
+> [!example]- Worked example: stuff these sequences (sheet 3, ex. 2, matches the official answer, WS26 session 06, and a script)
 > Stuffed bits shown as **(0)**:
 > 1. `01111110 10100111 11111000 11110010 10011111 10111111 11100101`
 >    → `011111(0)10 10100111 11(0)111000 11110010 10011111(0) 1011111(0)1 11100101` (56 → 60 bits)
@@ -264,7 +264,7 @@ Bridges exchange **BPDUs** (Bridge Protocol Data Units) with bridge IDs and path
 >    - The root bridge is designated for **all networks attached to it**.
 > 4. **Ports used**: every root port and every port to a network the bridge is designated for. **All other ports are blocked.** A bridge with no designated network carries no traffic: it is **unused**.
 
-> [!example]- Worked example: STP figure (sheet 3, ex. 5, my solution)
+> [!example]- Worked example: STP figure (sheet 3, ex. 5, matches the official answer, WS26 session 06 p. 50: B4 and B6 unused, B3 port to H blocked)
 > Connections read from the figure (bridge → networks):
 > - **B1**: A, B, D, G · **B2**: G, H · **B3**: B, I, H · **B4**: B, G, I, H · **B5**: C, D, E, F · **B6**: A, B, C, D
 >

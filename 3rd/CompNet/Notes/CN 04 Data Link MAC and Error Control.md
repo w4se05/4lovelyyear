@@ -3,7 +3,7 @@ course: Computer Networks
 lecture: 5
 title: Data Link Layer: Media Access Control (ALOHA, CSMA, CSMA/CA, MACA, Token, TDMA, FDMA, CDMA) and Error Control (Parity, CRC, Hamming)
 source: WS2627/CompNet/Lect/compnet-ws26-05.pdf
-sheet: 3, exercise 6 · 4, exercises 1–2 (no official solutions yet; answers marked "my solution")
+sheet: 3, exercise 6 · 4, exercises 1–2 (checked 8 Dec 2026 against the official answers: sheet 3 in WS26 exercise session 06, sheet 4 in WS25 exercise session 08 (same sheet); all match except one detail in S4 1.6)
 tags: [cn, note]
 ---
 
@@ -308,7 +308,7 @@ Example: `10011010` $= x^7 + x^4 + x^3 + x^1$.
 > [!question]- 1. Why do networks need media access control? Contention-based vs. contention-free?
 > On a **shared medium**, simultaneous sending causes **collisions**; MAC **coordinates** access. Contention-based: **compete**, collisions possible, **non-deterministic**, good for **low/medium, bursty** load. Contention-free: **allocated in advance**, **no collisions**, **deterministic**, good for **high load**, fair.
 
-> [!question]- 2. Which MAC does Ethernet use, which does WLAN use, and why do they differ? (sheet 3, ex. 6.3–6.5, my solution)
+> [!question]- 2. Which MAC does Ethernet use, which does WLAN use, and why do they differ? (sheet 3, ex. 6.3–6.5, matches the official answer)
 > Both **non-deterministic**: Ethernet **CSMA/CD**, WLAN **CSMA/CA**. In wireless, a station **can't listen while sending** and suffers from **hidden terminals**, so collisions can't be detected; they must be **avoided** and success confirmed with **ACKs**.
 
 > [!question]- 3. Why is the MAC protocol less relevant in modern Ethernet? (ex. 6.6)
@@ -359,7 +359,7 @@ Example: `10011010` $= x^7 + x^4 + x^3 + x^1$.
 > [!question]- 18. Script summary: why MAC? contention-based vs. free? performance of ALOHA, CSMA, contention-free? requirements for detection and correction? what is a CRC?
 > See §1–§4: shared medium → collisions; compete vs. allocate; ALOHA 18 %/37 %, CSMA better (lower p = better at high load), contention-free best at high load; detection needs **$d = k + 1$**, correction **$d = 2k + 1$**; CRC = polynomial division with XOR, remainder appended, receiver checks for remainder 0.
 
-### Sheet 4, ex. 1–2 (error control, my solutions, numbers checked with a script)
+### Sheet 4, ex. 1–2 (error control, checked against the official WS25 session 08 answers and a script)
 
 > [!question]- S4 1.1: A packet is split into 16 frames, each arrives undamaged with probability 0.75. No error control: how many frames must be sent on average?
 > Without error control the receiver can only use the packet if **all 16** frames are fine; otherwise the **whole packet** is sent again.
@@ -391,7 +391,7 @@ Example: `10011010` $= x^7 + x^4 + x^3 + x^1$.
 > | **FF FD** BE EF | 0x21 0x50: 4 bits within 2 adjacent bytes | burst ≤ 16 |
 > | **9E** AD BE **ED** | 2 bits, 30 positions apart | 2-bit error (generator detects all double-bit errors for short frames) |
 > | DE AD BE **D0** | 6 bits (0x3F) | burst of 6 |
-> → **All five** certainly give a different checksum. (Checked: the given value 0x1915 matches the **CRC-16/KERMIT** variant of CCITT; the five CRCs are 0x0994, 0x6DAA, 0x091E, 0x2CB0, 0xD061, all ≠ 0x1915.) My reading: the intended answer might list only the first, second, third and fifth (the "obvious" bursts); the double-bit case needs the extra property of the generator.
+> → **All five** certainly give a different checksum. (Checked: the given value 0x1915 matches the **CRC-16/KERMIT** variant of CCITT; the five CRCs are 0x0994, 0x6DAA, 0x091E, 0x2CB0, 0xD061, all ≠ 0x1915.) **Official answer (WS25 session 08):** 1-bit (FF) ✓ detected · 3-bit (E8) ✓ · **4-bit (FF FD) "may not be detected"** · 2-bit (9E…ED) ✓ · burst < 16 bits (D0) ✓. So officially **four** of five are certain. The official solution only looks at the **number** of flipped bits (an even count like 4 isn't covered by the "odd number of errors" rule). Mathematically the 4 flipped bits lie inside a **10-bit burst** (≤ 16), which every 16-bit CRC detects, and the computed CRC really differs. **In the exam:** give the official reasoning (1, 2, 3 bits and short bursts certain; 4 bit errors not guaranteed in general) and add the burst argument.
 
 > [!question]- S4 2.1: CRC: generator 100101, payload 11010011. Frame to send?
 > Generator has 6 bits → degree $r = 5$ → append **5 zeros**: 11010011**00000**. XOR-divide by 100101 → remainder **11100** → send **1101001111100**.
@@ -415,4 +415,4 @@ Example: `10011010` $= x^7 + x^4 + x^3 + x^1$.
 - [ ] compute the expected number of frames without error control, with detection + retransmission, and with FEC (sheet 4, 1.1–1.3)
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/Lect/compnet-ws26-05.pdf` · Sheet 3 ex. 6 and sheet 4 ex. 1–2 (official solutions not published yet; my answers, CRC and Hamming results checked with a script) · Previous: [[CN 03 Data Link Framing and Switching]] · Next: [[CN 05 Network Layer IP]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]
+Script: `WS2627/CompNet/Lect/compnet-ws26-05.pdf` · Sheet 3 ex. 6 and sheet 4 ex. 1–2 (official answers: WS26 exercise session 06 for sheet 3, WS25 exercise session 08 for sheet 4; CRC and Hamming results also checked with a script) · Previous: [[CN 03 Data Link Framing and Switching]] · Next: [[CN 05 Network Layer IP]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]
