@@ -1,13 +1,28 @@
 ---
-course: Statistics
-part: 1 (Probability), chapters 3–4
 title: Expectation, Variance, Covariance, Inequalities, Convergence, LLN, CLT, Monte Carlo and Normal Theory
+aliases:
+  - ST 03
+course: Statistics
+code: ST 03
+type: note
+part: 1 (Probability), chapters 3–4
 source: WS2627/Statistics/Lect/Statistics_Part_1_Nov_19_2026.pdf, chapters 3 (printed p. 28–31) and 4 (p. 32–40)
 sheet: Ex04 (LLN, Chebyshev, CLT, convergence), Mock exam Question 1 (Titanic, Binomial, CLT)
-tags: [st, note]
+status:
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 02 Random Variables and Distributions]]"
+next: "[[ST 04 Describing One Variable]]"
+clueless: "[[ST 03 Expectation, Limit Theorems and Monte Carlo - Clueless]]"
+cards:
+  - "[[ST-P1 Probability]]"
+tags:
+  - st
+  - note
 ---
 
 # ST 03 — Expectation, Limit Theorems and Monte Carlo
+
+> [!nav] ↑ [[00 Statistics Plan|Plan]] · ← [[ST 02 Random Variables and Distributions|ST 02]] · → [[ST 04 Describing One Variable|ST 04]] · 🐣 [[ST 03 Expectation, Limit Theorems and Monte Carlo - Clueless|Clueless version]] · 🃏 [[ST-P1 Probability|Cards ST-P1]]
 
 > [!abstract] The big picture
 > The **expectation** $E[X]$ is the long-run average of $X$; the **variance** measures how far $X$ typically is from it. Two limit theorems connect them to data and to simulation:
@@ -17,10 +32,10 @@ tags: [st, note]
 > The mock exam's Question 1 is exactly this chapter: model with a Binomial, compute exactly, approximate with the CLT, compare, then simulate.
 
 > [!info] Exam focus
-> - Linearity $E[aX + bY] = aE[X] + bE[Y]$ (always) vs. $\text{Var}(X + Y) = \text{Var}\,X + \text{Var}\,Y$ **only if uncorrelated**.
-> - CLT approximation of a **sum** or a **Binomial**: mean, sd, `pnorm`, the rule of thumb $np \geq 10$ and $n(1 - p) \geq 10$, continuity correction.
+> - Linearity $E[aX + bY] = aE[X] + bE[Y]$ (always) vs. $\text{Var}(X + Y) = \text{Var}\,X + \text{Var}\,Y$ ==only if uncorrelated==.
+> - CLT approximation of a ==sum== or a ==Binomial==: mean, sd, `pnorm`, the rule of thumb $np \geq 10$ and $n(1 - p) \geq 10$, continuity correction.
 > - **Why exact $\neq$ CLT** (discrete vs. continuous, skewness, tails) in one or two sentences.
-> - **Monte Carlo**: estimate = `mean(...)`, standard error $\sqrt{\hat p(1 - \hat p)/N}$, 95 % interval $\hat p \pm 1.96\,\text{SE}$, how many $N$ are needed.
+> - ==Monte Carlo==: estimate = `mean(...)`, standard error $\sqrt{\hat p(1 - \hat p)/N}$, 95 % interval $\hat p \pm 1.96\,\text{SE}$, how many $N$ are needed.
 > - Chebyshev bound vs. the true probability (the bound is valid but conservative).
 
 ---
@@ -33,6 +48,8 @@ tags: [st, note]
 > - **Indicator:** $E[\mathbb{1}_A] = P(A)$. Every probability is an expectation; this is what `mean(<logical>)` uses.
 > - **Linearity (always, no independence needed):** $E[aX + bY + c] = aE[X] + bE[Y] + c$.
 > - **Independence:** $X \perp Y \Rightarrow E[XY] = E[X]E[Y]$. **Monotonicity:** $X \leq Y \Rightarrow E[X] \leq E[Y]$.
+
+^def-expectation
 
 > [!example]- Exercises 3.1.8, 3.1.9, 3.2.3, 3.2.4
 > - **3.1.8** $X \sim \text{Bernoulli}(p)$, $Y \sim \text{Bin}(n, q)$: $E[4X + 3Y] =$ **$4p + 3nq$**.
@@ -50,6 +67,8 @@ tags: [st, note]
 > **$\text{Var}(X) = E[(X - E X)^2] = E[X^2] - (E X)^2$**, $\text{Sd}(X) = \sqrt{\text{Var}(X)}$.
 > **$\text{Var}(aX + b) = a^2\,\text{Var}(X)$**, $\text{Sd}(aX + b) = \lvert a \rvert\,\text{Sd}(X)$ (adding a constant changes nothing).
 
+^def-variance-and-standard-deviation
+
 > [!definition] Covariance and correlation
 > **$\text{Cov}(X, Y) = E[(X - EX)(Y - EY)] = E[XY] - E[X]E[Y]$**, **$\text{Corr}(X, Y) = \dfrac{\text{Cov}(X, Y)}{\text{Sd}\,X \cdot \text{Sd}\,Y} \in [-1, 1]$**.
 > - Cov is bilinear: $\text{Cov}(aX + bY, Z) = a\,\text{Cov}(X, Z) + b\,\text{Cov}(Y, Z)$; $\text{Cov}(X, X) = \text{Var}\,X$.
@@ -57,6 +76,8 @@ tags: [st, note]
 > - $\text{Var}(X - Y) = \text{Var}\,X + \text{Var}\,Y - 2\,\text{Cov}(X, Y)$ (variances **add** even for a difference!).
 > - Independent $\Rightarrow$ uncorrelated, **not** the other way round ($X \sim N(0,1)$, $Y = X^2$: $\text{Cov} = E[X^3] = 0$, but $Y$ is a function of $X$).
 > - **Cauchy–Schwarz:** $\lvert \text{Cov}(X, Y) \rvert \leq \sqrt{\text{Var}\,X \cdot \text{Var}\,Y}$, hence $\lvert \text{Corr} \rvert \leq 1$.
+
+^def-covariance-and-correlation
 
 > [!example]- Exercises 3.3.3 – 3.3.5
 > - **3.3.3** $U[L, R]$: $E[X^2] = (L^2 + LR + R^2)/3$, minus $((L + R)/2)^2$ = **$(R - L)^2/12$**.
@@ -74,6 +95,8 @@ tags: [st, note]
 > - **Tower rule (total expectation): $E[E[X \mid Y]] = E[X]$.** Pull out what is known: $E[g(Y) X \mid Y] = g(Y)\,E[X \mid Y]$.
 > - **Total variance:** $\text{Var}(X) = \text{Var}(E[X \mid Y]) + E[\text{Var}(X \mid Y)]$.
 
+^def-conditional-expectation-and-the-tower-ru
+
 > [!example]- Exercises 3.4.3 and 3.4.4
 > - **3.4.3** $X$ = first die, $Z$ = sum: $E[Z \mid X = 1] = 1 + 3.5 =$ **4.5**, $E[Z \mid X = 6] =$ **9.5**, $E[X \mid Z \in \{2, 4, 6, 7, 11\}] =$ **$54/17 \approx 3.18$** (17 outcomes; sum of their first dice = 54).
 > - **3.4.4** $f \propto x^2 y$ on $0 < x < y < 1$ (constant 15). Given $Y = y$, $f_{X \mid Y} \propto x^2$ on $(0, y)$, i.e. $3x^2/y^3$, so **$E[X \mid Y] = 3Y/4$**. $f_Y(y) = 5y^4 \Rightarrow E[Y] = 5/6 \Rightarrow E[E[X \mid Y]] = 3/4 \cdot 5/6 =$ **$5/8$**, which equals $E[X] = 15 \int x^3(1 - x^2)/2\,dx = 5/8$ ✓.
@@ -85,6 +108,8 @@ tags: [st, note]
 > - **Chebyshev:** $P(\lvert X - \mu \rvert \geq a) \leq \text{Var}(X)/a^2$. For $\bar X_n$: $P(\lvert \bar X_n - \mu \rvert \geq \varepsilon) \leq \sigma^2/(n\varepsilon^2)$.
 > - **Jensen:** $f$ convex $\Rightarrow f(E[X]) \leq E[f(X)]$ (e.g. $(E X)^2 \leq E[X^2]$).
 > These bounds are **always valid but usually far from the true value**. They need only a mean / variance, no distribution.
+
+^def-markov-chebyshev-jensen
 
 > [!example]- Exercises 3.5.6 – 3.5.8
 > - **3.5.6** $X \sim \text{Exp}(\lambda)$: Markov $P(X \geq a) \leq 1/(\lambda a)$; exact $e^{-\lambda a}$. For $\lambda = 1$, $a = 3$: bound 0.333, exact **0.0498**.
@@ -101,19 +126,26 @@ tags: [st, note]
 > | almost surely | $X_n \xrightarrow{\text{a.s.}} Y$ | $P(\lim X_n = Y) = 1$: the path itself converges |
 > | in probability | $X_n \xrightarrow{P} Y$ | for every $\varepsilon > 0$: $P(\lvert X_n - Y \rvert > \varepsilon) \to 0$ |
 > | in distribution | $X_n \xrightarrow{D} Y$ | $F_{X_n}(x) \to F_Y(x)$ at every $x$ where $F_Y$ is continuous |
+>
 > **a.s. $\Rightarrow$ in probability $\Rightarrow$ in distribution.** The reverse implications fail in general.
+
+^def-three-kinds-of-convergence
 
 > [!definition] Laws of large numbers
 > - **Weak LLN:** independent, common mean $\mu$, $\text{Var} \leq \sigma^2 \Rightarrow$ **$\bar X_n \xrightarrow{P} \mu$**. Proof: $E[\bar X_n] = \mu$, $\text{Var}(\bar X_n) = \sigma^2/n$, then Chebyshev: $P(\lvert \bar X_n - \mu \rvert > \varepsilon) \leq \sigma^2/(n\varepsilon^2) \to 0$.
 > - **Strong LLN:** i.i.d. with $E\lvert X_1 \rvert < \infty \Rightarrow$ **$\bar X_n \xrightarrow{\text{a.s.}} \mu$**.
 > - Meaning: the average of many independent repetitions settles at the expectation. A single running average need **not** approach monotonically.
 
+^def-laws-of-large-numbers
+
 > [!example]- Ex04 ex. 1 and bonus = Exercise 4.2.4 (Uniform[0,1]: $P(\lvert \bar X_n - 1/2 \rvert > 0.05)$) vs. Chebyshev
 > Pen and paper: $E[\bar X_n] = 1/2$, $\text{Var}(\bar X_n) = (1/12)/n$; Chebyshev $\Rightarrow P(\lvert \bar X_n - 1/2 \rvert \geq 0.05) \leq \dfrac{1/12}{0.0025\,n} = 33.3/n \to 0$, so $\bar X_n \xrightarrow{P} 1/2$.
+>
 > | n | 10 | 50 | 100 | 500 | 1000 | 5000 |
 > |---|---|---|---|---|---|---|
 > | Chebyshev bound | 3.33 (useless) | 0.667 | 0.333 | 0.0667 | 0.0333 | 0.0067 |
 > | true value (CLT approx.) | ≈ 0.58 | ≈ 0.22 | ≈ 0.083 | ≈ 0.0001 | ≈ 0 | ≈ 0 |
+>
 > The simulated probabilities (Ex04 code) are close to the CLT row. **Lesson:** Chebyshev is valid but very conservative.
 > ```r
 > N <- 20000; eps <- 0.05; nvec <- c(10, 50, 100, 500, 1000, 5000)
@@ -136,6 +168,8 @@ tags: [st, note]
 > - **$\sigma/\sqrt{n}$ is the standard error** of $\bar X_n$; with unknown $\sigma$ use $S_n/\sqrt{n}$;
 > - $\bar X_n \pm 3\sigma/\sqrt{n}$ is a ≈ 99.74 % interval, $\bar X_n \pm 1.96\sigma/\sqrt{n}$ a ≈ 95 % interval.
 > **Binomial as a sum:** $X \sim \text{Bin}(n, p)$ is a sum of $n$ $\text{Bernoulli}(p)$ $\Rightarrow$ **$X \approx N(np, np(1 - p))$**. Rule of thumb: **$np \geq 10$ and $n(1 - p) \geq 10$**. Continuity correction: $P(X \geq k) \approx P(N \geq k - 0.5)$.
+
+^def-clt-theorem-4-4-3
 
 > [!example]- Ex04 = Exercise 4.4.4: $P(\sum_{i=1}^{1600} Y_i \leq 540)$, $Y_i \sim \text{Exp}(3)$
 > $E[Y_i] = 1/3$, $\text{Var}(Y_i) = 1/9 \Rightarrow E[S] = 1600/3 =$ **533.33**, $\text{Sd}(S) = \sqrt{1600/9} =$ **13.33**.
@@ -188,13 +222,18 @@ tags: [st, note]
 > - The error shrinks like **$1/\sqrt{N}$**: halving the SE needs **4 times** as many simulations.
 > - Keep **n** (observations per experiment) and **N** (number of repetitions) apart. A larger N describes the law of the statistic better; it does not change that law or fix a wrong model.
 
+^def-monte-carlo-estimate-an-expectation-by-a
+
 > [!definition] How many simulations? ($\varepsilon$ = desired accuracy)
 > | Requirement | Formula | $\varepsilon = 0.03$, 95 % |
 > |---|---|---|
 > | **Chebyshev** guarantee $P(\lvert \hat p - p \rvert \geq \varepsilon) \leq \alpha$ | $N \geq 1/(4\alpha\varepsilon^2)$ | **$N \geq 5556$** |
 > | **CLT** 95 % half-width $\leq \varepsilon$ | $N \gtrsim 1.96^2/(4\varepsilon^2)$ (uses $p(1 - p) \leq 1/4$) | **$N \gtrsim 1068$** |
 > | **Relative** half-width $r \cdot p$ for a rare $p$ | $N \gtrsim 1.96^2(1 - p)/(r^2 p)$ | $p = 10^{-4}$, $r = 0.2$: **$N \approx 960\,304$** |
+>
 > Chebyshev is a rigorous finite-N bound; the CLT is an asymptotic planning rule. Different requirements, different answers.
+
+^def-how-many-simulations-varepsilon-desired
 
 > [!example]- Worked example from the notes: hash collisions = birthday problem (Exercises 4.5.4, 4.5.5)
 > 23 keys into 365 buckets: $p = 1 - \prod_{k=0}^{22}(1 - k/365) =$ **0.507297**. One table = one Bernoulli trial $Y = \mathbb{1}\{\text{collision}\}$. $N$ tables are i.i.d. $\Rightarrow$ strong LLN applies to their mean. For $N = 5000$: $\text{SE} = \sqrt{p(1 - p)/5000} =$ **0.00707**, 95 % half-width **0.0139**.
@@ -228,6 +267,8 @@ tags: [st, note]
 > - **$t_\nu$** $= Z / \sqrt{V/\nu}$ with $V \sim \chi^2_\nu$ independent of $Z$; $t_\nu \to N(0, 1)$ as $\nu \to \infty$.
 > - **$F_{m,n}$** $= (U/m)/(V/n)$ for independent $\chi^2_m$, $\chi^2_n$. $1/F \sim F_{n,m}$; $T^2 \sim F_{1,\nu}$ if $T \sim t_\nu$.
 > R: `pchisq`, `qt`, `pf` etc. with `df =` parameters.
+
+^def-sums-of-normals-chi-2-t-f
 
 > [!example]- Exercises 4.6.7 and 4.6.8
 > - **4.6.7** $X \sim N(3, 5)$, $Y \sim N(7, 2)$ independent: $4X - Y + 3 \sim N(12 - 7 + 3,\ 16 \cdot 5 + 2) =$ **$N(8, 82)$**; $\text{Cov}(X, 4X - Y + 3) = 4\,\text{Var}\,X =$ **20**.
@@ -279,4 +320,4 @@ tags: [st, note]
 - [ ] name the $\chi^2$, $t$ and $F$ distributions and how they arise from normals
 
 ## 🔗 Sources
-Lecture notes Part 1, chapter 3 (§3.1–3.5) and chapter 4 (§4.1–4.6) · Exercise sheet Ex04 · `MockExam/Question1_Exam_Binomial_CLT_Titanic.Rmd` · Previous: [[ST 02 Random Variables and Distributions]] · Next: [[ST 04 Describing One Variable]] · R help: [[ST R Cookbook]] · Plan: [[00 Statistics Plan]]
+Lecture notes Part 1, chapter 3 (§3.1–3.5) and chapter 4 (§4.1–4.6) · Exercise sheet Ex04 · [Question1_Exam_Binomial_CLT_Titanic.Rmd](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/MockExam/Question1_Exam_Binomial_CLT_Titanic.Rmd) · Previous: [[ST 02 Random Variables and Distributions]] · Next: [[ST 04 Describing One Variable]] · R help: [[ST R Cookbook]] · Plan: [[00 Statistics Plan]]

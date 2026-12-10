@@ -1,23 +1,38 @@
 ---
-course: Operating Systems
-lecture: 1
 title: Fundamentals and Generations of Operating Systems
+aliases:
+  - OS 01
+course: Operating Systems
+code: OS 01
+type: note
+lecture: 1
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_01_en.pdf
 sheet: 1
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev:
+next: "[[OS 02 Classifications, Kernels and Booting]]"
+clueless: "[[OS 01 Fundamentals and Generations - Clueless]]"
+cards:
+  - "[[OS-01 Fundamentals]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 01 — Fundamentals and Generations of Operating Systems
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · → [[OS 02 Classifications, Kernels and Booting|OS 02]] · 🐣 [[OS 01 Fundamentals and Generations - Clueless|Clueless version]] · 🃏 [[OS-01 Fundamentals|Cards OS-01]]
 
 > [!abstract] The big picture
 > An operating system (OS) is the **system software** that sits between the hardware and the programs. This first slide set answers three questions: *where do OSs belong in computer science*, *what is the basic structure of an OS*, and *how did the OS evolve together with the hardware* (generations 0 to 6).
 > The history is not there for trivia: each generation introduced one of the ideas the rest of the course explains in detail, such as **batch processing**, **spooling**, **multitasking**, **time-sharing**, **memory protection**, **swapping** and **scheduling**.
 
 > [!info] Exam focus
-> - Sheet 1 asks you to **describe** batch processing, spooling, time-sharing, multitasking, scheduling, swapping and memory protection, each in one or two sentences. Learn the definitions in §5–§6 word for word.
-> - The **OS structure diagram** (user processes, system processes, kernel, hardware) can come as a fill-in-the-blanks figure.
-> - Past exams have a "Basics" task worth about **6 points**: short definitions, often in multiple-choice or "name / describe" form.
-> - **Don't memorise** the tables of historical machines (Z1, ENIAC, CDC 6600…) or OS name lists. Know the **generation → key idea** mapping (table in §4) instead.
+> - Sheet 1 asks you to ==describe== batch processing, spooling, time-sharing, multitasking, scheduling, swapping and memory protection, each in one or two sentences. Learn the definitions in [[#5. The generations in detail|§5]]–§6 word for word.
+> - The ==OS structure diagram== (user processes, system processes, kernel, hardware) can come as a fill-in-the-blanks figure.
+> - Past exams have a "Basics" task worth about ==6 points==: short definitions, often in multiple-choice or "name / describe" form.
+> - ==Don't memorise== the tables of historical machines (Z1, ENIAC, CDC 6600…) or OS name lists. Know the ==generation → key idea== mapping (table in [[#4. Generations of computer systems and operating systems|§4]]) instead.
 
 ---
 
@@ -32,6 +47,8 @@ Computer science is often split into theoretical, practical, technical and appli
 
 > [!definition] Operating systems in computer science
 > Operating systems belong to **practical computer science** *and* **technical computer science**.
+
+^def-operating-systems-in-computer-science
 
 Why both? An OS is software (practical: algorithms, data structures, programming), but it is tightly bound to the hardware it controls (technical: processor, memory, buses, devices).
 
@@ -48,8 +65,12 @@ The OS sits on top of the hardware. From top to bottom:
 > [!definition] Kernel
 > The operating system **core (kernel)** contains all components of the operating system that are **not implemented as system processes**. Kernel architectures (monolithic, micro, hybrid) follow in [[OS 02 Classifications, Kernels and Booting|OS 02]].
 
+^def-kernel
+
 > [!definition] System software
 > **System software** controls the operation of a computer, assists users and their applications in making use of the hardware, and controls the use and allocation of the available hardware resources. **Operating systems are part of the system software.**
+
+^def-system-software
 
 > [!question] How it's asked
 > Sheet 1, ex. 1: *"The diagram shows the basic structure of an operating system. Fill in the lines the names of the components marked by the arrows."* → user processes, system processes, kernel (operating system core), hardware.
@@ -100,6 +121,8 @@ The hardware got faster, smaller and cheaper, and each step made a new OS concep
 > **Objective:** **maximise CPU utilisation.**
 > Each program must be provided **completely, with all input data**, before its execution may begin. Batch processing is well suited for **routine tasks**. It is **non-interactive**: a started process runs without any user interaction until it terminates or an error occurs.
 
+^def-batch-processing
+
 - Why it speeds things up: **acceleration through automation**, because no time is wasted when changing users or jobs.
 - **Drawback:** the CPU is still not used optimally. **During input/output operations the CPU is idle.**
 - Still in use today: **batch files and shell scripts**, and compute-intensive non-interactive jobs in distributed systems ("number crunching").
@@ -109,6 +132,8 @@ The hardware got faster, smaller and cheaper, and each step made a new OS concep
 > [!definition] Spooling
 > **Spooling removes I/O workload from the CPU by using additional hardware.** I/O is carried out **concurrently with the processing of other jobs**.
 > Historically: front-end/back-end computers read cards to tape and printed from tape, because tape is much faster than cards or printers. Today: I/O processors with **DMA** write data directly into main memory. Spooling is still used, e.g. for **printing** (print spooler).
+
+^def-spooling
 
 **Punch cards:** each card is usually one line of **80 characters** (that's where the 80-character line limit in e-mails and text files comes from). There are **12 hole positions** per column: digits use **one hole** in the matching row, letters and special characters use **several holes** in the column. (You encode a string on a punch card in [[OS 03 Computer Architecture, IO and Storage|OS 03]], sheet 3.)
 
@@ -124,23 +149,35 @@ The hardware got faster, smaller and cheaper, and each step made a new OS concep
 > Several users work with one computer **simultaneously and competitively** by sharing the CPU's computing time.
 > **Objective:** a **fair distribution of the computing time** among the users. The computing time is distributed using **time slices**, according to different strategies. Several users can work interactively via terminals → **multi-user operation**.
 
+^def-time-sharing
+
 > [!definition] Multitasking
 > The **quasi-parallel execution of programs/processes** is called **multitasking**.
 > **Objective:** **minimising the response time.**
+
+^def-multitasking
 
 Time-sharing made four new concepts necessary. Each gets its own slide set later:
 
 > [!definition] Memory protection (→ OS 05)
 > The memory is **split** and running programs are **separated from each other**. **Purpose:** a bug or crash of one program does not affect the stability of other programs or of the whole system.
 
+^def-memory-protection-os-05
+
 > [!definition] File systems for quasi-simultaneous access (→ OS 06)
 > File systems that allow several users/processes to access files **quasi-simultaneously**.
+
+^def-file-systems-for-quasi-simultaneous-acce
 
 > [!definition] Swapping (→ OS 05/07)
 > The process of **storing and removing data to/from main memory from/into background memory** (HDDs/SSDs).
 
+^def-swapping-os-05-07
+
 > [!definition] Scheduling (→ OS 08)
 > The **automatic creation of an execution plan (schedule)**, which is used to **allocate time-limited resources to users or their processes**.
+
+^def-scheduling-os-08
 
 ### 5.4 Fourth generation (1980–2000)
 - Highly integrated circuits with **exponentially growing integration density**: CPUs get more powerful and cheaper, main memory grows; high computing power at every workplace. Workstations standard in professional use, home computers and PCs popular.
@@ -251,4 +288,4 @@ Answer out loud or on paper first, then open.
 - [ ] do sheet 1 ex. 4 in a shell without help (`mkdir`, `touch`, `ls -lh`, `echo -e`, `head`, `>>`, `cp`, `rm -rf`)
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_01_en.pdf` · Sheet 1 + solution: `WS2627/OpSys/Ex/` · Next: [[OS 02 Classifications, Kernels and Booting]] · Shell commands collected: [[OS Shell Reference]] · Plan: [[00 OpSys Plan]]
+Slides: [bts_WS2627_slideset_01_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_01_en.pdf) · Sheet 1 + solution: `WS2627/OpSys/Ex/` · Next: [[OS 02 Classifications, Kernels and Booting]] · Shell commands collected: [[OS Shell Reference]] · Plan: [[00 OpSys Plan]]

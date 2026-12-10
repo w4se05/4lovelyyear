@@ -1,8 +1,12 @@
 ---
+title: Test database for HSQLDB with the exercise schema and tricky data
 course: Databases
 type: practice
-title: Test database for HSQLDB with the exercise schema and tricky data
-tags: [db, practice, sql]
+up: "[[00 DB Plan]]"
+tags:
+  - db
+  - practice
+  - sql
 ---
 
 # DB Test Database

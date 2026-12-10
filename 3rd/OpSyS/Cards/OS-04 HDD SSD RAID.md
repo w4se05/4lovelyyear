@@ -1,7 +1,16 @@
 ---
+title: HDD SSD RAID (flashcards)
+aliases:
+  - OS-04 cards
 course: Operating Systems
+type: cards
 source: "[[OS 04 HDD, SSD and RAID]]"
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - cards
 ---
+
 #flashcards/os/04-storage
 
 # OS-04 HDD, SSD, RAID — Cards

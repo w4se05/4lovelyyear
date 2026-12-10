@@ -1,15 +1,25 @@
 ---
+title: File Systems (explained from zero)
+aliases:
+  - OS 06 Clueless
 course: Operating Systems
+code: OS 06
+type: clueless
 companion-to: "[[OS 06 File Systems]]"
-assumes: "OS 01–05, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–05, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 05 Memory Management - Clueless]]"
+next: "[[OS 07 Processes and Process Management - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 06 — File Systems, explained from zero
 
 > [!abstract] How to use this note
-> **Companion to:** [[OS 06 File Systems]] · **Assumes you know:** OS 01–05 (disks, sectors and clusters from OS 04, inodes and links from OS 03 §6, hex, $2^n$, page size and the cache write policies, the shell).
-> 1. Read **§0** first: files and folders, "metadata", byte order (**endianness**) and a few small symbols.
+> **Companion to:** [[OS 06 File Systems]] · **Assumes you know:** OS 01–05 (disks, sectors and clusters from OS 04, inodes and links from [[OS 03 Computer Architecture, IO and Storage#6. Shell permissions, links, wildcards (from sheet 3)|OS 03 §6]], hex, $2^n$, page size and the cache write policies, the shell).
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: files and folders, "metadata", byte order (**endianness**) and a few small symbols.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -22,7 +32,7 @@ tags: [os, clueless]
 ### 0.1 Files, folders, metadata
 - A **file** = a named sequence of bytes that belongs together (a photo, a letter, a program). A **directory** = a folder. Folders inside folders form a **tree**; on Linux it starts at the **root** `/` (OS 02 §0.4).
 - **Metadata** = "data about the data": a file's size, owner, permissions, creation date… everything except the content itself.
-- **UID / GID** = *user ID / group ID*: the numbers the system uses for the owner and the group (OS 02 §9).
+- **UID / GID** = *user ID / group ID*: the numbers the system uses for the owner and the group (OS 02 [[#9. Page cache (buffer cache)|§9]]).
 
 ### 0.2 Byte order: little-endian
 - A number bigger than one byte is stored over several bytes. In which **order**? Two conventions, like writing dates as 31-12-2026 (smallest unit first) or 2026-12-31 (biggest first):
@@ -60,7 +70,7 @@ A **file system** is the OS layer that:
 
 **The traps:**
 - The **separator** differs: `/` on UNIX/Linux/macOS, `\` on Windows.
-- **UNIX file systems are case-sensitive** (`Letter.txt` ≠ `letter.txt`); **DOS/Windows ones are not**. VFAT (§5.3) *shows* upper/lower case but treats them as the same.
+- **UNIX file systems are case-sensitive** (`Letter.txt` ≠ `letter.txt`); **DOS/Windows ones are not**. VFAT ([[#5.3 VFAT and long file names|§5.3]]) *shows* upper/lower case but treats them as the same.
 - On UNIX, **file extensions** (`.txt`, `.pdf`) **never mattered much**: they're just part of the name.
 
 ---
@@ -72,13 +82,13 @@ A **file system** is the OS layer that:
 - The cluster size is fixed **when the file system is created** ("formatted"), and it's a trade-off:
   - **small clusters:** a big file needs **many** cluster numbers → **more bookkeeping**, but **less waste** in each file's last, partly-filled cluster;
   - **big clusters:** **less bookkeeping**, but **more waste**.
-- **The waste examples:** a 1 KB file in a 2 KB cluster wastes 1 KB; in a 64 KB cluster it wastes 63 KB. A 10 KB file with 4 KB clusters needs $\lceil 10/4 \rceil = 3$ clusters = 12 KB → 2 KB wasted. That waste is **internal fragmentation** (OS 05 §1).
+- **The waste examples:** a 1 KB file in a 2 KB cluster wastes 1 KB; in a 64 KB cluster it wastes 63 KB. A 10 KB file with 4 KB clusters needs $\lceil 10/4 \rceil = 3$ clusters = 12 KB → 2 KB wasted. That waste is **internal fragmentation** ([[OS 05 Memory Management#1. Memory management and the three concepts|OS 05 §1]]).
 - **On Linux, a cluster is at most one memory page** (4 KB on x86; other page sizes in the original's list).
 
 ### 2.2 Inodes
-- An **inode** (*index node*) is created **for every file**: its **record card** (OS 03 §6). It stores **all metadata except the name** (size, UID/GID, permissions, dates) and **where the file's clusters are**.
+- An **inode** (*index node*) is created **for every file**: its **record card** ([[OS 03 Computer Architecture, IO and Storage#6. Shell permissions, links, wildcards (from sheet 3)|OS 03 §6]]). It stores **all metadata except the name** (size, UID/GID, permissions, dates) and **where the file's clusters are**.
 - Each inode has a **unique number** in its file system. **All Linux file systems** use inodes.
-- **A directory is itself a file**, whose content is simply a list of **"name → inode number"** lines. So **the name lives in the directory, not in the inode**. `ls -i` shows inode numbers; `.` is the folder itself, `..` its parent (OS 03 §6).
+- **A directory is itself a file**, whose content is simply a list of **"name → inode number"** lines. So **the name lives in the directory, not in the inode**. `ls -i` shows inode numbers; `.` is the folder itself, `..` its parent ([[OS 03 Computer Architecture, IO and Storage#6. Shell permissions, links, wildcards (from sheet 3)|OS 03 §6]]).
 
 **Why moving is faster than copying:**
 - **Moving** a file within one file system: **one line** ("name → inode") is **deleted** from the old folder's list and **added** to the new folder's list. The file's data doesn't move at all. (Renaming works the same way.)
@@ -102,18 +112,18 @@ A **file system** is the OS layer that:
 - Single indirect: $1024 \times 4$ KB = 4 MB.
 - Double: $1024 \times 1024 \times 4$ KB = 4 GB.
 - Triple: $1024^3 \times 4$ KB = 4 TB.
-- So **the bigger the file, the more clusters are spent just on storing cluster numbers**: the overhead grows. **Extents** (§7) fix that.
+- So **the bigger the file, the more clusters are spent just on storing cluster numbers**: the overhead grows. **Extents** ([[#7. Extents|§7]]) fix that.
 
 ---
 
 ## 4. Minix and ext2/3/4 layout
 
 ### 4.1 The Minix file system
-- **Minix** is a small Unix-like teaching OS by **Andrew Tanenbaum** (from 1987). Fun fact: since 2015 a Minix runs inside Intel's hidden **Management Engine** (OS 02 §8). Its file system was **Linux's standard until 1992** (Linux started on Minix). Still used for boot floppies and **RAM disks** (a pretend disk inside RAM).
+- **Minix** is a small Unix-like teaching OS by **Andrew Tanenbaum** (from 1987). Fun fact: since 2015 a Minix runs inside Intel's hidden **Management Engine** ([[OS 02 Classifications, Kernels and Booting#8. Booting the operating system|OS 02 §8]]). Its file system was **Linux's standard until 1992** (Linux started on Minix). Still used for boot floppies and **RAM disks** (a pretend disk inside RAM).
 - The storage is one long row of equal blocks, divided into **6 areas**:
-  1. **Boot block**: the **boot loader** (OS 02 §8).
+  1. **Boot block**: the **boot loader** ([[OS 02 Classifications, Kernels and Booting#8. Booting the operating system|OS 02 §8]]).
   2. **Super block**: facts **about the file system** itself: e.g. **how many inodes and clusters** it has.
-  3. **Inode bitmap**: one bit per inode: used (1) / free (0) (§0.3).
+  3. **Inode bitmap**: one bit per inode: used (1) / free (0) ([[#0.3 Small symbols|§0.3]]).
   4. **Cluster bitmap**: one bit per cluster: used / free.
   5. **Inodes**: the record cards.
   6. **Data**: the actual contents, by far the biggest area.
@@ -137,10 +147,10 @@ A **file system** is the OS layer that:
 | 0x0 | 4 bytes | **inode number** |
 | 0x4 | 2 bytes | **record length** (how long this entry is) |
 | 0x6 | 1 byte | **name length** |
-| 0x7 | 1 byte | **type**: 1 = normal file, 2 = directory, 7 = symlink (others: 3/4 character/block device from OS 03 §4, 5 FIFO and 6 socket are inter-process channels, OS 09) |
+| 0x7 | 1 byte | **type**: 1 = normal file, 2 = directory, 7 = symlink (others: 3/4 character/block device from [[OS 03 Computer Architecture, IO and Storage#4. Input/output devices\|OS 03 §4]], 5 FIFO and 6 socket are inter-process channels, OS 09) |
 | 0x8 | text | **the name** |
 
-**Decoding `02 fd 05 00 14 00 0c 01 6c 69 65 73 …`** (little-endian, §0.2):
+**Decoding `02 fd 05 00 14 00 0c 01 6c 69 65 73 …`** (little-endian, [[#0.2 Byte order little-endian|§0.2]]):
 - Inode: bytes `02 fd 05 00` → reversed `00 05 fd 02` → `0x0005fd02` = **392 450**. (`printf "%d\n" 0x0005fd02` converts it in the shell.)
 - Record length: `14 00` → `0x0014` = **20 bytes**.
 - Name length: `0c` = **12** characters → "liesmich.txt" (German for "readme").
@@ -173,7 +183,7 @@ A **file system** is the OS layer that:
 - **FAT12** (1980): 12-bit cluster numbers → $2^{12}$ = 4096 clusters; at most 4 KB each → $4096 \times 4$ KB = **16 MB**. Floppy disks only.
 - **FAT16** (1983): 16-bit → $2^{16}$ minus 12 reserved values = 65 524 clusters; cluster sizes up to 256 KB. Today for small media ≤ 2 GB. (Old Windows versions refused clusters bigger than 32 or 64 KB.)
 - **FAT32** (1997): 32-bit numbers, but **4 bits reserved** → $2^{28}$ ≈ 268 million clusters. Introduced because disks grew and clusters above 32 KB **wasted** too much. **Max file 4 GB.**
-- **exFAT** (2006, free to use since 2019): $2^{32}$ clusters of up to 32 MB; max file **16 EB**. For flash cards above 32 GB, and it causes **fewer writes** than journaling file systems (§6). Its root directory can also be anywhere and grow.
+- **exFAT** (2006, free to use since 2019): $2^{32}$ clusters of up to 32 MB; max file **16 EB**. For flash cards above 32 GB, and it causes **fewer writes** than journaling file systems ([[#6. Journaling|§6]]). Its root directory can also be anywhere and grow.
 - FAT12/16/32 only know **8.3 names** by themselves.
 
 ### 5.3 VFAT and long file names
@@ -202,14 +212,14 @@ A **file system** is the OS layer that:
 | **Full journaling** | metadata **and** the file contents | files stay **consistent** | **every write happens twice** | optional in ext3/4, ReiserFS |
 | **Ordered journaling** (compromise) | only metadata, **but** the data is written to its clusters **first**, the metadata entry **afterwards** | check in seconds, speed like metadata journaling | after a crash, **new files and appended data can be lost** (their clusters weren't yet linked to inodes), and **overwritten files can be half old, half new** | **default** in ext3/4 and ReiserFS; the only option in JFS |
 
-- `sync()` = the command that writes everything from the **page cache** (§9) to the disk.
+- `sync()` = the command that writes everything from the **page cache** ([[#9. Page cache (buffer cache)|§9]]) to the disk.
 - The trade-off in one line: **data safety vs. write speed**.
 - **True/false traps:** the journal **increases** writes; journaling does **not** make data loss impossible; it **does** narrow down what must be checked; full journaling **does** write everything twice.
 
 ---
 
 ## 7. Extents
-- **The problem:** listing every single cluster (block addressing, §3) means more and more overhead for big files.
+- **The problem:** listing every single cluster (block addressing, [[#3. Block addressing (ext2/3, Minix…)|§3]]) means more and more overhead for big files.
 - **An extent** describes a **whole run of consecutive clusters** with just **3 numbers**:
   1. **where the run starts inside the file** (which cluster of the file);
   2. **how long the run is** (in clusters);
@@ -244,8 +254,8 @@ A **file system** is the OS layer that:
 ---
 
 ## 9. Page cache (buffer cache)
-- The OS keeps recently used file data **in RAM** (the **page cache**). A read checks the cache first; only on a miss does it go to the disk. The cache can't hold everything, so rarely used data gets replaced (OS 05 §5). Perfect use is impossible because nobody knows the future accesses.
-- **Write-back** (OS 03 §5.3) is the default: writes stay in RAM and reach the disk later. **Pro:** fast. **Con:** a **crash** can leave things **inconsistent**.
+- The OS keeps recently used file data **in RAM** (the **page cache**). A read checks the cache first; only on a miss does it go to the disk. The cache can't hold everything, so rarely used data gets replaced ([[OS 05 Memory Management#5. Hit, miss and page replacement|OS 05 §5]]). Perfect use is impossible because nobody knows the future accesses.
+- **Write-back** ([[OS 03 Computer Architecture, IO and Storage#5.3 Cache write policies|OS 03 §5.3]]) is the default: writes stay in RAM and reach the disk later. **Pro:** fast. **Con:** a **crash** can leave things **inconsistent**.
 - History: DOS/old Windows used **Smartdrive**, later Windows the **Cache Manager**. **Linux uses all free RAM as cache**: `free -m` shows it in the **buff/cache** column. (So "free RAM" on Linux is usually small, and that's good.)
 - **Write-through can't be switched on globally in Linux**, only for specific programs or file systems. It's only worth it for databases with their own cache, RAM-like devices, RAM disks, or speed tests (benchmarks). The ways, decoded:
   - a program opens a file with the flags **`O_DIRECT` + `O_SYNC`** ("bypass the cache" + "write through immediately");
@@ -273,10 +283,10 @@ A **file system** is the OS layer that:
 ---
 
 ## ✍️ The practice questions, decoded
-**1–22** are the material above: 1 → §2.2 · 2 → §2.1 · 3 → §3 · 4 → §2.2 · 5 → §2.1 · 6 → §1 · 7 → §9 · 8 → §1 (absolute = starts at `/`) · 9 → §4.1 and §5.1 · 10 → §4.2 · 11 → §5 · 12 → §6 · 13 → §7 · 14 → §8 · 15 → §10 · 16–17 (true/false) → the traps throughout · 18 → $2^{12} \times 4$ KB = 16 MB, and the 4-byte size field · 19 → §4.2 · 20 → like the decode in §4.3: `03 fd 05 00` → `0x0005fd03` = 392 451; `14 00` → 20; `09` → 9 characters ("file2.txt"); `01` → normal file · 21 → §5.3 · 22 → §6.
+**1–22** are the material above: 1 → [[#2.2 Inodes|§2.2]] · 2 → [[#2.1 Clusters|§2.1]] · 3 → [[#3. Block addressing (ext2/3, Minix…)|§3]] · 4 → [[#2.2 Inodes|§2.2]] · 5 → [[#2.1 Clusters|§2.1]] · 6 → [[#1. What a file system does|§1]] · 7 → [[#9. Page cache (buffer cache)|§9]] · 8 → [[#1. What a file system does|§1]] (absolute = starts at `/`) · 9 → [[#4.1 The Minix file system|§4.1]] and [[#5.1 Structure|§5.1]] · 10 → [[#4.2 ext2/3/4 block groups|§4.2]] · 11 → [[#5. FAT file systems|§5]] · 12 → [[#6. Journaling|§6]] · 13 → [[#7. Extents|§7]] · 14 → [[#8. Copy-on-write (COW)|§8]] · 15 → [[#10. Fragmentation and defragmentation|§10]] · 16–17 (true/false) → the traps throughout · 18 → $2^{12} \times 4$ KB = 16 MB, and the 4-byte size field · 19 → [[#4.2 ext2/3/4 block groups|§4.2]] · 20 → like the decode in [[#4.3 Looking inside a directory (hexdump)|§4.3]]: `03 fd 05 00` → `0x0005fd03` = 392 451; `14 00` → 20; `09` → 9 characters ("file2.txt"); `01` → normal file · 21 → [[#5.3 VFAT and long file names|§5.3]] · 22 → [[#6. Journaling|§6]].
 
 **23–24: sed** (*stream editor*): changes text line by line as it flows through.
-- `s/old/new/` = **s**ubstitute the first match of "old" by "new"; a `g` at the end = **all** matches in the line. `^` = the start of a line (OS 03 §6).
+- `s/old/new/` = **s**ubstitute the first match of "old" by "new"; a `g` at the end = **all** matches in the line. `^` = the start of a line ([[OS 03 Computer Architecture, IO and Storage#6. Shell permissions, links, wildcards (from sheet 3)|OS 03 §6]]).
 - `sed "s/^/   /" file` = replace "the start of each line" by three spaces → every line **indented**.
 - `sed -n "2,5p" file` = `-n` print nothing by default; `2,5p` = **p**rint lines 2 to 5.
 - `sed "n;d;" file` = for each line: `n` (print it and read the **n**ext one), `d` (**d**elete that next one) → every second line disappears.
@@ -291,7 +301,7 @@ A **file system** is the OS layer that:
 - `awk -v max=0 'max<$7 {max=$7; city=$1} END{print …}' file` = start with a variable `max` = 0; whenever a line has more spectators, remember that number and the home city; at the **END**, print the winner.
 
 ## ✅ The "Can I…?" list, decoded
-File system, paths, case → §1 · clusters and waste → §2.1 · inodes, directories, `mv` vs. `cp`, `df -i` → §2.2 · block addressing → §3 · Minix areas, block groups → §4 · little-endian records → §4.3 · FAT, versions, 4 GB → §5 · VFAT and 8.3 names → §5.3 · journaling → §6 · extents, ext4, NTFS → §7 · COW, page cache, defragmentation → §8–10 · sed and awk → Practice 23–25.
+File system, paths, case → [[#1. What a file system does|§1]] · clusters and waste → [[#2.1 Clusters|§2.1]] · inodes, directories, `mv` vs. `cp`, `df -i` → [[#2.2 Inodes|§2.2]] · block addressing → [[#3. Block addressing (ext2/3, Minix…)|§3]] · Minix areas, block groups → [[#4. Minix and ext2/3/4 layout|§4]] · little-endian records → [[#4.3 Looking inside a directory (hexdump)|§4.3]] · FAT, versions, 4 GB → [[#5. FAT file systems|§5]] · VFAT and 8.3 names → [[#5.3 VFAT and long file names|§5.3]] · journaling → [[#6. Journaling|§6]] · extents, ext4, NTFS → [[#7. Extents|§7]] · COW, page cache, defragmentation → [[#8. Copy-on-write (COW)|§8–10]] · sed and awk → Practice 23–25.
 
 ---
 

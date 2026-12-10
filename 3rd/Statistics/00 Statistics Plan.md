@@ -1,7 +1,16 @@
 ---
-tags: [study-plan, statistics, R]
-course: "Statistics (WS2627) — Prof. Simon, Prof. Falkenberg"
-updated: 2026-11-27 (notes rewritten: ST 01–05, cookbook, timed tasks, template, cheat sheet draft)
+title: Statistics study plan
+course: Statistics
+type: plan
+lecturer: Prof. Simon, Prof. Falkenberg
+semester: WS2627
+updated: 2026-11-27
+update-note: 'notes rewritten: ST 01–05, cookbook, timed tasks, template, cheat sheet draft'
+up: "[[00 Start Here]]"
+tags:
+  - study-plan
+  - statistics
+  - R
 ---
 
 # 📊 Statistics — Study Plan (target 1.0)
@@ -14,6 +23,11 @@ updated: 2026-11-27 (notes rewritten: ST 01–05, cookbook, timed tasks, templat
 > - VGU exercise groups: **Mon 09:00–11:30** (1-248) or **Fri 14:15–16:45** (1-250), Prof. Falkenberg.
 > - **What this means:** you don't need to memorize formulas (the notes are there). You need (1) **speed in R**, (2) **choosing the right method**, (3) **clear interpretation sentences**, (4) **knowing where things are in the notes**.
 > - Back to [[00 Start Here]] · [[Master Calendar]]
+
+## 📊 Dashboard
+Every note, practice page and card deck of this course. Set `status` in a note's properties (to-learn, learning, review, solid) and it shows here.
+
+![[Study Dashboard.base#Statistics]]
 
 ## 🗺️ Course mind map
 ```mermaid
@@ -101,15 +115,15 @@ Solutions: `WS2627/Statistics/Ex/WeekN/…_with_Solutions.Rmd` — open them **o
 - [ ] **E−2 … E−1:** Error Log · check your keyboard works with the lab layout · sleep
 
 ## ⭐ Gold examples — master these
-1. **Mock Q1**: exact Binomial vs. CLT vs. simulation, and *why* they differ → [[ST 03 Expectation, Limit Theorems and Monte Carlo]] §6
-2. **Bayes / medical test** with simulation check → [[ST 01 Probability Models, Counting and Bayes]] §3
-3. **Monty Hall** → [[ST 01 Probability Models, Counting and Bayes]] §3 · **redraw game** → [[ST 02 Random Variables and Distributions]] §7
-4. **Birthday problem / hash collisions**: exact, simulation, SE, how many N → [[ST 01 Probability Models, Counting and Bayes]] §2 and [[ST 03 Expectation, Limit Theorems and Monte Carlo]] §7
-5. **Titanic odds ratio / relative risk / expected counts** → [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §3–4
-6. **Bin choice** and the bimodal faithful data → [[ST 04 Describing One Variable]] §2
-7. **Robustness with an outlier** (mean / sd vs. median / IQR) → [[ST 04 Describing One Variable]] §5
-8. **Simpson's paradox** in penguins (overall r < 0, within species r > 0) → [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §2
-9. **DWD workflow** under time pressure → [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §5
+1. **Mock Q1**: exact Binomial vs. CLT vs. simulation, and *why* they differ → [[ST 03 Expectation, Limit Theorems and Monte Carlo#6. The Central Limit Theorem|ST 03 §6]]
+2. **Bayes / medical test** with simulation check → [[ST 01 Probability Models, Counting and Bayes#3. Conditional probability, total probability and Bayes|ST 01 §3]]
+3. **Monty Hall** → [[ST 01 Probability Models, Counting and Bayes#3. Conditional probability, total probability and Bayes|ST 01 §3]] · **redraw game** → [[ST 02 Random Variables and Distributions#7. The redraw game (Week 4 challenge) conditional distributions in action|ST 02 §7]]
+4. **Birthday problem / hash collisions**: exact, simulation, SE, how many N → [[ST 01 Probability Models, Counting and Bayes#2. Uniform probability and counting|ST 01 §2]] and [[ST 03 Expectation, Limit Theorems and Monte Carlo#7. Monte Carlo approximations|ST 03 §7]]
+5. **Titanic odds ratio / relative risk / expected counts** → [[ST 05 Two Variables, Contingency Tables and Data Workflow#3. Contingency tables|ST 05 §3–4]]
+6. **Bin choice** and the bimodal faithful data → [[ST 04 Describing One Variable#2. Continuous data histograms|ST 04 §2]]
+7. **Robustness with an outlier** (mean / sd vs. median / IQR) → [[ST 04 Describing One Variable#5. Measures of variability (spread)|ST 04 §5]]
+8. **Simpson's paradox** in penguins (overall r < 0, within species r > 0) → [[ST 05 Two Variables, Contingency Tables and Data Workflow#2. Covariance and correlation|ST 05 §2]]
+9. **DWD workflow** under time pressure → [[ST 05 Two Variables, Contingency Tables and Data Workflow#5. The DWD data workflow (Ex05)|ST 05 §5]]
 
 ## 📝 Your cheat sheet (double-sided, handwritten) → full draft: [[ST Cheat Sheet Draft]]
 - **Side A — R syntax:** d/p/q/r table with the parameter names (`sd`, `rate`!) · `1 - p…(k - 1)` for "≥ k" · simulation recipe · `table/prop.table/addmargins` · `quantile/IQR/summary` · `cor(…, method =)` · `chisq.test()$expected` · ggplot templates (bar, histogram, boxplot, scatter) · dplyr verbs · Rmd chunk basics.

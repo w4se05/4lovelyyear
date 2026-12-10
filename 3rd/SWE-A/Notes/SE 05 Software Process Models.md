@@ -1,13 +1,26 @@
 ---
+title: 'Software Process Models: Why a Process, Layers, SPICE, Ad-hoc, Waterfall, V-Model, V-Modell XT, Prototyping, Incremental, Spiral, Agile'
+aliases:
+  - SE 05
 course: SWE-A (Software Engineering – Analysis)
+code: SE 05
+type: note
 lecture: 5
-title: Software Process Models: Why a Process, Layers, SPICE, Ad-hoc, Waterfall, V-Model, V-Modell XT, Prototyping, Incremental, Spiral, Agile
 source: WS2627/SWA-E/SWEA_2026_5.pdf
 sheet: none yet (no exercise sheet for lecture 5 so far)
-tags: [se, note]
+status:
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 04 UML Behaviour Diagrams]]"
+next: "[[SE 06 Scrum]]"
+clueless: "[[SE 05 Software Process Models - Clueless]]"
+tags:
+  - se
+  - note
 ---
 
 # SE 05 — Software Process Models
+
+> [!nav] ↑ [[00 SWE-A Plan|Plan]] · ← [[SE 04 UML Behaviour Diagrams|SE 04]] · → [[SE 06 Scrum|SE 06]] · 🐣 [[SE 05 Software Process Models - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > A **software process** is the agreed way a team gets from idea to working software: who does what, in which order, with which documents and checks. A **process model** is a simplified, generic picture of such a process, which each project **adapts** (tailoring).
@@ -18,7 +31,7 @@ tags: [se, note]
 > [!info] Project and report focus
 > - Your team **simulates Scrum** in the project, so in the report you justify **why an agile process** fits an innovative smart glasses app (unclear, changing requirements; a new market; feedback through prototypes) and why waterfall / V-model would not.
 > - The **prototyping** section (wireframes, click dummies, landing pages) is what your **UI prototype** chapter is based on.
-> - Learn every model as a 4-line card: **idea · who / when · advantages · criticism** (table in §4).
+> - Learn every model as a 4-line card: **idea · who / when · advantages · criticism** (table in [[#4. Comparison table (learn this)|§4]]).
 
 ---
 
@@ -35,6 +48,8 @@ tags: [se, note]
 > 3. It **orchestrates** the creation of programs, documentation, plans and data, and includes **all levels of testing**.
 > 4. Its success shows in the **quality, timeliness and long-term viability** of the product.
 
+^def-why-have-a-software-process
+
 > [!definition] The layers of software engineering (bottom to top)
 > | Layer | What it is |
 > |---|---|
@@ -42,7 +57,10 @@ tags: [se, note]
 > | **Processes** | the basic form for **management control** of projects; frame in which methods are applied |
 > | **Methods** | the concrete **technical know-how** for building software (requirements analysis, modelling, testing techniques) |
 > | **Tools** (top) | **integrated tools** that support the process and methods (UML tools, IDEs, CI, Jira) |
+>
 > Read it as: tools support methods, methods are applied within a process, and all of it rests on a commitment to quality.
+
+^def-the-layers-of-software-engineering-botto
 
 The process runs through the **7 phases** from [[SE 01 Introduction and Motivation]]: planning, analysis, design, developing, testing, deployment, maintenance. The models below differ in **how often and in which order** these phases are passed through.
 
@@ -52,6 +70,7 @@ The process runs through the **7 phases** from [[SE 01 Introduction and Motivati
 
 > [!definition] SPICE (ISO/IEC 15504, now ISO/IEC 33000 series)
 > **S**oftware **P**rocess **I**mprovement and **C**apability d**E**termination: a standard to **assess how mature** an organisation's processes are, and to improve them. Widely used in the automotive industry as **Automotive SPICE**.
+>
 > | Level | Name | Meaning |
 > |:-:|---|---|
 > | 0 | **Incomplete** | the process is not performed or does not reach its purpose |
@@ -60,7 +79,10 @@ The process runs through the **7 phases** from [[SE 01 Introduction and Motivati
 > | 3 | **Established** | a defined **standard process** is used across the organisation |
 > | 4 | **Predictable** | measured and controlled quantitatively, within limits |
 > | 5 | **Innovating / Optimizing** | continuously improved |
+>
 > (Level names from the standard; the slide only shows the picture.)
+
+^def-spice-iso-iec-15504-now-iso-iec-33000-se
 
 > [!definition] Software process model
 > A **simplified representation of a software process**. It must be **adapted and refined** into a concrete process. The choice depends on:
@@ -68,6 +90,8 @@ The process runs through the **7 phases** from [[SE 01 Introduction and Motivati
 > - the **methods and tools** to be used,
 > - the **controls and deliverables** required,
 > - the **people** involved.
+
+^def-software-process-model
 
 ---
 
@@ -90,6 +114,8 @@ The process runs through the **7 phases** from [[SE 01 Introduction and Motivati
 > - **Criticism**: too slow, too strict, the design must be finished before coding, analysis and programming cannot really be separated; requirements changes are not foreseen. **Rarely used nowadays** (mentions in books peaked and fell).
 > Fun fact: Royce's own paper already warned that the pure one-way version is "risky and invites failure".
 
+^def-waterfall-winston-royce-1970
+
 ### 3.3 V-model
 > [!definition] V-model (Barry Boehm, 1979)
 > An **extension of the waterfall**: every development phase on the left arm of the "V" gets a **corresponding test phase** on the right arm.
@@ -107,6 +133,8 @@ The process runs through the **7 phases** from [[SE 01 Introduction and Motivati
 > - **Idea**: plan the tests early (the acceptance test is designed during requirements analysis), so defects are not discovered late.
 > - **Criticism**: unsuitable when requirements **change later**; high risk of failure when requirements are **unclear**.
 
+^def-v-model-barry-boehm-1979
+
 ### 3.4 V-Modell XT
 - **XT = Extreme Tailoring**. Introduced in Germany in the early 2000s by the **Federal Ministry of the Interior**; standard for German public-sector IT projects.
 - A **flexible** V-model with **modularisation and adaptability**: you tailor the model to the project.
@@ -117,6 +145,8 @@ The process runs through the **7 phases** from [[SE 01 Introduction and Motivati
 > [!definition] Prototyping
 > When customer requirements are **unclear**, quickly build a **prototype** to guide requirements engineering. Users **experiment** with it; it **validates analysis and design decisions**. Real development starts only **after the prototype is approved**.
 > Prototyping is **not a full development methodology**: it is an element you **embed in other processes** (e.g. in a sprint, or in each spiral cycle).
+
+^def-prototyping
 
 | Kind | Fidelity | What it shows | Example |
 |---|---|---|---|
@@ -141,6 +171,8 @@ Throw-away prototype (only for learning, then discarded) vs. evolutionary protot
 > - The project **starts with a risk assessment** that defines how the team will work; after each cycle the team analyses the result to improve the next one.
 > - **Criticism**: the cycles can extend so much that the work goes **beyond the agreed timeline** (and budget); needs risk-assessment expertise.
 
+^def-spiral-model-barry-boehm-1986
+
 ### 3.8 Agile development
 > [!definition] Agile
 > A **counter-revolution** to the traditional process-heavy models (which focused on controllability, traceability, reproducibility). The **Manifesto for Agile Software Development** (2001: Kent Beck, Ron Jeffries, Alistair Cockburn, Ward Cunningham, Martin Fowler and others, the "Agile Alliance") values:
@@ -150,6 +182,8 @@ Throw-away prototype (only for learning, then discarded) vs. evolutionary protot
 > - **Responding to change** over following a plan
 > "While there is value in the items on the right, we value the items on the left more."
 
+^def-agile
+
 **A family of methods**: Scrum, Extreme Programming (XP), Lean development, Dynamic Systems Development Method, Feature-Driven Development, Adaptive Software Development, DevOps … They differ in details but share: **short iterative cycles, strong communication and interaction, strong responsibility of the teams**.
 
 > [!definition] The 4 agile principles (as taught)
@@ -158,6 +192,8 @@ Throw-away prototype (only for learning, then discarded) vs. evolutionary protot
 > 3. **Emphasis on testing**: automated tests run with CI; testing starts very early, sometimes **before** the code (**Test-Driven Development**).
 > 4. **Refactoring**: improve the code internally **without changing its behaviour**; needs strong test coverage; keeps the code changeable.
 
+^def-the-4-agile-principles-as-taught
+
 > [!definition] Roles in agile processes (generic, before Scrum)
 > | Product Owner (PO) | Team leader | Team member |
 > |---|---|---|
@@ -165,7 +201,10 @@ Throw-away prototype (only for learning, then discarded) vs. evolutionary protot
 > | **represents the customer** | motivates the team, promotes coaching | works on **all phases** of SE |
 > | sets **direction and priorities** | **removes obstacles** | turns requirements into working software |
 > | | receives input from the PO, makes technical decisions | **reports obstacles** |
+>
 > In Scrum these become **Product Owner, Scrum Master, Developers** (see [[SE 06 Scrum]]).
+
+^def-roles-in-agile-processes-generic-before
 
 > [!definition] What is an iteration?
 > **Planning → iteration → review**, and each iteration is a **small project**:
@@ -175,6 +214,8 @@ Throw-away prototype (only for learning, then discarded) vs. evolutionary protot
 > - Customer / PO involvement **after** iterations, **no changes during** an iteration.
 > - **Yes / no decision** on feature completeness (no "80 % done").
 > - Short iterations, **1–6 weeks** depending on the project. **Time boxing** for every kind of meeting.
+
+^def-what-is-an-iteration
 
 **When to apply agile?** It is the de-facto industry standard, but the choice depends on: **project size, type of software, competences and experience of the team, corporate culture and policies, the contract with the customer, geographic distribution** of the team.
 
@@ -241,11 +282,11 @@ Throw-away prototype (only for learning, then discarded) vs. evolutionary protot
 - [ ] give 4 reasons for having a software process and the ethical challenges of engineers
 - [ ] draw the 4 layers of SE
 - [ ] explain SPICE and its 6 capability levels
-- [ ] for each model: idea, inventor / year, when to use, criticism (table §4)
+- [ ] for each model: idea, inventor / year, when to use, criticism (table [[#4. Comparison table (learn this)|§4]])
 - [ ] draw the V-model and explain verification vs. validation
 - [ ] tell wireframe, click dummy and landing page apart
 - [ ] state the agile values, the 4 principles, the roles, what an iteration is, and the 6 criticisms
 - [ ] argue which process fits the smart glasses project
 
 ## 🔗 Sources
-Slides: `WS2627/SWA-E/SWEA_2026_5.pdf` · Previous: [[SE 04 UML Behaviour Diagrams]] · Next: [[SE 06 Scrum]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]
+Slides: [SWEA_2026_5.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/SWEA_2026_5.pdf) · Previous: [[SE 04 UML Behaviour Diagrams]] · Next: [[SE 06 Scrum]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]

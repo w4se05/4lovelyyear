@@ -1,8 +1,18 @@
 ---
+title: Requirements Engineering (explained from zero)
+aliases:
+  - SE 02 Clueless
 course: SWE-A (Software Engineering – Analysis)
+code: SE 02
+type: clueless
 companion-to: "[[SE 02 Requirements Engineering]]"
 assumes: "[[SE 01 Introduction and Motivation - Clueless]] and [[SE 01 Introduction and Motivation]]"
-tags: [se, clueless]
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 01 Introduction and Motivation - Clueless]]"
+next: "[[SE 03 UML Class Diagrams and Object-Oriented Analysis - Clueless]]"
+tags:
+  - se
+  - clueless
 ---
 
 # SE 02 — Requirements Engineering, explained from zero
@@ -11,7 +21,7 @@ tags: [se, clueless]
 > **Companion to:** [[SE 02 Requirements Engineering]]
 > **Assumes you know:** SE 01 (software, stakeholders, analysis vs. design, functional vs. non-functional requirements, ISO 25010, UML as "the standard diagrams").
 >
-> 1. Read **§0** first. It covers the key words of this lecture (requirement, verification vs. validation, actor, iteration) and the symbols of a use case diagram.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first. It covers the key words of this lecture (requirement, verification vs. validation, actor, iteration) and the symbols of a use case diagram.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -46,30 +56,30 @@ tags: [se, clueless]
 | a **stick figure** | an **actor** (always outside the rectangle) |
 | an **oval** with a verb phrase | a **use case**: one thing an actor can do with the system |
 | a **solid line** | an **association**: this actor takes part in this use case |
-| a **dashed arrow** labelled «include» or «extend» | a relationship between two use cases (§4.4). The « » marks (**guillemets**) enclose a UML keyword |
+| a **dashed arrow** labelled «include» or «extend» | a relationship between two use cases ([[#4.4 UML use case diagrams\|§4.4]]). The « » marks (**guillemets**) enclose a UML keyword |
 | a solid line with a **hollow triangle** | **generalisation**: "is a special kind of" |
 
 ### 0.3 The standards and names in this lecture
 - **ISO/IEC/IEEE 29148:2018**: the international standard on requirements engineering (2018 edition).
-- **Sommerville**: Ian Sommerville, author of a standard software engineering textbook. His list of NFR types is in §3.
-- **Volere**: a requirements template by James and Suzanne Robertson. A **Snowcard** is its one-card-per-requirement form (§4.2).
-- **Dick, Hull, Jackson**: authors of a requirements engineering book. Their quality criteria are in §7.
-- **Scrum, XP** (Extreme Programming): agile working methods (SE 05–06). User stories (§4.5) come from them.
+- **Sommerville**: Ian Sommerville, author of a standard software engineering textbook. His list of NFR types is in [[#3. Two types of requirements|§3]].
+- **Volere**: a requirements template by James and Suzanne Robertson. A **Snowcard** is its one-card-per-requirement form ([[#4.2 The Volere Snowcard, decoded (one card per requirement)|§4.2]]).
+- **Dick, Hull, Jackson**: authors of a requirements engineering book. Their quality criteria are in [[#7. When is a requirement well-defined?|§7]].
+- **Scrum, XP** (Extreme Programming): agile working methods (SE 05–06). User stories ([[#4.5 User stories and story mapping|§4.5]]) come from them.
 
 ---
 
 ## The two opening boxes, decoded
 - **Big picture:**
-  - A **requirement** says **what** the system must do (functional), or **how well / under which limits** it must do it (non-functional; SE 01 §5).
+  - A **requirement** says **what** the system must do (functional), or **how well / under which limits** it must do it (non-functional; [[SE 01 Introduction and Motivation#5. Good software and software quality|SE 01 §5]]).
   - **Requirements engineering** finds, writes down, checks and manages requirements, so that the customer and the developers **agree before building**.
   - The lecture follows your project's order:
-    1. **elicit** the requirements: interviews, surveys, workshops, observation, … (§2);
-    2. **specify** them, either as single, self-contained statements (**Volere Snowcards**) or as flows of interaction (**use cases**, **user stories**) (§4);
-    3. **model** the functional ones as a **UML use case diagram** (§4.4);
-    4. **check** their quality (§7) and completeness (the **CRUD** check, **traceability**), and **manage changes** (§8).
-  - Requirement mistakes are the most expensive mistakes of all: found after release, they cost 10–100 times as much to fix (§5).
+    1. **elicit** the requirements: interviews, surveys, workshops, observation, … ([[#2. Elicitation how to gather requirements|§2]]);
+    2. **specify** them, either as single, self-contained statements (**Volere Snowcards**) or as flows of interaction (**use cases**, **user stories**) ([[#4. Specifying requirements|§4]]);
+    3. **model** the functional ones as a **UML use case diagram** ([[#4.4 UML use case diagrams|§4.4]]);
+    4. **check** their quality ([[#7. When is a requirement well-defined?|§7]]) and completeness (the **CRUD** check, **traceability**), and **manage changes** ([[#8. Changes and completeness|§8]]).
+  - Requirement mistakes are the most expensive mistakes of all: found after release, they cost 10–100 times as much to fix ([[#5. Errors in requirements are costly|§5]]).
 - **Project and exercise focus:**
-  - your report chapter "**Requirements specification**": functional and non-functional requirements, each with an **ID**, written to §7's quality criteria;
+  - your report chapter "**Requirements specification**": functional and non-functional requirements, each with an **ID**, written to [[#7. When is a requirement well-defined?|§7]]'s quality criteria;
   - Exercise 2 covers Snowcards and user story mapping. Exercise 3 covers written use cases (a template with 9 fields) and use case diagrams;
   - the classic diagram mistakes: mixing up «include» and «extend» (and their **arrow direction**), and misplacing the system boundary.
 
@@ -78,7 +88,7 @@ tags: [se, clueless]
 ## 1. Requirements and requirements engineering
 
 ### The ISO definition, decoded
-- RE is an **interdisciplinary** function: it needs several kinds of expertise (business, technical, legal). It **mediates between the acquirer and the supplier** (§0.1) to establish the requirements and keep them up to date.
+- RE is an **interdisciplinary** function: it needs several kinds of expertise (business, technical, legal). It **mediates between the acquirer and the supplier** ([[#0.1 Key words|§0.1]]) to establish the requirements and keep them up to date.
 - It covers the whole life of a requirement:
   - **discovering** and **eliciting** it;
   - **developing** and **analysing** it (refining and examining it);
@@ -269,7 +279,7 @@ flowchart LR
 ```
 
 ### 4.5 User stories and story mapping
-- A **user story** is higher-level than a use case, and comes from Scrum and XP (§0.3). It focuses on the **value for the user**, in one fixed sentence: **"As a [user], I want to [goal / action] so that [benefit / reason]."**
+- A **user story** is higher-level than a use case, and comes from Scrum and XP ([[#0.3 The standards and names in this lecture|§0.3]]). It focuses on the **value for the user**, in one fixed sentence: **"As a [user], I want to [goal / action] so that [benefit / reason]."**
   - Example: "As a bank customer, I want to transfer money between my accounts in the app so that I can manage my finances more easily."
 - **User story mapping**, step by step:
   1. lay out the user's journey as **columns**, one per step of the process, from starting the task to completing it;
@@ -364,19 +374,19 @@ flowchart LR
 ---
 
 ## ✍️ The practice questions (Exercises 2 and 3), decoded
-- **Ex 2.1** → the statement saying customers struggle to express their needs and the problem may not be fully understood, which leads to misunderstood or wrong requirements (§1).
-- **Ex 2.2** → five bad requirements, each failing a §7 criterion:
+- **Ex 2.1** → the statement saying customers struggle to express their needs and the problem may not be fully understood, which leads to misunderstood or wrong requirements ([[#1. Requirements and requirements engineering|§1]]).
+- **Ex 2.2** → five bad requirements, each failing a [[#7. When is a requirement well-defined?|§7]] criterion:
   - "fast": not measurable;
   - "user-friendly": subjective (it depends on who judges);
   - "relevant information": ambiguous (which information, and when?);
   - "must not drain the battery": negative and untestable;
   - "log in and edit and export": compound, so not cohesive.
-  - Fix each one with a **fit criterion** (§4.2).
+  - Fix each one with a **fit criterion** ([[#4.2 The Volere Snowcard, decoded (one card per requirement)|§4.2]]).
 - **Ex 2.3** → **99 % uptime** (the share of time the system is running) is the NFR: it's a quality. Payments, registration and reports are functions.
-- **Ex 2.4** → explain one method: a Snowcard (§4.2), a written use case (§4.3) or a user story (§4.5).
-- **Ex 2.5** → everything built on a wrong requirement must be redone; after release, that costs 10–100 times more (§5).
-- **Ex 3.1** → **observation** shows real workflows (§2).
-- **Ex 3.2 / 3.3** → (§4.4)
+- **Ex 2.4** → explain one method: a Snowcard ([[#4.2 The Volere Snowcard, decoded (one card per requirement)|§4.2]]), a written use case ([[#4.3 Use cases (written)|§4.3]]) or a user story ([[#4.5 User stories and story mapping|§4.5]]).
+- **Ex 2.5** → everything built on a wrong requirement must be redone; after release, that costs 10–100 times more ([[#5. Errors in requirements are costly|§5]]).
+- **Ex 3.1** → **observation** shows real workflows ([[#2. Elicitation how to gather requirements|§2]]).
+- **Ex 3.2 / 3.3** → ([[#4.4 UML use case diagrams|§4.4]])
   - «include» = always used; the arrow goes base → included ("Pay order" includes "Authenticate");
   - «extend» = an optional, conditional extra; the arrow goes extension → base ("Apply voucher" extends "Pay order");
   - use «extend» for optional, exceptional or conditional additions.
@@ -391,15 +401,15 @@ flowchart LR
 
 | Item | Section |
 |---|---|
-| define RE; why a domain dictionary helps | §1 |
-| choose an elicitation method | §2 |
-| functional vs. non-functional; measurable NFRs | §3 |
-| fill in a Snowcard (fit criterion, satisfaction / dissatisfaction) | §4.2 |
-| write a full use case with basic and alternative flows | §4.3 |
-| draw a use case diagram correctly | §4.4 |
-| user stories, a story map, the MVP line | §4.5 |
-| Lastenheft / Pflichtenheft / SRS | §4.6 |
-| the 9 quality criteria; completeness (CRUD, RTM) | §7–8 |
+| define RE; why a domain dictionary helps | [[#1. Requirements and requirements engineering\|§1]] |
+| choose an elicitation method | [[#2. Elicitation how to gather requirements\|§2]] |
+| functional vs. non-functional; measurable NFRs | [[#3. Two types of requirements\|§3]] |
+| fill in a Snowcard (fit criterion, satisfaction / dissatisfaction) | [[#4.2 The Volere Snowcard, decoded (one card per requirement)\|§4.2]] |
+| write a full use case with basic and alternative flows | [[#4.3 Use cases (written)\|§4.3]] |
+| draw a use case diagram correctly | [[#4.4 UML use case diagrams\|§4.4]] |
+| user stories, a story map, the MVP line | [[#4.5 User stories and story mapping\|§4.5]] |
+| Lastenheft / Pflichtenheft / SRS | [[#4.6 Specification documents\|§4.6]] |
+| the 9 quality criteria; completeness (CRUD, RTM) | [[#7. When is a requirement well-defined?\|§7–8]] |
 
 ---
 
@@ -407,7 +417,7 @@ flowchart LR
 
 | Term | Plain meaning |
 |---|---|
-| «include» / «extend» | always uses / optionally adds to (dashed arrows, §4.4) |
+| «include» / «extend» | always uses / optionally adds to (dashed arrows, [[#4.4 UML use case diagrams\|§4.4]]) |
 | 2FA | a password plus a second proof |
 | Acceptance | the customer formally accepting the delivered system |
 | Acquirer / supplier | the buyer / the builder |

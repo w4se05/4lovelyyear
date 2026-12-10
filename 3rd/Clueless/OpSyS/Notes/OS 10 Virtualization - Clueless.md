@@ -1,15 +1,25 @@
 ---
+title: Virtualization (explained from zero)
+aliases:
+  - OS 10 Clueless
 course: Operating Systems
+code: OS 10
+type: clueless
 companion-to: "[[OS 10 Virtualization]]"
-assumes: "OS 01–09, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–09, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 09 Synchronization, Deadlocks and IPC - Clueless]]"
+next:
+tags:
+  - os
+  - clueless
 ---
 
 # OS 10 — Virtualization, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 10 Virtualization]] · **Assumes you know:** OS 01–09 (kernel, firmware, rings 0–3 and system calls from OS 07, drivers, exceptions/interrupts, the shell).
-> 1. Read **§0** first: what "host", "guest" and "hypervisor" mean.
+> 1. Read **[[#0. The basic words|§0]]** first: what "host", "guest" and "hypervisor" mean.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -39,7 +49,7 @@ tags: [os, clueless]
 ---
 
 ## The opening boxes, decoded
-- **Big picture:** **virtualization** splits one computer's resources among **several independent OS instances**. Each VM behaves like its own computer, **isolated** from the others, and the software inside **doesn't notice** it's in a VM: its hardware requests are secretly **intercepted** and handled by the virtualization layer. The concepts differ in **who hands out the hardware and in which ring** (OS 07 §5.1) that software runs: partitioning (the firmware), emulation (imitating foreign hardware; **not** virtualization), application virtualization (Java's JVM), full virtualization (type-2 hypervisor in ring 3), paravirtualization (type-1 hypervisor in ring 0 with modified guests), hardware virtualization (a new ring −1), containers (one kernel, many sealed environments), and storage and network virtualization.
+- **Big picture:** **virtualization** splits one computer's resources among **several independent OS instances**. Each VM behaves like its own computer, **isolated** from the others, and the software inside **doesn't notice** it's in a VM: its hardware requests are secretly **intercepted** and handled by the virtualization layer. The concepts differ in **who hands out the hardware and in which ring** ([[OS 07 Processes and Process Management#5.1 Privilege levels (rings)|OS 07 §5.1]]) that software runs: partitioning (the firmware), emulation (imitating foreign hardware; **not** virtualization), application virtualization (Java's JVM), full virtualization (type-2 hypervisor in ring 3), paravirtualization (type-1 hypervisor in ring 0 with modified guests), hardware virtualization (a new ring −1), containers (one kernel, many sealed environments), and storage and network virtualization.
 - **Not in the exam** (Prof. Baun's FAQ). If it ever comes up: definitions plus "which ring / where does it run".
 
 ---
@@ -54,7 +64,7 @@ tags: [os, clueless]
 
 ## 2. Partitioning
 - The machine's total resources are **cut into sub-systems**, each running its own OS like a separate computer.
-- The cutting is done by the **firmware** (OS 02 §8), not by an OS.
+- The cutting is done by the **firmware** ([[OS 02 Classifications, Kernels and Booting#8. Booting the operating system|OS 02 §8]]), not by an OS.
 - Used in **IBM mainframes** and similar big servers: resources can be **moved between partitions while running**, and one mainframe can host hundreds to thousands of Linux systems. **Not used on desktops** (desktop CPUs only offer CPU partitioning, Intel's "Vanderpool" and AMD's "Pacifica" features).
 - **IBM Watson** (the computer that won the quiz show *Jeopardy!* in 2011): 90 servers, partitioned with a "POWER Hypervisor". Its features: **Live Partition Mobility** (move a running partition to another server), **Active Memory Sharing** (partitions share RAM), **Active Memory Expansion** (compress memory pages, which can beat swapping; OS 05).
 
@@ -81,7 +91,7 @@ tags: [os, clueless]
 - The **VMM** (type-2 hypervisor) runs **as an application on the host OS** and hands out the hardware to the VMs.
 - **Not everything can be shared directly:** e.g. **network cards** weren't designed to be used by several OSs at once, so the VMM **emulates** a common model of network card. That also avoids driver problems in the guests.
 
-**The rings, decoded.** x86 has 4 rings (OS 07 §5.1), but normal OSs only use ring 0 (kernel) and ring 3 (programs). Full virtualization uses the spare ones:
+**The rings, decoded.** x86 has 4 rings ([[OS 07 Processes and Process Management#5.1 Privilege levels (rings)|OS 07 §5.1]]), but normal OSs only use ring 0 (kernel) and ring 3 (programs). Full virtualization uses the spare ones:
 
 | Ring | Who runs there |
 |---|---|
@@ -90,7 +100,7 @@ tags: [os, clueless]
 | 2 | unused |
 | **3** | the **VMM**, alongside ordinary programs |
 
-- A guest kernel in ring 1 thinks it's in ring 0. Whenever it tries a privileged operation, the CPU raises an **exception** (OS 05 §4.5); the VMM has a **handler** for each, which **catches the operation, interprets it, and carries it out** safely. So **VMs reach the hardware only through the VMM**.
+- A guest kernel in ring 1 thinks it's in ring 0. Whenever it tries a privileged operation, the CPU raises an **exception** ([[OS 05 Memory Management#4.5 Page fault|OS 05 §4.5]]); the VMM has a **handler** for each, which **catches the operation, interprets it, and carries it out** safely. So **VMs reach the hardware only through the VMM**.
 
 | Pros | Cons |
 |---|---|
@@ -101,9 +111,9 @@ tags: [os, clueless]
 - Examples: **VirtualBox**, VMware Workstation/Fusion, Parallels, **KVM**.
 
 ### 5.1 KVM
-- **KVM** (*Kernel-based Virtual Machine*) is a **module** of the Linux kernel (OS 02 §6.1); once loaded, **Linux itself becomes the hypervisor**.
-- It **requires** the CPU's virtualization features (§7).
-- KVM itself provides **no virtual hardware**: **QEMU** (§3) does. The CPU is virtualized by the processor's extensions, memory and disks by KVM, and devices by **one QEMU process per guest**.
+- **KVM** (*Kernel-based Virtual Machine*) is a **module** of the Linux kernel ([[OS 02 Classifications, Kernels and Booting#6.1 Monolithic kernel|OS 02 §6.1]]); once loaded, **Linux itself becomes the hypervisor**.
+- It **requires** the CPU's virtualization features ([[#7. Hardware-assisted virtualization|§7]]).
+- KVM itself provides **no virtual hardware**: **QEMU** ([[#3. Hardware emulation|§3]]) does. The CPU is virtualized by the processor's extensions, memory and disks by KVM, and devices by **one QEMU process per guest**.
 
 ---
 
@@ -158,7 +168,7 @@ tags: [os, clueless]
 
 ## 10. Why virtualize?
 1. **Better use of hardware:** many lightly used servers can be packed onto a few real ones (**server consolidation**) → less money for hardware, power, cooling and space.
-2. **Easier administration:** VMs can be **moved, copied and backed up while running**; **snapshots** (OS 06 §8) can be taken and restored.
+2. **Easier administration:** VMs can be **moved, copied and backed up while running**; **snapshots** ([[OS 06 File Systems#8. Copy-on-write (COW), the most advanced concept|OS 06 §8]]) can be taken and restored.
 3. **Faster deployment:** a new server is up **in minutes**.
 4. **More security:** VMs are **isolated**; one crashing doesn't affect the others.
 5. **Legacy support:** old OSs and programs keep running even when their old hardware is long gone (**end-of-life**).
@@ -166,7 +176,7 @@ tags: [os, clueless]
 ---
 
 ## ✍️ The practice questions, decoded
-**1–11** are the explanations above: 1 → §3 · 2 → §2 (firmware; mainframes) · 3 → §4 · 4–6 → §5 (VMM hosted in ring 3, VMs in ring 1, access only via the VMM) · 7–8 → §6 · 9 → §7 · 10 → §8 · 11 → §9.
+**1–11** are the explanations above: 1 → [[#3. Hardware emulation|§3]] · 2 → [[#2. Partitioning|§2]] (firmware; mainframes) · 3 → [[#4. Application virtualization|§4]] · 4–6 → [[#5. Full virtualization (type-2 hypervisor)|§5]] (VMM hosted in ring 3, VMs in ring 1, access only via the VMM) · 7–8 → [[#6. Paravirtualization (type-1 hypervisor)|§6]] · 9 → [[#7. Hardware-assisted virtualization|§7]] · 10 → [[#8. OS-level virtualization containers and jails|§8]] · 11 → [[#9. Storage and network virtualization|§9]].
 
 **12. The nested-loop scripts, decoded:**
 - `i=0` sets a counter; `while [ $i -lt $1 ]; do … done` repeats while `i` is **l**ess **t**han the script's first argument (e.g. 5). `` i=`expr $i + 1` `` adds 1 (OS 08 Practice 10).
@@ -175,7 +185,7 @@ tags: [os, clueless]
 - The other shapes (a half diamond, a centred pyramid) just add a counting-down loop or print spaces before the stars, as the original describes.
 
 ## ✅ The "Can I…?" list, decoded
-Virtualization basics → §0–1 · partitioning → §2 · emulation vs. virtualization → §3 · JVM, ThinApp → §4 · rings in full, para and hardware virtualization → §5–7 · hypercalls, Dom0/DomU, KVM + QEMU → §5.1, §6 · containers → §8 · storage, VLAN tag → §9 · reasons → §10 · loops → Practice 12.
+Virtualization basics → [[#0. The basic words|§0–1]] · partitioning → [[#2. Partitioning|§2]] · emulation vs. virtualization → [[#3. Hardware emulation|§3]] · JVM, ThinApp → [[#4. Application virtualization|§4]] · rings in full, para and hardware virtualization → [[#5. Full virtualization (type-2 hypervisor)|§5–7]] · hypercalls, Dom0/DomU, KVM + QEMU → [[#5.1 KVM|§5.1]], [[#6. Paravirtualization (type-1 hypervisor)|§6]] · containers → [[#8. OS-level virtualization containers and jails|§8]] · storage, VLAN tag → [[#9. Storage and network virtualization|§9]] · reasons → [[#10. Why virtualize?|§10]] · loops → Practice 12.
 
 ---
 

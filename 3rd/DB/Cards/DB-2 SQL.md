@@ -1,7 +1,16 @@
 ---
+title: SQL (flashcards)
+aliases:
+  - DB-2 cards
 course: Databases
+type: cards
 source: "[[DB 04 SQL Basics]]"
+up: "[[00 DB Plan]]"
+tags:
+  - db
+  - cards
 ---
+
 #flashcards/db/2-sql
 
 # DB-2 SQL — Cards (SQL 1–8)

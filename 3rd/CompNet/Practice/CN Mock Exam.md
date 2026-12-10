@@ -1,9 +1,13 @@
 ---
+title: 'WS25 mock exam (24 Dec 2025): 9 tasks, 90 points, official solutions hidden'
 course: Computer Networks
 type: practice
-title: "WS25 mock exam (24 Dec 2025): 9 tasks, 90 points, official solutions hidden"
 source: WS2627/CompNet/WS25 reference/Exam/compnet-ws25-mockexam.pdf + compnet-ws25-mockexam-with-solutions.pdf
-tags: [cn, practice, exam]
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - practice
+  - exam
 ---
 
 # CN Mock Exam (WS25)
@@ -142,6 +146,7 @@ tags: [cn, practice, exam]
 > | 2 | **194.95.83.45:56478** | **193.104.220.7:443** |
 > | 3 | **193.104.220.7:443** | **194.95.83.45:56478** |
 > | 4 | **193.104.220.7:443** | **10.0.0.4:44455** |
+>
 > The NAT replaces the **private source** IP:port with its **public IP + mapped port** (from the table row of 10.0.0.4) and reverses it for the reply. The server side never changes.
 
 > [!question]- (b) (3 P) Sender 145.34.111.25, receiver 145.34.109.200, mask 255.255.248.0 (binary given for both as /21). Network addresses? Does the packet leave the subnet?
@@ -255,4 +260,4 @@ tags: [cn, practice, exam]
 > Not provided (as far as the mock shows): TCP rules, Dijkstra, CRC method, Hamming rules, subnet method, port numbers, header sizes. Those go on your **cheat sheet** or in your head.
 
 ## 🔗 Sources
-Blank: `WS2627/CompNet/WS25 reference/Exam/compnet-ws25-mockexam.pdf` · Solutions: `WS25 reference/Exam/compnet-ws25-mockexam-with-solutions.pdf` · Exam rules: WS25 script 10 → [[CN 08 Application Layer]] §8 · [[CN Formula Sheet]] · [[00 CompNet Plan]]
+Blank: [compnet-ws25-mockexam.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Exam/compnet-ws25-mockexam.pdf) · Solutions: [compnet-ws25-mockexam-with-solutions.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Exam/compnet-ws25-mockexam-with-solutions.pdf) · Exam rules: WS25 script 10 → [[CN 08 Application Layer]] §8 · [[CN Formula Sheet]] · [[00 CompNet Plan]]

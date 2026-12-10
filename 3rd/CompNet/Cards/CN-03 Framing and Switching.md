@@ -1,7 +1,16 @@
 ---
+title: Framing and Switching (flashcards)
+aliases:
+  - CN-03 cards
 course: Computer Networks
+type: cards
 source: "[[CN 03 Data Link Framing and Switching]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/03-framing-switching
 
 # CN-03 Data Link Layer: Framing and Switching — Cards (script 04)

@@ -1,17 +1,27 @@
 ---
+title: Scrum (explained from zero)
+aliases:
+  - SE 06 Clueless
 course: SWE-A (Software Engineering – Analysis)
+code: SE 06
+type: clueless
 companion-to: "[[SE 06 Scrum]]"
-assumes: "SE 01–05, original and Clueless versions"
-tags: [se, clueless]
+assumes: SE 01–05, original and Clueless versions
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 05 Software Process Models - Clueless]]"
+next:
+tags:
+  - se
+  - clueless
 ---
 
 # SE 06 — Scrum, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[SE 06 Scrum]]
-> **Assumes you know:** SE 01–05, especially SE 05 §3.8 (agile values, iterations, the generic agile roles, increments, time boxing).
+> **Assumes you know:** SE 01–05, especially [[SE 05 Software Process Models#3.8 Agile development|SE 05 §3.8]] (agile values, iterations, the generic agile roles, increments, time boxing).
 >
-> 1. Read **§0** first: Scrum's own vocabulary (backlog, impediment, timebox, story points, …) and one picture of the whole Scrum cycle.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: Scrum's own vocabulary (backlog, impediment, timebox, story points, …) and one picture of the whole Scrum cycle.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -27,11 +37,11 @@ tags: [se, clueless]
 |---|---|
 | **Framework** | a structure of rules and roles that you fill with your own work. Scrum says how to **organise**, not how to program |
 | **Accountability** | being answerable for an outcome. Scrum uses it instead of "role" |
-| **Event** | one of Scrum's fixed meetings (§4) |
-| **Timebox** | a fixed **maximum** length for an event (SE 05 §3.8) |
-| **Backlog** | an **ordered to-do list**; each entry is an **item** (often a user story, SE 02 §4.5) |
-| **Artifact** | in Scrum: one of the three official lists or results (§5) |
-| **Commitment** | the goal that each artifact is measured against (§5) |
+| **Event** | one of Scrum's fixed meetings ([[#4. Scrum events\|§4]]) |
+| **Timebox** | a fixed **maximum** length for an event ([[SE 05 Software Process Models#3.8 Agile development\|SE 05 §3.8]]) |
+| **Backlog** | an **ordered to-do list**; each entry is an **item** (often a user story, [[SE 02 Requirements Engineering#4.5 User stories and story mapping\|SE 02 §4.5]]) |
+| **Artifact** | in Scrum: one of the three official lists or results ([[#5. Scrum artifacts and their commitments\|§5]]) |
+| **Commitment** | the goal that each artifact is measured against ([[#5. Scrum artifacts and their commitments\|§5]]) |
 | **Increment** | a finished, usable piece of the product (SE 05) |
 | **Impediment** | an obstacle that blocks the team |
 | **Stakeholder** | anyone affected by the product (SE 01) |
@@ -39,8 +49,8 @@ tags: [se, clueless]
 | **Self-managing** | the team itself decides who does what, and how |
 | **Servant leader** | a leader who leads by serving and supporting the team, not by giving orders |
 | **Capacity** | how much working time the team has in the coming Sprint (holidays, other duties) |
-| **Story points** | a team's estimate of an item's **relative** size (§6.1) |
-| **Velocity** | the story points a team finishes per Sprint, measured in past Sprints (§6.1) |
+| **Story points** | a team's estimate of an item's **relative** size ([[#6.1 Planning poker, decoded\|§6.1]]) |
+| **Velocity** | the story points a team finishes per Sprint, measured in past Sprints ([[#6.1 Planning poker, decoded\|§6.1]]) |
 | **Burndown chart** | a chart of the work still left in the Sprint, falling towards zero as the days pass |
 | **Anchoring** | a thinking trap: the first number you hear pulls your own estimate towards it |
 
@@ -68,14 +78,14 @@ Read it from the left: the Product Backlog feeds the Sprint Planning, which prod
 
 ## The two opening boxes, decoded
 - **Big picture:**
-  - Scrum's official definition: **a lightweight framework** (few rules; §0.1) **that helps people, teams and organisations generate value through adaptive solutions for complex problems**. It's the most used agile method (SE 05).
-  - Everything fits into the "**3-5-3**" (picture in §0.3):
-    - **3 accountabilities (roles):** Product Owner, Scrum Master, Developers (§3);
-    - **5 events:** the **Sprint**, which contains the other four: Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective (§4);
-    - **3 artifacts**, each with a **commitment:** Product Backlog → Product Goal, Sprint Backlog → Sprint Goal, Increment → Definition of Done (§5).
-  - It rests on **empiricism** and **lean thinking** (§1), on the **3 pillars** of transparency, inspection and adaptation, and on **5 values**: commitment, focus, openness, respect, courage (§2).
+  - Scrum's official definition: **a lightweight framework** (few rules; [[#0.1 Scrum's vocabulary|§0.1]]) **that helps people, teams and organisations generate value through adaptive solutions for complex problems**. It's the most used agile method (SE 05).
+  - Everything fits into the "**3-5-3**" (picture in [[#0.3 The whole of Scrum in one picture|§0.3]]):
+    - **3 accountabilities (roles):** Product Owner, Scrum Master, Developers ([[#3. The Scrum Team|§3]]);
+    - **5 events:** the **Sprint**, which contains the other four: Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective ([[#4. Scrum events|§4]]);
+    - **3 artifacts**, each with a **commitment:** Product Backlog → Product Goal, Sprint Backlog → Sprint Goal, Increment → Definition of Done ([[#5. Scrum artifacts and their commitments|§5]]).
+  - It rests on **empiricism** and **lean thinking** ([[#1. What is Scrum? History and theory|§1]]), on the **3 pillars** of transparency, inspection and adaptation, and on **5 values**: commitment, focus, openness, respect, courage ([[#2. Pillars and values|§2]]).
 - **Project focus:**
-  - Your team **simulates Scrum** in class: you hold Sprint Plannings (and reviews and retrospectives), and write a **meeting protocol** (written minutes) for each one. The protocols go into the **appendix** of the final report. The template is in §6.
+  - Your team **simulates Scrum** in class: you hold Sprint Plannings (and reviews and retrospectives), and write a **meeting protocol** (written minutes) for each one. The protocols go into the **appendix** of the final report. The template is in [[#6. Practising Scrum in the project|§6]].
   - Decide early who is the **PO** (Product Owner) and who is the **Scrum Master**. Everyone else is a **Developer**, and each protocol lists the roles per person.
   - Use real Scrum vocabulary in the report: Sprint Goal, Sprint Backlog, Definition of Done, acceptance criteria.
 
@@ -110,7 +120,7 @@ Read it from the left: the Product Backlog feeds the Sprint Planning, which prod
 
 | | **Horizontal** (architecture / component teams) | **Vertical** (feature teams) |
 |---|---|---|
-| How teams are cut | one team per **layer** (§0.2): a UI team, a logic team, a backend team | one team per **feature** (e.g. E-mail, Voice, TV), each covering UI + logic + backend |
+| How teams are cut | one team per **layer** ([[#0.2 The software "layers" (needed for §1's team types)\|§0.2]]): a UI team, a logic team, a backend team | one team per **feature** (e.g. E-mail, Voice, TV), each covering UI + logic + backend |
 | Consequence | every feature needs several teams, so work is handed over and teams wait for each other | one team delivers a feature from end to end |
 | Benefits | | multidisciplinary; **full accountability**; knowledge stays in the team for the long term; **short communication** paths |
 
@@ -146,7 +156,7 @@ Each pillar enables the next: transparency → inspection → adaptation. If the
 
 ### The team, decoded
 - Usually **fewer than 10 people**: small enough to stay quick, big enough to finish significant work.
-- **No hierarchy** (nobody is anybody's boss) and **no sub-teams**. The team is **cross-functional** and **self-managing** (§0.1).
+- **No hierarchy** (nobody is anybody's boss) and **no sub-teams**. The team is **cross-functional** and **self-managing** ([[#0.1 Scrum's vocabulary|§0.1]]).
 - It's accountable for **everything** to do with the product: working with stakeholders, verification, maintenance, operation, experiments, research and development. The organisation gives it the authority to do this.
 - It's accountable for delivering a **valuable, useful Increment every Sprint**.
 - There are three accountabilities: **Product Owner, Scrum Master, Developers**.
@@ -156,7 +166,7 @@ Each pillar enables the next: transparency → inspection → adaptation. If the
 | | **Developers** | **Product Owner (PO)** | **Scrum Master (SM)** |
 |---|---|---|---|
 | Core job | **build the Increment** | **maximise the value** of the product | make the team **effective**, and establish Scrum |
-| Accountable for | the **Sprint Backlog** (the plan for the Sprint); quality, through the **DoD** (§5); adapting the plan to reach the **Sprint Goal**; holding each other accountable as professionals | **managing the Product Backlog**: developing and communicating the **Product Goal**; writing backlog items; putting them in **order**; making the backlog visible and understood | teaching Scrum to the whole organisation, as a **servant leader** (§0.1) |
+| Accountable for | the **Sprint Backlog** (the plan for the Sprint); quality, through the **DoD** ([[#5. Scrum artifacts and their commitments\|§5]]); adapting the plan to reach the **Sprint Goal**; holding each other accountable as professionals | **managing the Product Backlog**: developing and communicating the **Product Goal**; writing backlog items; putting them in **order**; making the backlog visible and understood | teaching Scrum to the whole organisation, as a **servant leader** ([[#0.1 Scrum's vocabulary\|§0.1]]) |
 | How many | several | **one person**, never a committee | one person |
 
 ### Whom the Scrum Master serves, decoded
@@ -196,7 +206,7 @@ Each pillar enables the next: transparency → inspection → adaptation. If the
 | **Daily Scrum** | **15 min** | the **Developers** (it's theirs) | how is progress towards the Sprint Goal? adapt the Sprint Backlog |
 | **Sprint Review** | **4 h** | the Scrum Team + **key stakeholders** | **what** was achieved? inspect the Increment; adapt the Product Backlog |
 | **Sprint Retrospective** | **3 h** | the Scrum Team | **how** was it achieved? improve quality and effectiveness |
-| Product Backlog **Refinement** | ongoing; rule of thumb **≤ 10 % of the Sprint** | the Scrum Team | not an event but an ongoing **activity** (§5) |
+| Product Backlog **Refinement** | ongoing; rule of thumb **≤ 10 % of the Sprint** | the Scrum Team | not an event but an ongoing **activity** ([[#5. Scrum artifacts and their commitments\|§5]]) |
 
 ### 4.1 The Sprint, decoded
 - The Sprint is the **container** for all the other events and the **heartbeat** of Scrum: the place where ideas turn into value.
@@ -261,7 +271,7 @@ The result is the **Sprint Backlog** = the Sprint Goal + the selected items + th
   - its commitment is the **Product Goal**: the future state the product should reach, the team's long-term goal.
 - **Sprint Backlog** (owned by the **Developers**; "a plan **by and for** the Developers"):
   - it holds the Sprint Goal (**why**), the selected backlog items (**what**) and an actionable plan (**how**);
-  - it's a highly visible, **real-time** picture of the Developers' work, updated throughout the Sprint, often tracked with a **burndown chart** (§0.1);
+  - it's a highly visible, **real-time** picture of the Developers' work, updated throughout the Sprint, often tracked with a **burndown chart** ([[#0.1 Scrum's vocabulary|§0.1]]);
   - its commitment is the **Sprint Goal**: the single objective of the Sprint, set in Sprint Planning, which keeps the work coherent and focused.
 - **Increment** (owned by the **Scrum Team**):
   - a concrete stepping stone towards the Product Goal. **Several** Increments can be created in one Sprint, and together they're presented at the Review;
@@ -309,12 +319,12 @@ It sorts problems along two questions:
   - there are also special cards: **?** ("no idea") and **π / coffee** ("I need a break"). Check your printed deck for its exact cards.
 - **The procedure:**
   1. The PO reads out a backlog item, and questions are answered.
-  2. Everyone picks a card **in secret**; all cards are **turned over at the same moment**, so nobody is influenced by the others (**anchoring**, §0.1).
+  2. Everyone picks a card **in secret**; all cards are **turned over at the same moment**, so nobody is influenced by the others (**anchoring**, [[#0.1 Scrum's vocabulary|§0.1]]).
   3. The people with the **highest and lowest** cards explain their reasoning.
   4. Repeat until the estimates **converge** (come close together).
 - **What the numbers mean:**
   - they're **story points**: **relative effort** (size, complexity, risk) compared with a reference item, **not hours**. A "5" is about two and a half times a "2";
-  - the story points finished per Sprint add up to the team's **velocity**, which then guides "what can be done" in the next Sprint Planning (§4.2).
+  - the story points finished per Sprint add up to the team's **velocity**, which then guides "what can be done" in the next Sprint Planning ([[#4.2 Sprint Planning (max. 8 h), decoded|§4.2]]).
 
 ### 6.2 The meeting protocol (the course's template), decoded
 - **Header:** "Meeting Protocol #N", the date, and the **type of event** (e.g. Sprint Planning Meeting).
@@ -328,30 +338,30 @@ It sorts problems along two questions:
 - one protocol **per event**, numbered and **dated**, written during or straight after the meeting;
 - a Sprint Goal is **one objective** (a "why"), not a list of tasks;
 - name **who** owns each backlog item, since the report must show who was responsible for which part;
-- at the end of each Sprint, add a short **Review** and **Retrospective** protocol: what was finished against the acceptance criteria, plus one KALM or 4L board (§4.5) with 2–3 actions;
-- keep the **same backlog IDs** as in your requirements chapter, so everything stays **traceable** (SE 02 §8).
+- at the end of each Sprint, add a short **Review** and **Retrospective** protocol: what was finished against the acceptance criteria, plus one KALM or 4L board ([[#4.5 Sprint Retrospective (max. 3 h), decoded|§4.5]]) with 2–3 actions;
+- keep the **same backlog IDs** as in your requirements chapter, so everything stays **traceable** ([[SE 02 Requirements Engineering#8. Changes and completeness|SE 02 §8]]).
 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **The definition** (a lightweight framework that generates value through adaptive solutions for complex problems), and its 4 parts: an agile method; the rugby approach; solutions for complex problems; wraps around existing processes. See §1.
+1. **The definition** (a lightweight framework that generates value through adaptive solutions for complex problems), and its 4 parts: an agile method; the rugby approach; solutions for complex problems; wraps around existing processes. See [[#1. What is Scrum? History and theory|§1]].
 2. **The 3 pillars:** transparency, inspection, adaptation.
    - Inspection without transparency is misleading;
    - adaptation needs inspection, to know what to change;
-   - and inspection without adaptation is pointless (§2).
+   - and inspection without adaptation is pointless ([[#2. Pillars and values|§2]]).
 3. **The 5 values:** commitment, focus, openness, respect, courage ("C-FORC").
-4. **The timeboxes for a 4-week Sprint:** Planning 8 h, Daily 15 min, Review 4 h, Retrospective 3 h. The Sprint itself lasts at most 4 weeks, and refinement takes about 10 % (§4).
+4. **The timeboxes for a 4-week Sprint:** Planning 8 h, Daily 15 min, Review 4 h, Retrospective 3 h. The Sprint itself lasts at most 4 weeks, and refinement takes about 10 % ([[#4. Scrum events|§4]]).
 5. **Who…?**
    - (a) orders the Product Backlog: the PO;
    - (b) owns the Sprint Backlog: the Developers;
    - (c) may cancel a Sprint: only the PO, and only when the Sprint Goal is obsolete;
    - (d) owns the Daily Scrum: the Developers;
    - (e) gets impediments removed: the Scrum Master.
-6. **Artifacts → commitments:** Product Backlog → Product Goal; Sprint Backlog → Sprint Goal; Increment → Definition of Done (§5).
+6. **Artifacts → commitments:** Product Backlog → Product Goal; Sprint Backlog → Sprint Goal; Increment → Definition of Done ([[#5. Scrum artifacts and their commitments|§5]]).
 7. **A stakeholder wants a new feature mid-Sprint:**
    - it isn't added if it would endanger the Sprint Goal;
    - the PO puts it into the Product Backlog, in order, and it can be planned in the next Sprint Planning;
-   - within the Sprint, the scope can only be clarified or renegotiated with the PO, inside the Sprint Goal (§4.1).
+   - within the Sprint, the scope can only be clarified or renegotiated with the PO, inside the Sprint Goal ([[#4.1 The Sprint, decoded|§4.1]]).
 8. **Review vs. Retrospective:**
    - the Review asks **what** was built: the Increment is inspected with the stakeholders, and the Product Backlog is adapted;
    - the Retrospective asks **how** the team worked: people, interactions, process, tools and DoD, and plans improvements;
@@ -359,7 +369,7 @@ It sorts problems along two questions:
 9. **DoD vs. acceptance criteria, in the project:**
    - DoD (for **every** item): "the diagram conforms to UML 2.5, is drawn in the tool in light mode, has been reviewed by another team member, and has a written description in the report";
    - acceptance criteria (for **one** item, e.g. the story "As a cyclist I want turn-by-turn arrows in my field of view"): "the arrow appears 50 m before the turn".
-10. **Why vertical teams:** a feature team delivers a feature end to end (UI, logic, backend). So there are no hand-overs between layer teams, communication stays short, the team takes full accountability, and the knowledge stays in the team (§1).
+10. **Why vertical teams:** a feature team delivers a feature end to end (UI, logic, backend). So there are no hand-overs between layer teams, communication stays short, the team takes full accountability, and the knowledge stays in the team ([[#1. What is Scrum? History and theory|§1]]).
 11. **Planning poker shows a 2 and a 13:**
     - the two explain their reasoning (one may know a risk, or a shortcut, that the other doesn't), then everyone estimates again until the numbers converge;
     - the cards are revealed at the same moment to avoid **anchoring** on the first, or most senior, person's number.
@@ -370,13 +380,13 @@ It sorts problems along two questions:
 
 | Item | Section |
 |---|---|
-| definition, history (Sutherland & Schwaber 1993; Takeuchi & Nonaka 1986), theory (empiricism, lean) | §1 |
-| the 3 pillars and 5 values | §2 |
-| PO, SM and Developers, and their accountabilities | §3 |
-| the 5 events: timeboxes, participants, purpose | §4 |
-| the 3 artifacts and their commitments; DoD vs. acceptance criteria | §5 |
-| refinement and the Stacey matrix | §5 |
-| planning poker; writing a meeting protocol | §6 |
+| definition, history (Sutherland & Schwaber 1993; Takeuchi & Nonaka 1986), theory (empiricism, lean) | [[#1. What is Scrum? History and theory\|§1]] |
+| the 3 pillars and 5 values | [[#2. Pillars and values\|§2]] |
+| PO, SM and Developers, and their accountabilities | [[#3. The Scrum Team\|§3]] |
+| the 5 events: timeboxes, participants, purpose | [[#4. Scrum events\|§4]] |
+| the 3 artifacts and their commitments; DoD vs. acceptance criteria | [[#5. Scrum artifacts and their commitments\|§5]] |
+| refinement and the Stacey matrix | [[#5. Scrum artifacts and their commitments\|§5]] |
+| planning poker; writing a meeting protocol | [[#6. Practising Scrum in the project\|§6]] |
 
 ---
 

@@ -1,7 +1,16 @@
 ---
+title: Physical Layer (flashcards)
+aliases:
+  - CN-02 cards
 course: Computer Networks
+type: cards
 source: "[[CN 02 Physical Layer]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/02-physical
 
 # CN-02 Physical Layer — Cards (script 03)

@@ -1,7 +1,16 @@
 ---
+title: Relational Model (flashcards)
+aliases:
+  - DB-1 cards
 course: Databases
+type: cards
 source: "[[DB 02 Relational Model and Relational Algebra]]"
+up: "[[00 DB Plan]]"
+tags:
+  - db
+  - cards
 ---
+
 #flashcards/db/1-relational
 
 # DB-1 Relational Model, Relational Algebra, Tuple Calculus — Cards

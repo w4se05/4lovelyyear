@@ -1,15 +1,25 @@
 ---
+title: Scheduling (explained from zero)
+aliases:
+  - OS 08 Clueless
 course: Operating Systems
+code: OS 08
+type: clueless
 companion-to: "[[OS 08 Scheduling]]"
-assumes: "OS 01–07, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–07, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 07 Processes and Process Management - Clueless]]"
+next: "[[OS 09 Synchronization, Deadlocks and IPC - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 08 — Process Switching and Scheduling, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 08 Scheduling]] · **Assumes you know:** OS 01–07 (processes, the PCB, the states running/ready/blocked, dispatcher vs. scheduler, time slices, nice values, the shell and scripts).
-> 1. Read **§0** first: Gantt charts and the "average" calculation, which every scheduling task uses.
+> 1. Read **[[#0. Tools for this lecture|§0]]** first: Gantt charts and the "average" calculation, which every scheduling task uses.
 > 2. Then go section by section; the numbers match the original. All the worked examples are redone step by step.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -33,16 +43,16 @@ tags: [os, clueless]
 
 ## The two opening boxes, decoded
 - **Big picture:** in multitasking the OS keeps doing two jobs:
-  - **dispatching**: actually **swapping** which process has the CPU (save one's registers, load another's; OS 07 §1.3);
+  - **dispatching**: actually **swapping** which process has the CPU (save one's registers, load another's; [[OS 07 Processes and Process Management#1.3 Process table, PCB and process switching|OS 07 §1.3]]);
   - **scheduling**: deciding **when** to swap and **who's next**.
   Scheduling is either **non-preemptive** (a process keeps the CPU until it's done or gives it up) or **preemptive** (the OS may take the CPU away). The classic methods: **priority-driven, FCFS, Round Robin, EDF, fair-share, multilevel feedback**. Modern Linux used **CFS** (fairness via a "virtual runtime" kept in a special tree) and since kernel 6.6 uses **EEVDF** (CFS's fairness plus deadlines). Methods that need to **know in advance how long each process will run** were dropped from the course as unrealistic.
-- **Exam focus:** the **Gantt-chart task** (almost certain): draw Round Robin with 1 ms slices, FCFS, priority (sometimes EDF), and compute **runtime and waiting time** per process and on average (§4). Also: preemptive vs. non-preemptive, the idle process, which methods are fair/preemptive, how multilevel feedback and CFS work, EEVDF's lag, and shell scripts.
+- **Exam focus:** the **Gantt-chart task** (almost certain): draw Round Robin with 1 ms slices, FCFS, priority (sometimes EDF), and compute **runtime and waiting time** per process and on average ([[#4. The Gantt-chart method|§4]]). Also: preemptive vs. non-preemptive, the idle process, which methods are fair/preemptive, how multilevel feedback and CFS work, EEVDF's lag, and shell scripts.
 
 ---
 
 ## 1. Process switching: the dispatcher
-- **Dispatching** = the act of switching the CPU; the **dispatcher** carries out state changes. **Scheduling** = deciding **when** to switch and **in what order** (OS 07 §2).
-- Changes **between ready and blocked** are cheap: the dispatcher just **moves PCBs between lists** (OS 07 §2.2).
+- **Dispatching** = the act of switching the CPU; the **dispatcher** carries out state changes. **Scheduling** = deciding **when** to switch and **in what order** ([[OS 07 Processes and Process Management#2. Process state models|OS 07 §2]]).
+- Changes **between ready and blocked** are cheap: the dispatcher just **moves PCBs between lists** ([[OS 07 Processes and Process Management#2.2 Three states|OS 07 §2.2]]).
 - Any change **to or from running** is a real **process switch**, in three steps:
   1. **save** the running process's registers into its PCB;
   2. **give the CPU** to the next process (the first in the queue);
@@ -56,7 +66,7 @@ tags: [os, clueless]
 ---
 
 ## 2. Criteria and the two classes
-**What can a schedule be judged by?** CPU load (keep it busy) · **response time** (how fast the system reacts) · **turnaround time** (from submitting a job to its completion) · **throughput** (jobs finished per hour) · efficiency · **real-time behaviour** (meeting deadlines; OS 02 §4) · **waiting time** · overhead (time wasted on switching) · **fairness** · respecting priorities · using all resources evenly.
+**What can a schedule be judged by?** CPU load (keep it busy) · **response time** (how fast the system reacts) · **turnaround time** (from submitting a job to its completion) · **throughput** (jobs finished per hour) · efficiency · **real-time behaviour** (meeting deadlines; [[OS 02 Classifications, Kernels and Booting#4. Real-time operating systems|OS 02 §4]]) · **waiting time** · overhead (time wasted on switching) · **fairness** · respecting priorities · using all resources evenly.
 **No method wins on every criterion** for every system → every choice is a **compromise**.
 
 **The two classes:**
@@ -87,14 +97,14 @@ In the course: priority-driven, FCFS, Round Robin, EDF, fair-share, multilevel f
 ### 3.1 Priority-driven
 - The **ready process with the highest priority** gets the CPU. Priority can come from many things (importance, needed resources, the user's rank, real-time needs).
 - Can be **preemptive** (a higher-priority arrival kicks the runner off) or not.
-- **Static** priorities never change (common in real-time systems); **dynamic** ones change over time (§3.6).
+- **Static** priorities never change (common in real-time systems); **dynamic** ones change over time ([[#3.6 Multilevel feedback|§3.6]]).
 - **Risk: starvation**: a low-priority process may **never** get a turn because higher ones keep arriving → **not fair**.
 - Good for interactive systems.
 
 ### 3.2 First Come First Served (FCFS) = FIFO
 - Run processes **in arrival order**, each to completion: like a queue at a bakery. **Non-preemptive.**
 - **Fair** (everyone gets served eventually), but the **average waiting time can be huge**: short jobs stuck behind a long one.
-- Used for batch processing (OS 01) and for Linux's non-preemptive real-time class SCHED_FIFO (§3.7).
+- Used for batch processing (OS 01) and for Linux's non-preemptive real-time class SCHED_FIFO ([[#3.7 Linux scheduling classes|§3.7]]).
 
 ### 3.3 Round Robin (RR)
 - Every process gets a **fixed time slice** (the **quantum**, $q$), then goes to the **back of the queue**: like children taking turns on a swing, a fixed number of pushes each.
@@ -113,7 +123,7 @@ In the course: priority-driven, FCFS, Round Robin, EDF, fair-share, multilevel f
 
 ### 3.5 Fair-share
 - Shares CPU time fairly **between users (or groups)**, not between processes. A user who starts 100 processes doesn't get more than a user with 1 process.
-- Used on clusters and grids (OS 01 §5.5) and in job schedulers like Grid Engine.
+- Used on clusters and grids ([[OS 01 Fundamentals and Generations#5.5 Fifth generation (2000–2022)|OS 01 §5.5]]) and in job schedulers like Grid Engine.
 
 ### 3.6 Multilevel feedback
 - Nobody can know in advance how long a process will run. So instead, **processes that used a lot of CPU in the past get demoted**.
@@ -143,7 +153,7 @@ In the course: priority-driven, FCFS, Round Robin, EDF, fair-share, multilevel f
   - Here the nodes are sorted by vruntime; the **leftmost node** runs next. (The "leaves" at the bottom are empty **NIL** placeholders without data.)
 - After running, a process's vruntime **grows by the time it ran**, so it's re-inserted **further right**. Every process thus drifts from right to left and gets its turn again → fair.
 - **Goal:** with $n$ processes, **each gets $1/n$** of the CPU; the scheduler tries to keep all vruntimes equal.
-- **Nice values** (OS 07 §2.1) are respected by **weighting**: for a "nicer" (lower-priority) process, vruntime grows **faster**, as if its "virtual clock runs faster", so it gets less real CPU time.
+- **Nice values** ([[OS 07 Processes and Process Management#2.1 Two states (the minimum)|OS 07 §2.1]]) are respected by **weighting**: for a "nicer" (lower-priority) process, vruntime grows **faster**, as if its "virtual clock runs faster", so it gets less real CPU time.
 - Only for SCHED_OTHER, not for real-time processes.
 
 ### 3.9 EEVDF (Earliest Eligible Virtual Deadline First)
@@ -201,11 +211,11 @@ In the course: priority-driven, FCFS, Round Robin, EDF, fair-share, multilevel f
 ---
 
 ## ✍️ The practice questions, decoded
-1. **Idle process** → §1.
-2. **Preemptive vs. non-preemptive** → §2.
-3. **Windows: multilevel feedback; Linux: CFS (until 6.5), EEVDF (since 6.6)** → §3.6–3.9.
-4. **CFS** → §3.8. **5. Multilevel feedback** → §3.6.
-6. **Fair** = everyone gets the CPU eventually: all except priority-driven. **7. Preemptive:** all except FCFS → §3.10.
+1. **Idle process** → [[#1. Process switching the dispatcher|§1]].
+2. **Preemptive vs. non-preemptive** → [[#2. Criteria and the two classes|§2]].
+3. **Windows: multilevel feedback; Linux: CFS (until 6.5), EEVDF (since 6.6)** → [[#3.6 Multilevel feedback|§3.6–3.9]].
+4. **CFS** → [[#3.8 Completely Fair Scheduler (CFS)|§3.8]]. **5. Multilevel feedback** → [[#3.6 Multilevel feedback|§3.6]].
+6. **Fair** = everyone gets the CPU eventually: all except priority-driven. **7. Preemptive:** all except FCFS → [[#3.10 The summary table, decoded|§3.10]].
 
 **8. The five-process task, decoded** (A 5 ms prio 15, B 10 ms prio 5, C 3 ms prio 4, D 6 ms prio 12, E 8 ms prio 7; all at 0; high number = high priority):
 - **RR ($q$ = 1):** three full rounds ABCDE (0–15): C has had 3 → done at **13**. Then ABDE twice (15–23): A's 5th box ends at **20**. Then BDE (23–26): D's 6th box ends at **25**. Then BE, BE (26–30): E's 8th box ends at **30**. Finally BB (30–32): B done at **32**.
@@ -213,16 +223,16 @@ In the course: priority-driven, FCFS, Round Robin, EDF, fair-share, multilevel f
 - **Priority** (15, 12, 7, 5, 4 → **A, D, E, B, C**): A 0–5, D 5–11, E 11–19, B 19–29, C 29–32.
 - Runtimes = finish times; waits = runtime − CPU time. E.g. RR, B: $32 - 10 = 22$. The averages: RR 24 / 17.6; FCFS 18.8 / 12.4; priority 19.2 / 12.8 ms.
 
-**9. EDF** → the slide example in §4.
+**9. EDF** → the slide example in [[#4. The Gantt-chart method|§4]].
 
 **10–12: the shell scripts, decoded.**
-- **10 (calculator):** `read OPERATOR` etc. read three inputs. `case $OPERATOR in … esac` picks a branch by value: `+)` for plus … `*)` for **anything else** (error). Each branch ends with `;;`. `expr 3 + 4` **evaluates** arithmetic (`expr` = expression). The `*` sign must be written `\*`, because the shell otherwise reads `*` as the wildcard "all files" (OS 03 §6). `>&2` sends the error message to the **error output** instead of the normal output; `exit 1` ends with an error code.
+- **10 (calculator):** `read OPERATOR` etc. read three inputs. `case $OPERATOR in … esac` picks a branch by value: `+)` for plus … `*)` for **anything else** (error). Each branch ends with `;;`. `expr 3 + 4` **evaluates** arithmetic (`expr` = expression). The `*` sign must be written `\*`, because the shell otherwise reads `*` as the wildcard "all files" ([[OS 03 Computer Architecture, IO and Storage#6. Shell permissions, links, wildcards (from sheet 3)|OS 03 §6]]). `>&2` sends the error message to the **error output** instead of the normal output; `exit 1` ends with an error code.
   - **The library version:** put each calculation into a **function** (`add() { … }` = define a function named add) in a separate file `funktionen.bib`. The script **loads** that file with `. funktionen.bib` (a dot, a space, the file name = "run this file's contents here") and then calls `add`.
-- **11 (random numbers):** `[[ $MAX -ge 10 && $MAX -le 32767 ]]` = "MAX ≥ 10 **and** MAX ≤ 32767" (`-ge` greater or equal, `-le` less or equal). `for (( i=1; i<=${ANZAHL}; i+=1 ))` = a counting loop from 1 to ANZAHL ("number"). `$RANDOM` gives a random number from 0 to 32767 (hence the cap on MAX); `% $MAX` (§0.3) squeezes it into 0 … MAX−1.
+- **11 (random numbers):** `[[ $MAX -ge 10 && $MAX -le 32767 ]]` = "MAX ≥ 10 **and** MAX ≤ 32767" (`-ge` greater or equal, `-le` less or equal). `for (( i=1; i<=${ANZAHL}; i+=1 ))` = a counting loop from 1 to ANZAHL ("number"). `$RANDOM` gives a random number from 0 to 32767 (hence the cap on MAX); `% $MAX` ([[#0.3 Modulo|§0.3]]) squeezes it into 0 … MAX−1.
 - **12 (create and rename 10 000 files):** `{0..9999}` produces 0, 1, … 9999. `printf "%04u" $i` writes the number with **4 digits and leading zeros** (7 → 0007). The renaming loop uses `sed` (OS 06 Practice 23) with a **capture group**: `\( … \)` grabs the four digits out of the old name, and `\1` puts them back into the new one.
 
 ## ✅ The "Can I…?" list, decoded
-Dispatching steps → §1 · idle process → §1 · criteria, compromise → §2 · preemptive vs. not → §2 · the methods → §3.1–3.6 · Linux classes → §3.7 · CFS, EEVDF, lag → §3.8–3.9 · summary table → §3.10 · Gantt charts → §4 · scripts → Practice 10–12.
+Dispatching steps → [[#1. Process switching the dispatcher|§1]] · idle process → [[#1. Process switching the dispatcher|§1]] · criteria, compromise → [[#2. Criteria and the two classes|§2]] · preemptive vs. not → [[#2. Criteria and the two classes|§2]] · the methods → [[#3.1 Priority-driven|§3.1–3.6]] · Linux classes → [[#3.7 Linux scheduling classes|§3.7]] · CFS, EEVDF, lag → [[#3.8 Completely Fair Scheduler (CFS)|§3.8–3.9]] · summary table → [[#3.10 The summary table, decoded|§3.10]] · Gantt charts → [[#4. The Gantt-chart method|§4]] · scripts → Practice 10–12.
 
 ---
 

@@ -1,3 +1,13 @@
+---
+title: Computer Networks knowledge graph report
+course: Computer Networks
+type: graph-report
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - graph
+---
+
 # Graph Report - g-CompNet  (2026-12-08)
 
 ## Corpus Check

@@ -1,13 +1,26 @@
 ---
+title: 'Introduction: Data, DB and DBMS, Reasons for a DBMS, Data Independence, Users, Data Models'
+aliases:
+  - DB 01
 course: Databases
+code: DB 01
+type: note
 lecture: 1–2
-title: Introduction: Data, DB and DBMS, Reasons for a DBMS, Data Independence, Users, Data Models
 source: WS2627/Databases/Lect/db2627_intro.pdf
 sheet: 1
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev:
+next: "[[DB 02 Relational Model and Relational Algebra]]"
+clueless: "[[DB 01 Introduction - Clueless]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 01 — Introduction
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · → [[DB 02 Relational Model and Relational Algebra|DB 02]] · 🐣 [[DB 01 Introduction - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > A **database (DB)** is a structured, **persistent** collection of data about the part of the world we model. A **DBMS** is the generic software that manages it.
@@ -15,11 +28,11 @@ tags: [db, note]
 > The course is about **using** a DBMS: the relational model, SQL, database design (ER, normal forms) and an overview of physical aspects.
 
 > [!info] Exam focus
-> - The **three-level architecture** (external, logical, internal views) and **logical vs. physical data independence**: be able to name which one is violated in a story (sheet 1, ex. 1).
-> - Turn an **imperative** procedure into a **declarative** query (sheet 1, ex. 2).
-> - The **money transfer** (crash) and **lost update** examples: what goes wrong, and which DBMS feature prevents it.
-> - **User roles**: end user, application programmer, DBA. Assign tasks to them (sheet 1, ex. 3).
-> - **Data model vs. schema**; conceptual vs. logical models.
+> - The ==three-level architecture== (external, logical, internal views) and ==logical vs. physical data independence==: be able to name which one is violated in a story (sheet 1, ex. 1).
+> - Turn an ==imperative== procedure into a ==declarative== query (sheet 1, ex. 2).
+> - The ==money transfer== (crash) and ==lost update== examples: what goes wrong, and which DBMS feature prevents it.
+> - ==User roles==: end user, application programmer, DBA. Assign tasks to them (sheet 1, ex. 3).
+> - ==Data model vs. schema==; conceptual vs. logical models.
 
 ---
 
@@ -30,6 +43,8 @@ tags: [db, note]
 > - **Database (DB):** a **structured collection of persistently stored data** about the entities of the modelled environment.
 > - **Database management system (DBMS):** the **generalized tool** for managing and accessing the database.
 > - **Persistent** = durable, the data **survives the lifetime of a process**. Non-persistent data is **transient (volatile)**.
+
+^def-data-database-dbms
 
 **When do we use databases?** When the **amount of data is large** and/or the **data is valuable**.
 - Traditional: business data, accounting, administration.
@@ -46,11 +61,11 @@ tags: [db, note]
 
 | Reason | What it means |
 |---|---|
-| **Data independence** | applications don't depend on how data is structured or stored (§3) |
-| **Declarative queries** | say **what** you want, not **how** to get it (§4) |
-| **Error handling** | after a **crash**, the DBMS restores a **consistent state** (§5) |
-| **Synchronization of concurrent users** | many users at once, each sees the DB as if it were their own (§5) |
-| **Data integrity** | the DBMS checks **rules (integrity constraints)** given by the designer (§6) |
+| **Data independence** | applications don't depend on how data is structured or stored ([[#3. Data independence and the three-level architecture\|§3]]) |
+| **Declarative queries** | say **what** you want, not **how** to get it ([[#4. Declarative vs. imperative queries\|§4]]) |
+| **Error handling** | after a **crash**, the DBMS restores a **consistent state** ([[#5. Error handling and synchronization\|§5]]) |
+| **Synchronization of concurrent users** | many users at once, each sees the DB as if it were their own ([[#5. Error handling and synchronization\|§5]]) |
+| **Data integrity** | the DBMS checks **rules (integrity constraints)** given by the designer ([[#6. Data integrity\|§6]]) |
 | **Efficiency and scalability** | large data, bigger than main memory; disk access is slow → **optimization** |
 
 ---
@@ -66,11 +81,15 @@ tags: [db, note]
 >
 > **Data independence** = the details of lower levels are **invisible (transparent)** to higher levels.
 
+^def-three-views-levels
+
 > [!definition] Two kinds of data independence
 > - **Physical data independence:** changes in the **internal** view do **not** affect the **logical** view. **Realized in all modern DBMS.**
 >   Example: the DBA adds an index or changes the storage structure → queries and applications keep working unchanged.
 > - **Logical data independence:** changes in the **logical** view do **not** affect the **external** views. **Depends on the database design** (e.g. **views** that hide the change; see [[DB 06 SQL Quantifiers, Recursion, Modification and Views]]).
 >   Example: a table is split into two → a view with the old name and shape keeps old applications working.
+
+^def-two-kinds-of-data-independence
 
 > [!example]- Sheet 1, ex. 1: which principle is violated?
 > The DBA changes the **storage structure** to speed up queries, and then **all applications must be adapted**.
@@ -158,6 +177,8 @@ A DBMS provides **generic** functionality and must be **tailored** to the applic
 > [!definition] Data model vs. schema
 > - **Data model:** **how** data is described in general (the language), e.g. the relational model.
 > - **Schema:** a **concrete description of one particular collection of data**, written in a data model, e.g. `Student(MatrNr, Name, Birthday)`.
+
+^def-data-model-vs-schema
 
 **Modelling = abstraction**, in three steps:
 1. Which parts of reality are **relevant** for my application?

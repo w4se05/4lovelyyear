@@ -1,15 +1,25 @@
 ---
+title: Introduction (explained from zero)
+aliases:
+  - DB 01 Clueless
 course: Databases
+code: DB 01
+type: clueless
 companion-to: "[[DB 01 Introduction]]"
 assumes: nothing (first note of the course)
-tags: [db, clueless]
+up: "[[00 DB Plan]]"
+prev:
+next: "[[DB 02 Relational Model and Relational Algebra - Clueless]]"
+tags:
+  - db
+  - clueless
 ---
 
 # DB 01 — Introduction, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 01 Introduction]] · **Assumes:** nothing at all. This is where the Databases course starts.
-> 1. Read **§0** first: a few everyday computer ideas the whole course builds on.
+> 1. Read **[[#0. Before you start computer basics this course takes for granted|§0]]** first: a few everyday computer ideas the whole course builds on.
 > 2. Then go section by section; the section numbers match the original.
 > 3. Unknown word in the original? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -25,7 +35,7 @@ tags: [db, clueless]
 - A computer has two kinds of storage:
   - **Main memory** (RAM): very fast, but it **forgets everything** when the process ends or the power goes off. Like a whiteboard.
   - **Disk** (hard disk, SSD): much slower, but it **keeps** data after the power is off. Like a notebook.
-- That difference is behind the word **persistent** in §1.
+- That difference is behind the word **persistent** in [[#1. Basic terms|§1]].
 
 ### 0.2 Files and records
 - A **file** is a named chunk of data stored on disk (a photo, a document).
@@ -51,7 +61,7 @@ Most databases in this course store records as **tables**, like a spreadsheet:
 | `[!warning]` box | a common trap |
 | `[!question]-` box | a practice question; click to see the answer |
 | the lines between `---` at the very top | file info: **course**, **lecture** number, **source** = the professor's slide file, **sheet** = the exercise sheet (homework) for this lecture |
-| `:=` (in the tables of §5) | "**becomes**": `acc1 := acc1 − 10` = "the new value of acc1 is the old value minus 10" |
+| `:=` (in the tables of [[#5. Error handling and synchronization\|§5]]) | "**becomes**": `acc1 := acc1 − 10` = "the new value of acc1 is the old value minus 10" |
 | text in `code font` | something typed into a computer exactly like that |
 
 "WS26/27" = winter semester 2026/27.
@@ -59,8 +69,8 @@ Most databases in this course store records as **tables**, like a spreadsheet:
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** a **database (DB)** is an organised, long-lasting collection of data about some part of the world (the students of a university, the products of a shop). A **DBMS** (*database management system*) is the general-purpose software that looks after it. Why not just files? Because a DBMS gives you six things "for free" (§2). The course is about **using** a DBMS: how data is organised in tables (the **relational model**, DB 02), the query language **SQL** (DB 04–06), how to **design** a database (**ER**, DB 07; **normal forms** = rules for good table design, later) and a glimpse of how it's stored physically.
-- **Exam focus:** the three levels and the two kinds of independence (§3); turning a step-by-step procedure into a "what I want" question (§4); the two bank-account stories (§5); the user roles (§7); data model vs. schema (§8).
+- **Big picture:** a **database (DB)** is an organised, long-lasting collection of data about some part of the world (the students of a university, the products of a shop). A **DBMS** (*database management system*) is the general-purpose software that looks after it. Why not just files? Because a DBMS gives you six things "for free" ([[#2. Six reasons for using a DBMS|§2]]). The course is about **using** a DBMS: how data is organised in tables (the **relational model**, DB 02), the query language **SQL** (DB 04–06), how to **design** a database (**ER**, DB 07; **normal forms** = rules for good table design, later) and a glimpse of how it's stored physically.
+- **Exam focus:** the three levels and the two kinds of independence ([[#3. Data independence and the three-level architecture|§3]]); turning a step-by-step procedure into a "what I want" question ([[#4. Declarative vs. imperative queries|§4]]); the two bank-account stories ([[#5. Error handling and synchronization|§5]]); the user roles ([[#7. Database users|§7]]); data model vs. schema ([[#8. Data modelling|§8]]).
 
 ---
 
@@ -68,7 +78,7 @@ Most databases in this course store records as **tables**, like a spreadsheet:
 - **Data**: facts written down in a fixed, agreed form, so people or machines can pass them on, read and process them. "Characters to which meaning is or might be assigned": the characters `100` are data; that they mean "100 euros in account 1" is their meaning.
 - **Database (DB)**: a **structured** (organised by fixed rules) collection of **persistently stored** data about the things ("**entities**") of the part of the world you're modelling: students, courses, accounts…
 - **DBMS**: the **general tool** (software) for managing and accessing a database. One DBMS can run many different databases.
-- **Persistent** = long-lasting: the data **survives the end of the process** that created it (§0.1). Data that disappears when the program ends is **transient** or **volatile**.
+- **Persistent** = long-lasting: the data **survives the end of the process** that created it ([[#0.1 Programs, processes and memory|§0.1]]). Data that disappears when the program ends is **transient** or **volatile**.
 
 **When do we use databases?** When there's **a lot of data** and/or the data is **valuable** (losing it would hurt).
 - Traditional uses: business data, accounting, administration.
@@ -86,12 +96,12 @@ Imagine every program kept its own files. The six reasons are the six headaches 
 
 | Reason | Plain meaning | Explained in |
 |---|---|---|
-| **Data independence** | programs keep working even when the way data is organised or stored changes | §3 |
-| **Declarative queries** | you say **what** you want, not **how** to find it | §4 |
-| **Error handling** | after a **crash** (the computer fails in the middle of work), the DBMS repairs the data to a **consistent** state (one that makes sense, with nothing half-done) | §5.1 |
-| **Synchronization of concurrent users** | many people can use the data **at the same time** ("concurrently") without messing up each other's work | §5.2 |
-| **Data integrity** | the DBMS checks **rules** that the data must follow | §6 |
-| **Efficiency and scalability** | it stays fast even with huge amounts of data, much more than fits in main memory. Disks are slow (§0.1), so the DBMS **optimizes** (finds clever, fast ways to do the work). *Scalability* = still works well when the data grows a lot | — |
+| **Data independence** | programs keep working even when the way data is organised or stored changes | [[#3. Data independence and the three-level architecture\|§3]] |
+| **Declarative queries** | you say **what** you want, not **how** to find it | [[#4. Declarative vs. imperative queries\|§4]] |
+| **Error handling** | after a **crash** (the computer fails in the middle of work), the DBMS repairs the data to a **consistent** state (one that makes sense, with nothing half-done) | [[#5.1 Crash recovery the money transfer\|§5.1]] |
+| **Synchronization of concurrent users** | many people can use the data **at the same time** ("concurrently") without messing up each other's work | [[#5.2 Concurrent users the lost update\|§5.2]] |
+| **Data integrity** | the DBMS checks **rules** that the data must follow | [[#6. Data integrity\|§6]] |
+| **Efficiency and scalability** | it stays fast even with huge amounts of data, much more than fits in main memory. Disks are slow ([[#0.1 Programs, processes and memory\|§0.1]]), so the DBMS **optimizes** (finds clever, fast ways to do the work). *Scalability* = still works well when the data grows a lot | — |
 
 ---
 
@@ -100,7 +110,7 @@ Imagine every program kept its own files. The six reasons are the six headaches 
 ### The three levels, with a restaurant picture
 - **External view** = the **menu**. Each guest sees what they need, in the form they like. In a database: **how a user (or user group) sees the data**. Different groups can get different views (Peter sees his grades, the exam office sees everyone's).
 - **Conceptual / logical view** = the **recipes**. What dishes exist and what goes into them. In a database: **how the data is organised from the application's point of view**, e.g. which tables exist and which columns they have. Database **designers** work here.
-- **Internal / physical view** = the **kitchen storeroom**: which shelf, which fridge. In a database: **how the data is actually stored on disk**: files, **indexes** (look-up aids, like the index at the back of a book that tells you on which page a word appears), storage structures. The **DBA** (§7) and the DBMS itself deal with this.
+- **Internal / physical view** = the **kitchen storeroom**: which shelf, which fridge. In a database: **how the data is actually stored on disk**: files, **indexes** (look-up aids, like the index at the back of a book that tells you on which page a word appears), storage structures. The **DBA** ([[#7. Database users|§7]]) and the DBMS itself deal with this.
 
 A **schema** is the description of one level (external schema, logical schema, internal schema).
 
@@ -180,7 +190,7 @@ T2's addition is **overwritten**: T1 based its calculation on the old value 100.
 |---|---|
 | **End user** | people who use the data. **Naïve / casual** users click through **forms** and **front-ends** (the screens of an app, e.g. a shop cashier's program). **Sophisticated** users write their own **ad hoc queries** ("ad hoc" = made up on the spot for one question) |
 | **Application programmer** | **builds the programs** (apps, reports) that work with the database; end users then use those programs |
-| **Database administrator (DBA)** | the database's caretaker: defines and manages the **schema** (§3); defines **views** for programs and users; **monitors and tunes performance** (makes it faster, which means changing the **internal schema**: indexes, storage); **loads** data and **reformats** the database; responsible for **security** (who may see what) and **reliability** (backups, recovery) |
+| **Database administrator (DBA)** | the database's caretaker: defines and manages the **schema** ([[#3. Data independence and the three-level architecture\|§3]]); defines **views** for programs and users; **monitors and tunes performance** (makes it faster, which means changing the **internal schema**: indexes, storage); **loads** data and **reformats** the database; responsible for **security** (who may see what) and **reliability** (backups, recovery) |
 
 **Sheet 1, ex. 3, explained** (a stock-keeping system for a warehouse):
 - *Build a report tool computing the daily value of all items in stock* → building a program → **application programmer**.
@@ -196,7 +206,7 @@ A DBMS is **generic**: it can store anything. To use it for one particular job, 
 
 **Data model vs. schema**, with a language picture:
 - **Data model** = the **language** you describe data in, in general. Example: the **relational model** says "everything is described as tables".
-- **Schema** = a **concrete description written in that language**, for one particular collection of data. Example: `Student(MatrNr, Name, Birthday)` = "there's a table Student with the columns MatrNr, Name and Birthday" (§0.3).
+- **Schema** = a **concrete description written in that language**, for one particular collection of data. Example: `Student(MatrNr, Name, Birthday)` = "there's a table Student with the columns MatrNr, Name and Birthday" ([[#0.3 Tables|§0.3]]).
 - Like "English" (the language) vs. one particular letter written in English.
 
 **Modelling = abstraction** (leaving out what doesn't matter), in three steps:
@@ -214,19 +224,19 @@ A DBMS is **generic**: it can store anything. To use it for one particular job, 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **Define DB, DBMS, persistence** → §1.
-2. **Six reasons** → §2.
-3. **Three levels, two independences** → §3. Physical independence exists in all modern systems; logical depends on the design.
-4. **Storage change breaks programs** → physical data independence violated (§3).
-5. **Bonn query** → §4.
-6. **Crash after step 3** → §5.1: 10 units lost; the log lets the DBMS restore the last consistent state.
-7. **T1 + 10, T2 + 20** → §5.2: ends at 110 instead of 130 = lost update; prevented by synchronisation.
-8. **Assign roles** → §7.
-9. **Data model vs. schema, models** → §8.
-10. **Integrity constraints** → §6: they catch errors of users and programs.
+1. **Define DB, DBMS, persistence** → [[#1. Basic terms|§1]].
+2. **Six reasons** → [[#2. Six reasons for using a DBMS|§2]].
+3. **Three levels, two independences** → [[#3. Data independence and the three-level architecture|§3]]. Physical independence exists in all modern systems; logical depends on the design.
+4. **Storage change breaks programs** → physical data independence violated ([[#3. Data independence and the three-level architecture|§3]]).
+5. **Bonn query** → [[#4. Declarative vs. imperative queries|§4]].
+6. **Crash after step 3** → [[#5.1 Crash recovery the money transfer|§5.1]]: 10 units lost; the log lets the DBMS restore the last consistent state.
+7. **T1 + 10, T2 + 20** → [[#5.2 Concurrent users the lost update|§5.2]]: ends at 110 instead of 130 = lost update; prevented by synchronisation.
+8. **Assign roles** → [[#7. Database users|§7]].
+9. **Data model vs. schema, models** → [[#8. Data modelling|§8]].
+10. **Integrity constraints** → [[#6. Data integrity|§6]]: they catch errors of users and programs.
 
 ## ✅ The "Can I…?" list, decoded
-Terms → §1 · six reasons → §2 · three levels and independence → §3 · declarative vs. imperative → §4 · crash and lost update → §5 · integrity → §6 · roles → §7 · data model vs. schema → §8.
+Terms → [[#1. Basic terms|§1]] · six reasons → [[#2. Six reasons for using a DBMS|§2]] · three levels and independence → [[#3. Data independence and the three-level architecture|§3]] · declarative vs. imperative → [[#4. Declarative vs. imperative queries|§4]] · crash and lost update → [[#5. Error handling and synchronization|§5]] · integrity → [[#6. Data integrity|§6]] · roles → [[#7. Database users|§7]] · data model vs. schema → [[#8. Data modelling|§8]].
 
 ---
 

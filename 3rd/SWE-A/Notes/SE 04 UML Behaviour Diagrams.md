@@ -1,29 +1,44 @@
 ---
+title: 'UML Behaviour Diagrams: Object Diagrams, Activity Diagrams, Sequence Diagrams, State Machine Diagrams, Package Diagrams'
+aliases:
+  - SE 04
 course: SWE-A (Software Engineering – Analysis)
+code: SE 04
+type: note
 lecture: 4
-title: UML Behaviour Diagrams: Object Diagrams, Activity Diagrams, Sequence Diagrams, State Machine Diagrams, Package Diagrams
 source: WS2627/SWA-E/SWEA_2026_4.pdf, UMLNotationSummary.pdf
 sheet: Exercise 5, Exercise 6
-tags: [se, note]
+status:
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 03 UML Class Diagrams and Object-Oriented Analysis]]"
+next: "[[SE 05 Software Process Models]]"
+clueless: "[[SE 04 UML Behaviour Diagrams - Clueless]]"
+tags:
+  - se
+  - note
 ---
 
 # SE 04 — UML Behaviour Diagrams
 
+> [!nav] ↑ [[00 SWE-A Plan|Plan]] · ← [[SE 03 UML Class Diagrams and Object-Oriented Analysis|SE 03]] · → [[SE 05 Software Process Models|SE 05]] · 🐣 [[SE 04 UML Behaviour Diagrams - Clueless|Clueless version]]
+
 > [!abstract] The big picture
 > The class diagram ([[SE 03 UML Class Diagrams and Object-Oriented Analysis]]) shows the **static** structure. **Behaviour diagrams** show the **dynamic** side: what happens over time. Each one answers a different question:
+>
 > | Diagram | Question it answers | Typical source in your project |
 > |---|---|---|
 > | **Use case** ([[SE 02 Requirements Engineering]]) | *Who* can do *what* with the system? | functional requirements |
 > | **Activity** | In which **order** do activities happen, with decisions and parallel steps? | one use case's flow / a business process |
 > | **Sequence** | Which objects send which **messages** to each other, in which order? | one scenario of a use case, over your classes |
 > | **State machine** | Which **states** does one object go through, and which events change them? | an object with a lifecycle (order, session, device) |
+>
 > Plus two **structure** diagrams from this lecture: the **object diagram** (a snapshot of instances) and the **package diagram** (grouping classes).
 > Modelling is **iterative**: drawing a sequence diagram often reveals missing classes or methods, which you then add to the class diagram. The diagrams must be **consistent** with each other (same class and method names).
 
 > [!info] Project and exercise focus
 > - Report: each person needs **at least 4 UML diagrams: use case, class, activity, sequence**. State machine diagrams are a good extra.
 > - Exercise 5: find mistakes in a sequence diagram (§4.5), and draw sequence diagrams of the Java "Ark" program (§4.6).
-> - Exercise 6: prepared questions on parallelism, decisions and composite states (§7), and a full model of a translation service: activity, class, sequence and state machine diagram (§6).
+> - Exercise 6: prepared questions on parallelism, decisions and composite states ([[#7. Exercise 6, prepared questions (answers hidden)|§7]]), and a full model of a translation service: activity, class, sequence and state machine diagram ([[#6. Exercise 6, in-class task translation service (my solution)|§6]]).
 
 ---
 
@@ -31,6 +46,8 @@ tags: [se, note]
 
 > [!definition] Object diagram
 > A **snapshot of the instances** (objects) of the classes at **one point in time**: their attribute **values** and the **links** between them. The class diagram shows what *can* exist, the object diagram shows what *does* exist at a moment.
+
+^def-object-diagram
 
 | | Class diagram | Object diagram |
 |---|---|---|
@@ -48,6 +65,8 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > [!definition] Activity diagram
 > Models the **flow from one activity to another**: the dynamic aspect of a process or use case. It starts from a **pre-condition** (initial node), usually takes some **actor input** as the first step, models the activities, and ends with a **post-condition** (final node).
 
+^def-activity-diagram
+
 > [!definition] Notation
 > | Element | Symbol | Meaning |
 > |---|---|---|
@@ -62,6 +81,8 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > | Flow final | ⊗ circle with a cross | only this path ends |
 > | Partitions (**swim lanes**) | vertical / horizontal lanes with a name | **who** does the activity (Customer, System, Contractor) |
 > | Object node | rectangle | data / document passed along (Order, Invoice) |
+
+^def-notation
 
 > [!warning] Decision + merge, fork + join
 > - Every **decision** is closed again by a **merge** (otherwise flows hang in the air).
@@ -81,6 +102,8 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > - A **human actor has no methods**: you never call a method *on* the actor; the system replies to it with a return / display message.
 > - The typical shape is a rotated pyramid ("wedding cake"): calls go deeper to the right and return to the left.
 
+^def-sequence-diagram
+
 > [!definition] Message types
 > | Message | Arrow | Meaning |
 > |---|---|---|
@@ -90,7 +113,10 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > | **Create** | dashed arrow with `«create»` to the **head** of the new lifeline | the lifeline starts lower down, where the object is created |
 > | **Destroy** | message with `«destroy»`, lifeline ends with a **✕** | after the ✕ the lifeline **must not continue** |
 > | **Self-message** | arrow from the lifeline back to itself | the object calls one of its own methods |
+>
 > Messages can be **numbered** (1, 2, 3 …) and are labelled like method calls: `getWeight(): double`, `addAnimal(elephant)`.
+
+^def-message-types
 
 > [!definition] Combined fragments (a box with an operator in the corner)
 > | Operator | Meaning | Code |
@@ -102,7 +128,10 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > | `break` | if the guard is true, run this and leave the enclosing fragment | break / exception |
 > | `neg` | invalid interaction (must not happen) | – |
 > | `assert` | the only valid interaction | – |
+>
 > Every `alt`, `opt` and `loop` needs a **guard** in square brackets.
+
+^def-combined-fragments-a-box-with-an-operato
 
 ### 3.1 Exercise 5, task 1: mistakes in the bank sequence diagram
 
@@ -234,6 +263,8 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > - Transitions are triggered by **events**; an event that makes no sense in the current state is **ignored**.
 > - Transitions are **instantaneous**. If something takes time, it is a **state** itself ("Being cleaned").
 
+^def-state-machine-diagram
+
 > [!definition] Notation
 > - **Initial pseudo-state**: ● with an arrow to the first state. **Final state**: ◉; the region (or the whole machine) is completed.
 > - **State**: rounded box with a name (an adjective or "being …": `Open`, `Paid`, `Being translated`). Optional internal activities: `entry / …`, `do / …`, `exit / …`.
@@ -242,6 +273,8 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 >   - **guard** = condition, the transition happens only if it is true;
 >   - **action** = what is done during the change.
 > - **Composite state**: a state containing **substates** (with its own initial state). It groups related substates under one larger state and keeps the model modular. A transition out of the composite state leaves whichever substate is active.
+
+^def-notation-v2
 
 > [!example]- Composite state example
 > A smart glasses session: state **`Navigating`** contains the substates `Calculating route` → `Guiding` ⇄ `Rerouting`. The transition `stopNavigation` leaves `Navigating` from any substate to `Idle`. Another classic: a phone call `Connected` with substates `Talking` ⇄ `On hold`.
@@ -416,7 +449,7 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 > **A merge is required**: the alternative paths are joined again by a merge node.
 
 > [!question]- 5. Example of a composite state
-> An ATM in state **`Serving customer`** with substates `Card inserted` → `PIN entered` → `Selecting transaction` → `Dispensing`; `cancel` leaves the whole composite state to `Idle`. (Or the `InProgress` state of the translation order in §6.)
+> An ATM in state **`Serving customer`** with substates `Card inserted` → `PIN entered` → `Selecting transaction` → `Dispensing`; `cancel` leaves the whole composite state to `Idle`. (Or the `InProgress` state of the translation order in [[#6. Exercise 6, in-class task translation service (my solution)|§6]].)
 
 > [!question]- 6. Primary focus of behavioural diagrams? (internal structure / dynamic interactions and processes / attributes and methods / class hierarchies)
 > **Modelling the dynamic interactions and processes within a system.** The other three are structure (class diagram) topics.
@@ -448,4 +481,4 @@ Use it to explain a tricky class diagram with an example, or to check that multi
 - [ ] choose the right diagram for a question and keep all diagrams consistent with the class diagram
 
 ## 🔗 Sources
-Slides: `WS2627/SWA-E/SWEA_2026_4.pdf` · `UMLNotationSummary.pdf` · Exercises 5 and 6 · Code `Templates/Java Application.zip` · Previous: [[SE 03 UML Class Diagrams and Object-Oriented Analysis]] · Next: [[SE 05 Software Process Models]] · Checklist: [[SE UML Notation and Mistakes]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]
+Slides: [SWEA_2026_4.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/SWEA_2026_4.pdf) · [UMLNotationSummary.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/UMLNotationSummary.pdf) · Exercises 5 and 6 · Code `Templates/Java Application.zip` · Previous: [[SE 03 UML Class Diagrams and Object-Oriented Analysis]] · Next: [[SE 05 Software Process Models]] · Checklist: [[SE UML Notation and Mistakes]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]

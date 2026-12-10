@@ -1,13 +1,28 @@
 ---
+title: 'Database Design 1–2: Design Phases, ER Model (entity, attribute, key, relationship, cardinalities, (min, max), roles, weak entities, generalization, aggregation), Design Decisions'
+aliases:
+  - DB 07
 course: Databases
+code: DB 07
+type: note
 lecture: 15–16
-title: "Database Design 1–2: Design Phases, ER Model (entity, attribute, key, relationship, cardinalities, (min, max), roles, weak entities, generalization, aggregation), Design Decisions"
 source: WS2627/Databases/Lect/db2627_design12.pdf (Database Design, parts 1–2)
 sheet: none yet (sheet 8 is still SQL → see DB 06 §7)
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev: "[[DB 06 SQL Quantifiers, Recursion, Modification and Views]]"
+next:
+clueless: "[[DB 07 ER Model and Conceptual Design - Clueless]]"
+cards:
+  - "[[DB-3 ER Model]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 07 — ER Model and Conceptual Design
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · ← [[DB 06 SQL Quantifiers, Recursion, Modification and Views|DB 06]] · 🐣 [[DB 07 ER Model and Conceptual Design - Clueless|Clueless version]] · 🃏 [[DB-3 ER Model|Cards DB-3]]
 
 > [!abstract] The big picture
 > - So far the tables were **given**. Now the question is: **how do we get a good schema in the first place?** Database design runs in **phases**: requirements → **conceptual** design → **logical** design → **physical** design.
@@ -17,13 +32,13 @@ tags: [db, note]
 > - Modelling is not unique: the lecture ends with **design decisions** (entity vs. attribute, entity vs. relationship, binary vs. ternary, connection trap).
 
 > [!info] Exam focus
-> - **Draw an ER diagram from a text** (like the restaurant example): find entities, attributes, keys, relationships, and put the right **cardinalities** on every line.
-> - **Read cardinalities** both ways: simple **1:1 / 1:N / N:M** (Chen) and **(min, max)**. Know that the two notations put the numbers on **opposite sides** (biggest trap of the chapter, §5.3).
-> - **Ternary relationships** with functional cardinalities (supervise): which **functions** follow and which occurrences are **illegal**.
-> - Recognize and draw **weak entities** (double rectangle, double diamond, dashed partial key) and say what the key is.
-> - **Generalization vs. aggregation** (is_a vs. part-of).
-> - **Design decisions**: argue entity vs. attribute, entity vs. relationship, binary vs. ternary with the slide examples.
-> - Not yet taught: **mapping ER → relations**, normalization. They will get their own note.
+> - ==Draw an ER diagram from a text== (like the restaurant example): find entities, attributes, keys, relationships, and put the right ==cardinalities== on every line.
+> - ==Read cardinalities== both ways: simple ==1:1 / 1:N / N:M== (Chen) and ==(min, max)==. Know that the two notations put the numbers on ==opposite sides== (biggest trap of the chapter, [[#5.3 The big trap the numbers sit on opposite sides|§5.3]]).
+> - ==Ternary relationships== with functional cardinalities (supervise): which ==functions== follow and which occurrences are ==illegal==.
+> - Recognize and draw ==weak entities== (double rectangle, double diamond, dashed partial key) and say what the key is.
+> - ==Generalization vs. aggregation== (is_a vs. part-of).
+> - ==Design decisions==: argue entity vs. attribute, entity vs. relationship, binary vs. ternary with the slide examples.
+> - Not yet taught: ==mapping ER → relations==, normalization. They will get their own note.
 
 ---
 
@@ -62,12 +77,16 @@ The ER model has five building blocks: **entity type, attribute, key, relationsh
 > - **Entity set / entity type:** the collection of **similar** entities (all students → `Student`).
 > - Drawn as a **rectangle**.
 
+^def-entity-entity-type
+
 ### 2.2 Attribute and key
 
 > [!definition] Attribute, domain, key
 > - An entity is described by **attributes**. Each attribute has a **domain** (integer, string, date …) that defines its possible values.
 > - **Key:** an attribute (set) that **uniquely identifies** an entity. If no single attribute is enough, the key is **composite** (several attributes).
 > - Attribute = **oval**, connected by a line to its entity type. **Key attributes are underlined.**
+
+^def-attribute-domain-key
 
 ```mermaid
 flowchart TB
@@ -82,6 +101,8 @@ flowchart TB
 
 > [!definition] Relationship
 > Connects **two or more** entity types. Drawn as a **diamond** with lines to every involved entity type. A relationship can have **its own attributes** (e.g. `Grade` on an exam relationship).
+
+^def-relationship
 
 Formally a relationship $R$ between $E_1, \dots, E_n$ is a **subset of the cross product**:
 $$R \subseteq E_1 \times E_2 \times \dots \times E_n$$
@@ -104,6 +125,8 @@ flowchart LR
 > [!definition] Simple cardinality constraint
 > Says whether an entity can be in the relationship with **at most one** or with **more than one** entity of the other side.
 
+^def-simple-cardinality-constraint
+
 | Type | Meaning (binary $R$ between $E_1$ and $E_2$) | Example |
 |---|---|---|
 | **1:1** | each $e_1$ with **at most one** $e_2$, and each $e_2$ with **at most one** $e_1$ | Professor — heads — Department |
@@ -115,7 +138,7 @@ flowchart LR
 > Read the letter **on the far side**: "one student attends **M** lectures", "one lecture is attended by **N** students". A **1** next to $E_2$ means: for a fixed partner on the other side there is **at most one** $E_2$.
 
 > [!warning] The simple form says nothing about the minimum
-> 1:N does not say whether every room **must** be in a building, or whether a building may have **zero** rooms. That is exactly what the (min, max) notation adds (§5).
+> 1:N does not say whether every room **must** be in a building, or whether a building may have **zero** rooms. That is exactly what the (min, max) notation adds ([[#5. Cardinalities in (min, max) notation|§5]]).
 
 ---
 
@@ -143,6 +166,8 @@ $$\text{supervise}: \text{Seminar topic} \times \text{Student} \to \text{Profess
 > **But possible:**
 > - a professor gives the **same topic to different students**;
 > - the **same topic** is used by **different professors** if they supervise **different students**.
+
+^def-resulting-constraints-from-the-slides
 
 > [!example]- Which occurrences are illegal? (the $b_1 \dots b_6$ slide)
 > Write each occurrence as a triple (student, professor, topic). Check the two functions:
@@ -172,6 +197,8 @@ For $R \subseteq E_1 \times \dots \times E_i \times \dots \times E_n$, the label
 >
 > In words: **how often does each single $E_i$-entity take part in $R$?** $*$ means "arbitrarily many". $\min = 0$ → participation is **optional**; $\min \geq 1$ → **mandatory**.
 
+^def-min-max
+
 ### 5.2 Example: polyhedron
 
 Polyhedron —surface— Face —bounded— Edge —StartEnd— Point (with X, Y, Z coordinates).
@@ -199,6 +226,7 @@ Polyhedron —surface— Face —bounded— Edge —StartEnd— Point (with X, Y
 > | $E_1$ **1** — R — **N** $E_2$ | $(\_, *)$ | $(\_, 1)$ |
 > | $E_1$ **N** — R — **M** $E_2$ | $(\_, *)$ | $(\_, *)$ |
 > | $E_1$ **1** — R — **1** $E_2$ | $(\_, 1)$ | $(\_, 1)$ |
+>
 > The minimums ($\_$) are **extra information** that Chen does not have: choose 0 or 1 (or more) from the text.
 
 > [!example]- Drill: convert Building 1 — in — N Room
@@ -212,6 +240,8 @@ Polyhedron —surface— Face —bounded— Edge —StartEnd— Point (with X, Y
 > [!definition] Role
 > Describes **in which way** an entity takes part in a relationship. Needed above all for **recursive relationships**, where the **same** entity type appears **twice**.
 
+^def-role
+
 ```mermaid
 flowchart TB
   L[Lecture] ---|"predecessor · N"| P{prerequisite}
@@ -220,7 +250,7 @@ flowchart TB
   T([Title]) --- L
 ```
 
-prerequisite $\subseteq$ Lecture $\times$ Lecture: a pair (predecessor, successor). Without role names you couldn't tell which lecture must come **first**. (This is the table `prerequisite(predecessor, successor)` you queried recursively in [[DB 06 SQL Quantifiers, Recursion, Modification and Views|DB 06]] §2.)
+prerequisite $\subseteq$ Lecture $\times$ Lecture: a pair (predecessor, successor). Without role names you couldn't tell which lecture must come **first**. (This is the table `prerequisite(predecessor, successor)` you queried recursively in [[DB 06 SQL Quantifiers, Recursion, Modification and Views#2. Self-joins and recursion|DB 06 §2]].)
 
 ---
 
@@ -232,6 +262,8 @@ prerequisite $\subseteq$ Lecture $\times$ Lecture: a pair (predecessor, successo
 > - **Cannot exist on its own**: it needs a **strong (owner) entity** to be **uniquely identified**.
 > - The weak entity and its owner usually have a **1:N** (sometimes 1:1) relationship.
 > - Drawing: weak entity = **double rectangle**, identifying relationship = **double diamond**, the weak entity's own (partial) key = **dashed underline**. The line from the weak entity to the double diamond is drawn double (total participation).
+
+^def-weak-entity
 
 ```mermaid
 flowchart LR
@@ -252,6 +284,8 @@ flowchart LR
 > [!definition] Generalization
 > Like in object-oriented programming: **subtypes** and **supertypes**. The subtypes **inherit** all attributes (and the key) of the supertype and add their own. Drawn with an **is_a** hexagon/triangle and arrows **to the supertype**.
 
+^def-generalization
+
 ```mermaid
 flowchart BT
   A[Assistant] --> ISA{{is_a}}
@@ -266,12 +300,14 @@ flowchart BT
 
 - Every Assistant **is an** Employee (has Nr, Name) plus Area and Boss. Every Professor is an Employee plus RoomNr.
 - **Key** of the subtypes = key of the supertype (**Nr**).
-- In SQL you already met two ways to store this with **views** ([[DB 06 SQL Quantifiers, Recursion, Modification and Views|DB 06]] §4 and sheet 8 ex. 4): supertype as table + subtypes as views, or subtypes as tables + supertype as union view.
+- In SQL you already met two ways to store this with **views** ([[DB 06 SQL Quantifiers, Recursion, Modification and Views#4. Views|DB 06 §4]] and sheet 8 ex. 4): supertype as table + subtypes as views, or subtypes as tables + supertype as union view.
 
 ### 7.3 Aggregation (part-of)
 
 > [!definition] Aggregation
 > Models **part-of** relationships: an object is **composed of** other objects. Example: a **Car** consists of **Engine**, **Chassis**, **Wheel**, each connected by a `part-of` relationship.
+
+^def-aggregation
 
 ```mermaid
 flowchart TB
@@ -291,7 +327,7 @@ flowchart TB
 
 ## 8. Worked example: restaurants
 
-> [!example] The specification (from the slides)
+> [!example]- The specification (from the slides)
 > - Each restaurant has a **name** and is located in a **city**. For a city, the **name acts as key**.
 > - **Only in different cities** can restaurants have the **same name**.
 > - Each restaurant is in a **street** and has a **price category** (very expensive = 5, cheap = 1).
@@ -306,7 +342,7 @@ flowchart TB
 | Keys | City: **CName**; Person: **PName**; Dish: **Type** | given as keys in the text |
 | Restaurant | **weak entity** owned by City, partial key **RName** (dashed) | names are unique only **within** a city → key = (CName, RName) |
 | Restaurant attributes | Street, PCategory | single-valued properties |
-| Dish as entity (not attribute) | a restaurant serves **several** types, persons **like** types → shared by two relationships | an attribute can only hold **one** value (§9.1) |
+| Dish as entity (not attribute) | a restaurant serves **several** types, persons **like** types → shared by two relationships | an attribute can only hold **one** value ([[#9.1 Entity vs. attribute\|§9.1]]) |
 | Relationships | **in** (Restaurant–City, identifying), **livesIn** (Person–City), **offers** (Restaurant–Dish), **likes** (Person–Dish) | |
 
 **Cardinalities as on the slide ((min, max), next to the entity they describe):**
@@ -354,7 +390,9 @@ The same domain can be modelled in several ways. The slides name four decisions.
 > An **entity type is more flexible**, an **attribute is simpler**. Make it an **entity** if
 > - it can have **more than one value** (an attribute holds only a **single** value), or
 > - it is **composed of parts** that matter (street, ZIP code, city …), or
-> - it has its own relationships (like Dish in §8).
+> - it has its own relationships (like Dish in [[#8. Worked example restaurants|§8]]).
+
+^def-rule
 
 Example: **customer address**. One plain address → attribute. Several addresses per customer, or you need street / ZIP / city separately → **entity type Address**, whose parts are attributes (or further entity types).
 
@@ -362,6 +400,8 @@ Example: **customer address**. One plain address → attribute. Several addresse
 
 > [!definition] Rule
 > An **entity type is more flexible**, a **relationship is simpler**. **Relationships have no identity**: among a fixed set of entities a relationship instance can exist **at most once** (it's a set of tuples).
+
+^def-rule-v2
 
 Example: if a student may take **more than one exam** for the **same lecture** with the **same professor** (retake!), a relationship `exam(Student, Lecture, Professor)` can't store it: the triple would appear twice. Solution: **entity type Examination** with its own key **ExamNr** and attribute **Grade**:
 
@@ -378,6 +418,8 @@ flowchart LR
 
 > [!definition] Rule
 > A **truly ternary** relationship needs **all three** entities to characterize one instance (like `supervise`, §4). Some relationships that are drawn as ternary are **better modelled with binary relationships**.
+
+^def-rule-v3
 
 Slide example: **Thesis** connects Student (N) with Professor in two roles, **first advisor** (1) and **second advisor** (1). Each student has one first and one second advisor, so both advisors are determined by the **student alone**. Then the "ternary" relationship carries no more information than **two binary N:1 relationships**: Student —firstAdvisor→ Professor and Student —secondAdvisor→ Professor. Binary is simpler and avoids redundancy.
 
@@ -456,8 +498,8 @@ The slides list this decision but do not explain it yet (it will probably come w
 > [!question]- 14. Model: a library has books (ISBN, title) and copies of a book (copy number 1, 2, 3 … per book). Members (MemberNr, name) borrow copies; a member can borrow many copies, a copy at most one member at a time. Draw it and give the keys.
 > **Book** (<u>ISBN</u>, Title) — 1:N identifying **has** — **Copy** (weak, partial key CopyNr) → key (ISBN, CopyNr). **Member** (<u>MemberNr</u>, Name) — **borrows** — Copy: Member 1 : N Copy; (min, max): Member **(0, \*)**, Copy **(0, 1)**. Optional attribute on borrows: due date.
 
-> [!question]- 15. Model the restaurant specification (§8) from memory, then compare: entities, keys, weak entity, all 8 (min, max) labels.
-> See §8. Checklist: Restaurant **weak** in City, partial key RName; Dish is an **entity** with key Type; in R(1,1)/C(0,\*); livesIn P(1,1)/C(1,\*); offers R(1,\*)/D(0,\*); likes P(1,\*)/D(0,\*).
+> [!question]- 15. Model the restaurant specification ([[#8. Worked example restaurants|§8]]) from memory, then compare: entities, keys, weak entity, all 8 (min, max) labels.
+> See [[#8. Worked example restaurants|§8]]. Checklist: Restaurant **weak** in City, partial key RName; Dish is an **entity** with key Type; in R(1,1)/C(0,\*); livesIn P(1,1)/C(1,\*); offers R(1,\*)/D(0,\*); likes P(1,\*)/D(0,\*).
 
 ## ✅ Can I…?
 - [ ] list the four design phases and their results
@@ -472,4 +514,4 @@ The slides list this decision but do not explain it yet (it will probably come w
 - [ ] argue entity vs. attribute, entity vs. relationship, binary vs. ternary
 
 ## 🔗 Sources
-Slides: `WS2627/Databases/Lect/db2627_design12.pdf` (Database Design 1–2) · no exercise sheet for this part yet · Generalization in SQL: [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §4 and §7 (sheet 8 ex. 4) · Previous: [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] · Cards: [[DB-3 ER Model]] · Plan: [[00 DB Plan]]
+Slides: [db2627_design12.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_design12.pdf) (Database Design 1–2) · no exercise sheet for this part yet · Generalization in SQL: [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §4 and §7 (sheet 8 ex. 4) · Previous: [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] · Cards: [[DB-3 ER Model]] · Plan: [[00 DB Plan]]

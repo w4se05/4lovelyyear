@@ -1,13 +1,26 @@
 ---
-course: Databases
-lecture: 9–12
 title: SQL Subqueries (correlated and uncorrelated; exists, in, any, all; tuples; in select and from), Aggregate Functions, group by and having
+aliases:
+  - DB 05
+course: Databases
+code: DB 05
+type: note
+lecture: 9–12
 source: WS2627/Databases/Lect/db2627_sql.pdf (complete SQL slides), middle part
 sheet: 5 (ex. 2), 6
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev: "[[DB 04 SQL Basics]]"
+next: "[[DB 06 SQL Quantifiers, Recursion, Modification and Views]]"
+clueless: "[[DB 05 SQL Subqueries, Aggregation and Grouping - Clueless]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 05 — SQL Subqueries, Aggregation and Grouping
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · ← [[DB 04 SQL Basics|DB 04]] · → [[DB 06 SQL Quantifiers, Recursion, Modification and Views|DB 06]] · 🐣 [[DB 05 SQL Subqueries, Aggregation and Grouping - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > Three tools make SQL much more powerful than one select-from-where block:
@@ -18,11 +31,11 @@ tags: [db, note]
 > Evaluation order to keep in mind: **from → where → group by → having → select → order by**.
 
 > [!info] Exam focus
-> - **Correlated vs. uncorrelated** subqueries; `exists` vs. `in`.
-> - The **"select SName, max(MatrNr)" error** and its fix with a subquery.
+> - ==Correlated vs. uncorrelated== subqueries; `exists` vs. `in`.
+> - The =="select SName, max(MatrNr)" error== and its fix with a subquery.
 > - **`count(*)` vs. `count(attr)` vs. `count(distinct attr)`** with NULLs.
-> - **group by rules**: in `select` only grouping attributes and aggregates. **where vs. having**.
-> - **`all` / `any`** semantics, including the **empty subquery** and **NULL** traps (sheet 6, ex. 2 and sheet 7, ex. 2).
+> - ==group by rules==: in `select` only grouping attributes and aggregates. ==where vs. having==.
+> - **`all` / `any`== semantics, including the ==empty subquery== and ==NULL** traps (sheet 6, ex. 2 and sheet 7, ex. 2).
 > - Sheet 5 ex. 2 and sheet 6: ranking with `avg`, "not in", median by counting, same room as another professor.
 
 ---
@@ -35,7 +48,9 @@ tags: [db, note]
 > - **Uncorrelated:** the subquery uses **only attributes of its own `from`**. It is computed **once**; then each outer tuple is checked against its result.
 > - **Correlated:** the subquery **also references attributes of the outer query**. Its result is **different for each outer tuple**, so it is (conceptually) evaluated **once per outer tuple**.
 
-> [!example] Same question, both styles: "names of students who attend lecture 5"
+^def-correlated-vs-uncorrelated
+
+> [!example]- Same question, both styles: "names of students who attend lecture 5"
 > ```sql
 > -- uncorrelated (in)
 > select S.SName
@@ -112,7 +127,7 @@ where  (SName, Birthday) in (select PName, Birthday from Professor)
           where  g.ProfID = p.ProfID and g.LectNr = l.LectNr) as teach_load
   from   Professor p
   ```
-- **In `from`**: the result of a query is a relation, so it can be used like a table. Not allowed up to SQL-86; allowed now, but **rarely used**. Example in [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §2.
+- **In `from`**: the result of a query is a relation, so it can be used like a table. Not allowed up to SQL-86; allowed now, but **rarely used**. Example in [[DB 06 SQL Quantifiers, Recursion, Modification and Views#2. Self-joins and recursion|DB 06 §2]].
 
 ---
 
@@ -126,7 +141,7 @@ where  (SName, Birthday) in (select PName, Birthday from Professor)
 | `sum(A)`, `avg(A)` | sum, average of the non-NULL values |
 | `max(A)`, `min(A)` | maximum, minimum |
 
-> [!example] Student with Birthdays 1990-10-12, 1992-07-30, **NULL**, 1992-07-30
+> [!example]- Student with Birthdays 1990-10-12, 1992-07-30, **NULL**, 1992-07-30
 > - `count(*)` = **4**
 > - `count(Birthday)` = **3** (NULL ignored)
 > - `count(distinct Birthday)` = **2**
@@ -163,6 +178,8 @@ attends (1,1) (1,2) (2,1) (2,3) (4,1) (4,2) (4,3) → LectNr 1: **3**, 2: **2**,
 > select Semester, Birthday, count(*) from Student group by Semester   -- WRONG: Birthday is neither
 > ```
 > Tip: if you want the name of each student per group, group by the **key and the name**: `group by s.MatrNr, s.SName`.
+
+^def-the-group-by-rule
 
 ### 3.2 having
 - **`where` is evaluated before grouping** → it selects **rows**.
@@ -353,4 +370,4 @@ having count(*) > 3
 - [ ] solve sheet 5 ex. 2 and sheet 6 on paper, including the median and the self-join
 
 ## 🔗 Sources
-Slides: `WS2627/Databases/Lect/db2627_sql.pdf` · Sheets 5, 6 · Previous: [[DB 04 SQL Basics]] · Next: [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] · Patterns: [[DB Query Patterns]] · Test data: [[DB Test Database]] · Plan: [[00 DB Plan]]
+Slides: [db2627_sql.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_sql.pdf) · Sheets 5, 6 · Previous: [[DB 04 SQL Basics]] · Next: [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] · Patterns: [[DB Query Patterns]] · Test data: [[DB Test Database]] · Plan: [[00 DB Plan]]

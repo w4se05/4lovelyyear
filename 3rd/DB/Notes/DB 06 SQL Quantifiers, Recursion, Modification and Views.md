@@ -1,13 +1,26 @@
 ---
-course: Databases
-lecture: 12–14
 title: SQL "For All" Queries (double not exists, counting), Self-Joins and Recursion, insert/delete/update, Views, Clause Summary
+aliases:
+  - DB 06
+course: Databases
+code: DB 06
+type: note
+lecture: 12–14
 source: WS2627/Databases/Lect/db2627_sql.pdf (complete SQL slides), last part
 sheet: 7, 8
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev: "[[DB 05 SQL Subqueries, Aggregation and Grouping]]"
+next: "[[DB 07 ER Model and Conceptual Design]]"
+clueless: "[[DB 06 SQL Quantifiers, Recursion, Modification and Views - Clueless]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 06 — SQL Quantifiers, Recursion, Modification and Views
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · ← [[DB 05 SQL Subqueries, Aggregation and Grouping|DB 05]] · → [[DB 07 ER Model and Conceptual Design|DB 07]] · 🐣 [[DB 06 SQL Quantifiers, Recursion, Modification and Views - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > - **"For all" in SQL:** SQL has `exists` but **no universal quantifier**. Use the tuple-calculus rule **$\forall = \lnot\exists\lnot$** → **double `not exists`**, or **count** and compare with the total.
@@ -16,11 +29,11 @@ tags: [db, note]
 > - **Views:** named, **virtual relations** defined by a query. Used for **structure, privacy, data independence** and **generalization**. Only simple views can be modified.
 
 > [!info] Exam focus
-> - Translate a "for all" question into **double `not exists`** (via tuple calculus) and into **counting**. Know when the two differ (empty sets).
-> - Write a **recursive query** (sheet 7, ex. 1c).
-> - **Query equivalence** with `all`, `max`, ties and the **empty relation** (sheet 7, ex. 2).
-> - The **two-step rule** of modifications with the prerequisite-delete example.
-> - Views: syntax, the four uses, and the **conditions for updatable views**.
+> - Translate a "for all" question into **double `not exists`== (via tuple calculus) and into ==counting**. Know when the two differ (empty sets).
+> - Write a ==recursive query== (sheet 7, ex. 1c).
+> - ==Query equivalence== with `all`, `max`, ties and the ==empty relation== (sheet 7, ex. 2).
+> - The ==two-step rule== of modifications with the prerequisite-delete example.
+> - Views: syntax, the four uses, and the ==conditions for updatable views==.
 
 ---
 
@@ -39,7 +52,9 @@ where exists (select * from gives g where g.ProfID = p.ProfID)
 > 2. Replace **$\forall t \in R (P(t))$** by **$\lnot \exists t \in R (\lnot P(t))$**. (And **$P \Rightarrow Q$** by **$\lnot P \lor Q$**, then De Morgan.)
 > 3. Translate: **$\lnot\exists$ → `not exists`**, **$\exists$ → `exists`**, each with its own subquery.
 
-> [!example] "Who is attending all lectures?"
+^def-the-recipe
+
+> [!example]- "Who is attending all lectures?"
 > Tuple calculus:
 > $$\{ s \mid s \in \text{Student} \land \lnot (\exists l \in \text{Lecture} \lnot (\exists a \in \text{attends} (a.\text{LectNr} = l.\text{LectNr} \land a.\text{MatrNr} = s.\text{MatrNr}))) \}$$
 > ```sql
@@ -55,7 +70,7 @@ where exists (select * from gives g where g.ProfID = p.ProfID)
 >                   and  a.MatrNr = s.MatrNr))
 > ```
 
-> [!example] "Who is attending all lectures with 4 credits?"
+> [!example]- "Who is attending all lectures with 4 credits?"
 > After eliminating $\forall$ and $\Rightarrow$:
 > $$\{ s \mid s \in \text{Student} \land \lnot (\exists l \in \text{Lecture} (l.\text{Credits} = 4 \land \lnot (\exists a \in \text{attends} (\dots)))) \}$$
 > ```sql
@@ -96,6 +111,7 @@ having count(*) = (select count(*) from Lecture where Credits = 4)
 > |---|---|---|
 > | **No lecture** (or no 4-credit lecture) exists | **every** student qualifies (vacuous truth, like $\div\,\emptyset$) | only students who appear in the group → students with **no** attends row are **missing**; with zero required lectures, `count(*) = 0` never holds for a group |
 > | attends contains **duplicates** or LectNrs of **non-existing** lectures | unaffected | the count is **wrong** (count(distinct …) and a join with Lecture fix it) |
+>
 > Normally (keys, referential integrity, non-empty Lecture) they agree.
 
 ---
@@ -138,7 +154,9 @@ For level n you need **n − 1 self-joins**, and you must know n in advance. To 
 > ```
 > The DBMS repeats the second part until **no new tuples** appear. Use **`union`** (not `union all`) so duplicates are removed and cycles terminate.
 
-> [!example] All (direct and indirect) prerequisites of "Programming 3"
+^def-recursive-query
+
+> [!example]- All (direct and indirect) prerequisites of "Programming 3"
 > ```sql
 > with recursive tmp (predecessor) as (
 >     select predecessor
@@ -170,6 +188,8 @@ For level n you need **n − 1 self-joins**, and you must know n in advance. To 
 >
 > This makes the result **independent of the order** in which tuples are processed.
 
+^def-two-steps-for-every-modification
+
 > [!example]- Why two steps matter: `delete from prerequisite where predecessor in (select successor from prerequisite)`
 > prerequisite: (5001,5041) (5001,5043) (5001,5049) (5041,5216) (5043,5052) (5041,5052) (5052,5229)
 > - Successors: {5041, 5043, 5049, 5216, 5052, 5229}. Rows whose predecessor is in it: (5041,5216), (5043,5052), (5041,5052), (5052,5229) → **all four deleted**. Remaining: the three 5001 rows.
@@ -185,6 +205,8 @@ For level n you need **n − 1 self-joins**, and you must know n in advance. To 
 > create view <name> [(<attribute names>)] as <query>
 > ```
 > Views can be used **like normal relations** in queries.
+
+^def-view
 
 **Four uses:**
 
@@ -240,6 +262,8 @@ For level n you need **n − 1 self-joins**, and you must know n in advance. To 
 > - `ProfGrades (ProfID, AvgGrade)` with `avg … group by` → **not updatable** (which grades should change?).
 > - `insert into LectureProf values ('Algebra', 2, 'Mr. X')` on a 3-table join view → **not possible**: no keys (LectNr, ProfID) are given, and a new professor/gives tuple would have to be invented.
 
+^def-which-views-can-be-modified
+
 ---
 
 ## 5. Summary of the SQL query clauses (from the slides)
@@ -267,7 +291,7 @@ Go through these questions **in this order** every time you write a query on pap
 | 6 | Must tuples with the same value(s) be treated as a **group**? | `group by` |
 | 7 | With group by: does a condition refer to **single tuples** or to **whole groups**? | `where` vs. `having` |
 | 8 | Is a **subquery** advisable? Correlated or uncorrelated? | subquery |
-| 9 | Is there a **universal quantifier** ("all")? → turn it into an existential one (double `not exists`) or use **counting** | §1 |
+| 9 | Is there a **universal quantifier** ("all")? → turn it into an existential one (double `not exists`) or use **counting** | [[#1. "For all" queries\|§1]] |
 | 10 | Must the result be **sorted**? | `order by` |
 
 ---
@@ -328,6 +352,7 @@ Go through these questions **in this order** every time you write a query on pap
 > - **Q3** `select max(B) from T` → **always exactly one row**; for an **empty T** it is **NULL**.
 >
 > **No pair is equivalent:**
+>
 > | Pair | Counter-instance | Results |
 > |---|---|---|
 > | Q1 vs. Q2 | $T = \{(1, 5), (2, 5)\}$ | $Q_1 = \{5, 5\}$, $Q_2 = \boldsymbol{\emptyset}$ |
@@ -403,7 +428,7 @@ Same schema as sheet 7. "No duplicates" is required, so for every query ask: **c
 > ```sql
 > update Student set Semester = Semester + 1
 > ```
-> No `where` → **all** tuples. The right side uses the **old** value of each tuple (two-step rule, §3).
+> No `where` → **all** tuples. The right side uses the **old** value of each tuple (two-step rule, [[#3. Modifying data (DML)|§3]]).
 >
 > b) Delete all `gives` tuples of Prof. Müller:
 > ```sql
@@ -425,7 +450,7 @@ Same schema as sheet 7. "No duplicates" is required, so for every query ask: **c
 > Test data: Petersen 0, Jones 1, Graf 1, Schulze 2, Smith 2, Meier 3, Becker 6.
 
 > [!example]- Ex. 4: generalization Vehicle / Bus / Truck with tables and views
-> This is variant 1 of §4 (**supertype as table, subtype data as tables, subtypes as views**). The **key of the supertype (VID)** is the key of every subtype table and a **foreign key** to Vehicle.
+> This is variant 1 of [[#4. Views|§4]] (**supertype as table, subtype data as tables, subtypes as views**). The **key of the supertype (VID)** is the key of every subtype table and a **foreign key** to Vehicle.
 > ```sql
 > create table Vehicle (
 >   VID         integer primary key,
@@ -452,7 +477,7 @@ Same schema as sheet 7. "No duplicates" is required, so for every query ask: **c
 > - Common attributes (EnginePower) are stored **once**, in Vehicle. A vehicle that is neither bus nor truck simply has no BusData/TruckData row.
 > - The views `Bus` and `Truck` are joins of two tables → **not updatable in SQL**; insert a new bus with two inserts (Vehicle first, then BusData).
 > - Checked: Vehicle (1, 300), (2, 450), (3, 90), BusData (1, 50), TruckData (2, 18000) → `Bus` = (1, 300, 50), `Truck` = (2, 450, 18000).
-> - This is the ER **is_a** construct of [[DB 07 ER Model and Conceptual Design|DB 07]] §7.2 turned into tables.
+> - This is the ER **is_a** construct of [[DB 07 ER Model and Conceptual Design#7.2 Generalization (is_a)|DB 07 §7.2]] turned into tables.
 
 ---
 
@@ -514,4 +539,4 @@ Same schema as sheet 7. "No duplicates" is required, so for every query ask: **c
 - [ ] store a generalization with one supertype table, subtype data tables and **views** (sheet 8 ex. 4)
 
 ## 🔗 Sources
-Slides: `WS2627/Databases/Lect/db2627_sql.pdf` (complete SQL slides; replaces sql18) · Sheets 7, 8 · Previous: [[DB 05 SQL Subqueries, Aggregation and Grouping]] · Next: [[DB 07 ER Model and Conceptual Design]] · Patterns: [[DB Query Patterns]] · Test data: [[DB Test Database]] · Plan: [[00 DB Plan]]
+Slides: [db2627_sql.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_sql.pdf) (complete SQL slides; replaces sql18) · Sheets 7, 8 · Previous: [[DB 05 SQL Subqueries, Aggregation and Grouping]] · Next: [[DB 07 ER Model and Conceptual Design]] · Patterns: [[DB Query Patterns]] · Test data: [[DB Test Database]] · Plan: [[00 DB Plan]]

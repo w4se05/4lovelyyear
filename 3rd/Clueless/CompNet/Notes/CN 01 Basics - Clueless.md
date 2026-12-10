@@ -1,15 +1,25 @@
 ---
+title: Basics (explained from zero)
+aliases:
+  - CN 01 Clueless
 course: Computer Networks
+code: CN 01
+type: clueless
 companion-to: "[[CN 01 Basics]]"
 assumes: nothing (first note of the course)
-tags: [cn, clueless]
+up: "[[00 CompNet Plan]]"
+prev:
+next: "[[CN 02 Physical Layer - Clueless]]"
+tags:
+  - cn
+  - clueless
 ---
 
 # CN 01 — Basics, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[CN 01 Basics]] · **Assumes:** nothing at all. This is where the course starts.
-> 1. Read **§0** first. It gives you the handful of everyday ideas (bits, big numbers, rates) that everything else is built on.
+> 1. Read **[[#0. Before you start seven ideas everything else rests on|§0]]** first. It gives you the handful of everyday ideas (bits, big numbers, rates) that everything else is built on.
 > 2. Then go section by section. The section numbers here are **the same as in the original**, so after each section here, the same section there should read easily.
 > 3. Unknown word or abbreviation in the original? It's in the **📖 Mini-dictionary** at the bottom.
 >
@@ -28,7 +38,7 @@ tags: [cn, clueless]
 - 1 bit has 2 values (0, 1), so it can tell **2** things apart (yes / no).
 - 2 bits: 00, 01, 10, 11 → **4** things. 3 bits → **8** things. Every extra bit **doubles** the count.
 - Rule: $n$ bits can tell apart $2^n$ things. ($2^n$ = "2 multiplied by itself $n$ times": $2^3 = 2 \times 2 \times 2 = 8$.)
-- Turned around: to tell apart **4096** different things you need **12 bits**, because $2^{12} = 4096$. You'll use exactly this in the semaphore example (§1.9).
+- Turned around: to tell apart **4096** different things you need **12 bits**, because $2^{12} = 4096$. You'll use exactly this in the semaphore example ([[#1.9 Bandwidth, throughput, goodput, latency (the most important section)|§1.9]]).
 
 ### 0.3 Bytes: bits in packs of eight
 - **8 bits = 1 byte.** One byte holds one letter of text.
@@ -85,8 +95,8 @@ These two "time = amount ÷ speed" formulas are almost all of the math in this n
 
 ## The two opening boxes, in plain words
 The original opens with **"The big picture"** and **"Exam focus"**. They pack the whole note into jargon; every term is explained below. In plain words:
-- **Big picture:** a network needs (a) at least two computers that offer or use services, (b) something that carries the signal, and (c) agreed rules. Networks are then described by their size, by who receives a message, by whether a "call" is set up first, by which directions data can flow, by speed, and by the shape of the wiring. To describe *all* networks in the same way, people use **layer models** (§3).
-- **Exam focus:** the exam wants you to *explain in your own words*, *pick a suitable solution*, *find the problems in a given solution*, and *justify your answer*. The most common calculations are delay ("latency") and transfer time, which makes §1.9 the most important section here.
+- **Big picture:** a network needs (a) at least two computers that offer or use services, (b) something that carries the signal, and (c) agreed rules. Networks are then described by their size, by who receives a message, by whether a "call" is set up first, by which directions data can flow, by speed, and by the shape of the wiring. To describe *all* networks in the same way, people use **layer models** ([[#3. Reference models splitting the work into layers|§3]]).
+- **Exam focus:** the exam wants you to *explain in your own words*, *pick a suitable solution*, *find the problems in a given solution*, and *justify your answer*. The most common calculations are delay ("latency") and transfer time, which makes [[#1.9 Bandwidth, throughput, goodput, latency (the most important section)|§1.9]] the most important section here.
 
 ---
 
@@ -203,13 +213,13 @@ Two words from the goodput line:
 - **Headers**: every piece of data sent over a network carries extra information in front of it, like an envelope with an address. The envelope costs bits but isn't your data.
 - **Retransmissions**: pieces that got lost and were sent again. They count as throughput, not as goodput.
 
-"$1\,\text{Gbit/s} = 10^9\,\text{bit/s}$" = one billion bits per second (§0.4).
+"$1\,\text{Gbit/s} = 10^9\,\text{bit/s}$" = one billion bits per second ([[#0.4 Big numbers powers of ten and the prefixes k, M, G, T, P|§0.4]]).
 
 #### Latency = three delays added together
 Picture a **parcel travelling through a chain of post offices**:
 $$\text{Latency} = \text{propagation delay} + \text{transmission delay} + \text{waiting time}$$
 
-**1. Propagation delay = travel time.** How long the signal needs to *travel* the distance. It's "time = distance ÷ speed" (§0.5):
+**1. Propagation delay = travel time.** How long the signal needs to *travel* the distance. It's "time = distance ÷ speed" ([[#0.5 Rates, and the formula you'll use all the time|§0.5]]):
 $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times \text{velocity factor}}$$
 - Signals travel at (almost) the **speed of light**: $c = 299\,792\,458\,\text{m/s}$, about 300 000 km every second.
 - Inside a cable they are slower. The **velocity factor** says *what fraction* of light speed you get: vacuum **1** (100 %), twisted-pair copper **0.6**, optical fibre **0.67**, coax **0.77**.
@@ -238,7 +248,7 @@ $$\text{Bits on the line} = \text{bandwidth} \times \text{propagation delay}$$
 
 **Example 1: the Prussian semaphore** (sheet 1, ex. 1)
 *What it was:* in the 1830s–40s, Prussia sent messages from Berlin to Koblenz along a chain of **62 towers**, about **550 km** long. Each tower had a mast with **6 movable arms**, and each arm could point in **4 positions**. An operator watched the previous tower through a telescope and copied its arms. One complete arrangement of the arms is one **setting**.
-1. **Information per setting.** Each of the 6 arms has 4 choices independently: $4 \times 4 \times 4 \times 4 \times 4 \times 4 = 4^6 = 4096$ different settings. Since $2^{12} = 4096$ (§0.2), one setting carries **12 bits**.
+1. **Information per setting.** Each of the 6 arms has 4 choices independently: $4 \times 4 \times 4 \times 4 \times 4 \times 4 = 4^6 = 4096$ different settings. Since $2^{12} = 4096$ ([[#0.2 How many things can a group of bits tell apart?|§0.2]]), one setting carries **12 bits**.
 2. **Data rate.** A new setting every 10 s: $\dfrac{12\,\text{bit}}{10\,\text{s}} = 1.2\,\text{bit/s}$.
 3. **Propagation.** Light crossing 550 km in total: $\dfrac{550\,000\,\text{m}}{299\,792\,458\,\text{m/s}} \approx 0.0018\,\text{s} = 1.8\,\text{ms}$. Practically nothing.
 4. **Waiting.** Each tower needs 1 min (60 s) to read and copy a setting, and there are 61 forwarding steps (fence posts): $61 \times 60\,\text{s} = 3660\,\text{s}$.
@@ -252,7 +262,7 @@ $$\text{Bits on the line} = \text{bandwidth} \times \text{propagation delay}$$
 - **Full HD** = a picture made of $1920 \times 1080$ tiny dots (**pixels**) = 2 073 600 pixels.
 - **True colour** = each pixel stores its red, green and blue with 1 byte each = **3 bytes** per pixel.
 - Size: $2\,073\,600 \times 3 = 6\,220\,800\,\text{B}$, times 8 = **49 766 400 bits**.
-- Time = size ÷ rate (§0.5). At **56 kbps** (an old dial-up modem, 56 000 bit/s): $49\,766\,400 \div 56\,000 \approx 888.7\,\text{s} \approx$ **14 min 49 s**. The same division with 16 Mbps, 100 Mbps and 1 Gbps gives the rest of the table.
+- Time = size ÷ rate ([[#0.5 Rates, and the formula you'll use all the time|§0.5]]). At **56 kbps** (an old dial-up modem, 56 000 bit/s): $49\,766\,400 \div 56\,000 \approx 888.7\,\text{s} \approx$ **14 min 49 s**. The same division with 16 Mbps, 100 Mbps and 1 Gbps gives the rest of the table.
 - **"Compressed by 85 %"**: *compression* stores the same picture with fewer bits. "By 85 %" means 85 % is **removed**, so **15 % remains**: $49\,766\,400 \times 0.15 = 7\,464\,960$ bits. Then divide by each rate again.
 
 **Example 3: storing and sending 15 petabytes** (sheet 1, ex. 4)
@@ -320,7 +330,7 @@ Sending data is a big job, so it's split into **layers**, like the departments o
 - Each layer adds its own **header**: control information put *in front of* the data, like writing on an envelope. Some also add a **trailer**: information put *at the end*.
 - **Encapsulation** = each layer puts the whole package it got from the layer above **inside its own envelope**. An envelope in an envelope in an envelope.
 - The receiver opens the envelopes in reverse order, and **each layer reads only the header written by its partner layer** on the sending side.
-- Each layer has **its own protocols**; they define the syntax and semantics (§1.3) of that layer's header.
+- Each layer has **its own protocols**; they define the syntax and semantics ([[#1.3 Protocols the rulebook|§1.3]]) of that layer's header.
 
 ### 3.1 The TCP/IP model (also called the DoD model)
 - **DoD** = the US **Department of Defense**. It developed this model from **1970** in the **ARPANET** project (the first big computer network, the ancestor of the Internet). It's written down in **RFC 1122**. An **RFC** (*Request for Comments*) is the name of the official documents that define Internet standards.
@@ -329,7 +339,7 @@ Sending data is a big job, so it's split into **layers**, like the departments o
 | # | Layer | Its job in plain words | The original's protocols, explained |
 |---|---|---|---|
 | 4 | **Application** | the actual services people use | **HTTP** (web pages) · **FTP** (file transfer) · **SMTP** (sending email) · **POP3** (fetching email from the mail server) · **DNS** (turns names like `example.com` into numeric addresses, like a phone book) · **SSH** (secure remote control of another computer) · **Telnet** (the old, unencrypted version of that) |
-| 3 | **Transport** | delivers data to the **right program** on the target computer, either reliably (TCP) or quickly (UDP) | **TCP, UDP** (§1.7) |
+| 3 | **Transport** | delivers data to the **right program** on the target computer, either reliably (TCP) or quickly (UDP) | **TCP, UDP** ([[#1.7 Connection-oriented vs. connectionless\|§1.7]]) |
 | 2 | **Internet** | gets data across **many networks** to the right computer, using IP addresses (like postal addresses) | **IPv4, IPv6** (versions 4 and 6 of the Internet Protocol) · **IPX** (an old competitor) |
 | 1 | **Link** | gets data across **one** local link: one cable, one Wi-Fi network | **Ethernet** (wired) · **WLAN** (Wi-Fi) · **ATM** · **FDDI** · **PPP** (*Point-to-Point Protocol*, for a direct line between two devices, e.g. old dial-up) · **Token Ring** |
 
@@ -348,13 +358,13 @@ The 7 layers, bottom to top:
 
 | # | Layer | Job in plain words | The original's words, explained |
 |---|---|---|---|
-| 1 | **Physical** | turn 0s and 1s into signals on the wire (or radio) and back. PDU: **bit** | **modulate** = turn bits into a signal (a wave) at the sender; **demodulate** = turn the signal back into bits at the receiver; **encoding** = the scheme for how bits look as signals (CN 02); **duplex** = §1.8. Devices: **repeater** (amplifies a weak signal and sends it on) and **hub** (a *multiport repeater*: a repeater with many sockets). They understand nothing about the data; they only copy signals |
+| 1 | **Physical** | turn 0s and 1s into signals on the wire (or radio) and back. PDU: **bit** | **modulate** = turn bits into a signal (a wave) at the sender; **demodulate** = turn the signal back into bits at the receiver; **encoding** = the scheme for how bits look as signals (CN 02); **duplex** = [[#1.8 Direction (the original's word "anisotropy")\|§1.8]]. Devices: **repeater** (amplifies a weak signal and sends it on) and **hub** (a *multiport repeater*: a repeater with many sockets). They understand nothing about the data; they only copy signals |
 | 2 | **Data link** | deliver packages **without errors** between devices **on the same physical network**. PDU: **frame** | **checksum** (a short number computed from the data, so the receiver can spot damage) · **media access** (rules for who may use a shared cable or radio channel right now: **CSMA/CD** for old wired Ethernet, **CSMA/CA** for Wi-Fi; CN 04) · **MAC address** (the fixed hardware address of a network card, like a serial number). It packs packets into frames and finds where each frame starts and ends in the stream of bits. Devices: **bridge**, **layer-2 switch**, **WLAN AP** (access point), **modem** (*MOdulator-DEModulator*) |
 | 3 | **Network** | forward packages **between different networks** (**internetworking**) until they reach the target. PDU: **packet** | **logical address** = the **IP address**: handed out by the network and changes when you move, like a postal address (unlike the MAC address, which stays with the device). Each packet is routed on its own (**connectionless**). Devices: **router** (picks the next network to send a packet to), **layer-3 switch** |
-| 4 | **Transport** | carry data **between programs** on the two end devices. **End-to-end** = from the first sender to the final receiver, ignoring the stations in between. PDU: **segment** | **port numbers** identify the program on a computer, like flat numbers in a building (the IP address is the building). **UDP** = connectionless, **TCP** = connection-oriented (§1.7) |
+| 4 | **Transport** | carry data **between programs** on the two end devices. **End-to-end** = from the first sender to the final receiver, ignoring the stations in between. PDU: **segment** | **port numbers** identify the program on a computer, like flat numbers in a building (the IP address is the building). **UDP** = connectionless, **TCP** = connection-oriented ([[#1.7 Connection-oriented vs. connectionless\|§1.7]]) |
 | 5 | **Session** | manage the **dialogue** (the "conversation") between two programs | **checkpointing / recovery** = save progress points so a broken session can resume from the last one · **authentication** = checking who you are (login) · **authorization** = checking what you're allowed to do. Protocols: **H.245** (control messages in video calls), **L2TP** (builds "tunnels" for VPNs), **PAP** (a simple password login), **SOCKS** (passes connections through a middleman, a *proxy*); used for **RPC** (*Remote Procedure Call*: a program runs a function on another computer as if it were local) |
 | 6 | **Presentation** | agree on the **format** of the data | **character sets** like **ASCII** (a table giving every letter a number, e.g. "A" = 65), records and data types, **compression** (make it smaller), **encryption** (scramble it so only the receiver can read it). In practice usually **part of the application** |
-| 7 | **Application** | the protocols that programs (browser, mail program) use directly; carries the actual **payload** (the useful content). PDU: **data** | HTTP, FTP, SMTP, POP3, DNS, SSH, Telnet (§3.1) |
+| 7 | **Application** | the protocols that programs (browser, mail program) use directly; carries the actual **payload** (the useful content). PDU: **data** | HTTP, FTP, SMTP, POP3, DNS, SSH, Telnet ([[#3.1 The TCP/IP model (also called the DoD model)\|§3.1]]) |
 
 - **OSI → TCP/IP:** OSI 5, 6, 7 → application · 4 → transport · 3 → internet · 1 and 2 → link.
 - **"TCP/IP is the de facto standard"**: *de facto* = "in practice". Everyone actually uses TCP/IP, even though OSI is the official ISO standard.
@@ -393,7 +403,7 @@ These lines are commands for **Linux**, an operating system (like Windows or mac
 - `sudo` = "do this as administrator". Many commands below need it.
 - `sudo dhclient` = ask the network to **give this computer an address**. (**DHCP** is the service that hands out addresses automatically, like a hotel reception giving out room numbers; `dhclient` is the program that asks for one.)
 - `ip -4 address show eno2` = show the **IPv4 address** (`-4`) of the network socket named `eno2`. The address is on the line starting with `inet`.
-- **iperf3** measures **throughput** (§1.9) between two computers. One runs as server, the other as client and sends data to it:
+- **iperf3** measures **throughput** ([[#1.9 Bandwidth, throughput, goodput, latency (the most important section)|§1.9]]) between two computers. One runs as server, the other as client and sends data to it:
   - `iperf3 -s` = start the **server** (it waits for clients).
   - `iperf3 -c localhost -b 3M -t 10` = start a **client** (`-c`) that sends to `localhost` (= "this same computer"), aiming at a **bitrate** of 3 Mbit/s (`-b 3M`) for 10 seconds (`-t 10`).
   - `iperf3 -c <host> -n 10G` = send exactly 10 GB (`-n`) to the computer `<host>` (fill in its name or address).
@@ -422,22 +432,22 @@ Sheet 0, basic Linux commands:
 
 ## ✍️ The practice questions, decoded
 What each question in the original's Practice section is really asking, and where its answer comes from:
-1. **"What is a computer network…?"** → §1: computers connected so they can communicate and share. Objectives = §1.4. Components = the three things at the top of §1.
-2. **"Bandwidth vs. throughput vs. goodput vs. latency?"** → the pipe table in §1.9.
-3. **"What is a reference model?"** → §3: a technology-independent description in layers; each layer = one job, its own protocols and headers, interfaces to its neighbours, so it can be replaced on its own.
-4. **Semaphore** → example 1 in §1.9.
-5. **Media / LTE** → §1.2.
+1. **"What is a computer network…?"** → [[#1. Components and terms|§1]]: computers connected so they can communicate and share. Objectives = [[#1.4 Why build networks at all?|§1.4]]. Components = the three things at the top of [[#1. Components and terms|§1]].
+2. **"Bandwidth vs. throughput vs. goodput vs. latency?"** → the pipe table in [[#1.9 Bandwidth, throughput, goodput, latency (the most important section)|§1.9]].
+3. **"What is a reference model?"** → [[#3. Reference models splitting the work into layers|§3]]: a technology-independent description in layers; each layer = one job, its own protocols and headers, interfaces to its neighbours, so it can be replaced on its own.
+4. **Semaphore** → example 1 in [[#1.9 Bandwidth, throughput, goodput, latency (the most important section)|§1.9]].
+5. **Media / LTE** → [[#1.2 Transmission media the "road" for the data|§1.2]].
 6. **Full-HD image** → example 2.
 7. **15 PB vs. 15 PiB** → example 3.
-8. **Which cast scheme?** (§1.6) WhatsApp to one classmate = unicast · shouting to one friend in the yard = unicast (others overhear, but it's meant for one) · a ticket at the **CIT** service desk (the university's IT service) = anycast (any free staff member takes it) · fire-alarm siren = broadcast (everyone) · a Telegram group = multicast · a radio programme = multicast (only those tuned in) · an email to the Linux kernel **mailing list** = multicast (only the subscribers).
+8. **Which cast scheme?** ([[#1.6 Cast schemes who receives the message?|§1.6]]) WhatsApp to one classmate = unicast · shouting to one friend in the yard = unicast (others overhear, but it's meant for one) · a ticket at the **CIT** service desk (the university's IT service) = anycast (any free staff member takes it) · fire-alarm siren = broadcast (everyone) · a Telegram group = multicast · a radio programme = multicast (only those tuned in) · an email to the Linux kernel **mailing list** = multicast (only the subscribers).
 9. **MP3** → example 4.
-10. **Walkie-talkie** → §1.8.
-11. **Topologies** → the table at the end of §2.
-12. **"Layer 0 / layer 8"** → the jokes at the end of §3.2. **"YouTube via broadcast?"** No: sending every video to *everyone* when only one person asked would flood the network with useless traffic. **"Which are not IETF?"** → end of §4.
-13. **OSI layers** → the table in §3.2.
+10. **Walkie-talkie** → [[#1.8 Direction (the original's word "anisotropy")|§1.8]].
+11. **Topologies** → the table at the end of [[#2. Topologies the shape of the network|§2]].
+12. **"Layer 0 / layer 8"** → the jokes at the end of [[#3.2 The ISO/OSI model|§3.2]]. **"YouTube via broadcast?"** No: sending every video to *everyone* when only one person asked would flood the network with useless traffic. **"Which are not IETF?"** → end of [[#4. Historical background, decoded|§4]].
+13. **OSI layers** → the table in [[#3.2 The ISO/OSI model|§3.2]].
 
 ## ✅ The "Can I…?" list, decoded
-Each line of the original's checklist matches a section here: components and roles → §1–1.4 · size classes → §1.5 · cast schemes and connections → §1.6–1.7 · duplex → §1.8 · performance and calculations → §1.9 · topologies → §2 · models and layers → §3 · history → §4.
+Each line of the original's checklist matches a section here: components and roles → [[#1. Components and terms|§1–1.4]] · size classes → [[#1.5 Size classes|§1.5]] · cast schemes and connections → [[#1.6 Cast schemes who receives the message?|§1.6–1.7]] · duplex → [[#1.8 Direction (the original's word "anisotropy")|§1.8]] · performance and calculations → [[#1.9 Bandwidth, throughput, goodput, latency (the most important section)|§1.9]] · topologies → [[#2. Topologies the shape of the network|§2]] · models and layers → [[#3. Reference models splitting the work into layers|§3]] · history → [[#4. Historical background, decoded|§4]].
 
 ---
 

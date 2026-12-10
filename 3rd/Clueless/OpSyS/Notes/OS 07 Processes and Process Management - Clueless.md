@@ -1,15 +1,25 @@
 ---
+title: Processes and Process Management (explained from zero)
+aliases:
+  - OS 07 Clueless
 course: Operating Systems
+code: OS 07
+type: clueless
 companion-to: "[[OS 07 Processes and Process Management]]"
-assumes: "OS 01–06, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–06, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 06 File Systems - Clueless]]"
+next: "[[OS 08 Scheduling - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 07 — Processes and Process Management, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 07 Processes and Process Management]] · **Assumes you know:** OS 01–06 (processes, kernel/user mode, registers and the stack pointer from OS 03, virtual memory and page tables from OS 05, PID and init from OS 02, signals, the shell).
-> 1. Read **§0** first: a mini-introduction to the C language (variables, functions, pointers), because the lecture's examples are written in C.
+> 1. Read **[[#0. A tiny bit of C|§0]]** first: a mini-introduction to the C language (variables, functions, pointers), because the lecture's examples are written in C.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -61,15 +71,15 @@ tags: [os, clueless]
 | **System context** | the note the restaurant manager keeps about this chef | the **OS's records** about the process | **Yes** |
 
 ### 1.1 The hardware context: registers saved at a switch
-(Registers were introduced in OS 03 §5.4.)
+(Registers were introduced in [[OS 03 Computer Architecture, IO and Storage#5.4 Registers, cache and main memory|OS 03 §5.4]].)
 - **Program counter**: where the **next instruction** is.
-- **Stack pointer**: where the **top of the stack** currently is (§0.4). **Base pointer**: points to a fixed spot inside the current function's stack area.
+- **Stack pointer**: where the **top of the stack** currently is ([[#0.4 The stack last in, first out|§0.4]]). **Base pointer**: points to a fixed spot inside the current function's stack area.
 - **Instruction register**: the instruction being executed.
 - **Accumulator**: inputs and results of the ALU.
-- **PTBR / PTLR**: where this process's **page table** starts and how long it is (OS 05 §4.1). These must be swapped too, because each process has its own page table.
+- **PTBR / PTLR**: where this process's **page table** starts and how long it is ([[OS 05 Memory Management#4.1 Address translation by the MMU|OS 05 §4.1]]). These must be swapped too, because each process has its own page table.
 
 ### 1.2 The system context (examples)
-- The process's entry in the process table: its **PID**, its **state**, its **PPID** (*parent's* PID, §3), its **priority**.
+- The process's entry in the process table: its **PID**, its **state**, its **PPID** (*parent's* PID, [[#3. Creating and erasing processes|§3]]), its **priority**.
 - **Identifiers** (which user it belongs to, so what it may access) and **quotas** (how much of a resource it may use).
 - Its **runtime** so far, its **opened files**, the **devices** assigned to it.
 
@@ -109,7 +119,7 @@ tags: [os, clueless]
 
 ### 2.3 Five states: + new, exit
 - **new**: the PCB has been created, but the process **isn't in the ready queue yet**. **Why:** some systems **limit how many processes may compete at once**, to save memory and to control the degree of multitasking. New processes wait at the door.
-- **exit**: the process has **finished or been ended**, but its **PCB still exists**: resources aren't released yet, or the **parent hasn't collected its return value** (§2.6, zombies).
+- **exit**: the process has **finished or been ended**, but its **PCB still exists**: resources aren't released yet, or the **parent hasn't collected its return value** ([[#2.6 Linux/UNIX (simplified)|§2.6]], zombies).
 - Transitions: creation → **add** → new → **enter** → ready … running → **exit** → exit → **retire** → gone.
 
 ### 2.4 Six states: + suspended
@@ -124,7 +134,7 @@ tags: [os, clueless]
 ### 2.6 Linux/UNIX (simplified)
 - **running** is split in two:
   - **user running**: running its own code in **user mode**;
-  - **kernel running**: the kernel works **on its behalf** in kernel mode (during a **system call**, §5, or an **interrupt**, OS 03).
+  - **kernel running**: the kernel works **on its behalf** in kernel mode (during a **system call**, [[#5. User mode, kernel mode, system calls|§5]], or an **interrupt**, OS 03).
   - user → kernel: **system call** or **interrupt**; kernel → user: **return**; kernel → ready: **preempt** (the OS takes the CPU away); kernel → blocked: wait for event.
 - **exit** is called **exit, zombie** here.
 
@@ -155,7 +165,7 @@ tags: [os, clueless]
 - **Process tree:** forks of forks form a family tree; `pstree` draws it.
 
 **init and orphans:**
-- **init** (OS 02 §8) is the **first process, PID 1**: the **ancestor of all** processes.
+- **init** ([[OS 02 Classifications, Kernels and Booting#8. Booting the operating system|OS 02 §8]]) is the **first process, PID 1**: the **ancestor of all** processes.
 - If a **parent dies before its child**, the child is an **orphan**; **init adopts it** → its **PPID becomes 1**. (That's why a demo sometimes prints "Child: PPID: 1".) Newer Linux versions also allow another chosen process (a "**subreaper**") to adopt orphans.
 - If **no PIDs are free**, **no new process** can be created.
 
@@ -204,7 +214,7 @@ A program that forks **endlessly** (e.g. `while True: os.fork()`): every copy fo
 |---|---|---|
 | **Kernel** | the OS | not accessible in user mode |
 | **argv, env** | the **command-line arguments** (what you typed after the program name) and the **environment variables** (OS 05 Practice 29) | |
-| **Stack** ↓ | **local variables**, and for each function call in progress: its **parameters**, its **return address**, a pointer to the calling function's area | LIFO (§0.4); **grows downwards**; a call's part disappears when it returns |
+| **Stack** ↓ | **local variables**, and for each function call in progress: its **parameters**, its **return address**, a pointer to the calling function's area | LIFO ([[#0.4 The stack last in, first out\|§0.4]]); **grows downwards**; a call's part disappears when it returns |
 | **Memory mapping segment** ↓ | **shared memory** (OS 09), **dynamic libraries** (shared code like glibc, loaded at start), **files mapped into memory** | grows as needed |
 | *free space* | | stack and heap grow towards each other |
 | **Heap** ↑ | memory requested **while running** with `malloc()`, returned with `free()` | **grows upwards** |
@@ -217,7 +227,7 @@ A program that forks **endlessly** (e.g. `while True: os.fork()`): every copy fo
 - `size /bin/c*` shows how many bytes of text, data and BSS each program file (here: all whose names start with c) has. `/proc/<pid>/maps` lists a running process's memory areas, with permissions.
 - Remember: thanks to virtual memory (OS 05), this tidy layout is only how the process **sees** it; physically the pieces are scattered, and some may be on disk.
 
-**The C example, decoded line by line** (§0):
+**The C example, decoded line by line** ([[#0. A tiny bit of C|§0]]):
 - `const int MAX = 100;` → a constant → **text segment**.
 - `int sum = 0;` → global, with a starting value → **data segment**.
 - `int i;` → global, no starting value → **BSS**.
@@ -233,27 +243,27 @@ A program that forks **endlessly** (e.g. `while True: os.fork()`): every copy fo
 
 ### 5.1 Privilege levels (rings)
 - x86 processors have **4 privilege levels**, drawn as **rings 0–3** (an onion: the innermost is the most powerful). They exist for **stability and security**.
-- Every process is **permanently assigned** to a ring and can't escape it. The current ring (**CPL**, *current privilege level*) is recorded in the **CS** register (OS 05 §2).
+- Every process is **permanently assigned** to a ring and can't escape it. The current ring (**CPL**, *current privilege level*) is recorded in the **CS** register ([[OS 05 Memory Management#2. Accessing memory real mode|OS 05 §2]]).
 - **Ring 0 = kernel mode**: the **kernel**, with **full hardware access**; it controls the page tables (who may access what).
 - **Ring 3 = user mode**: **applications**, limited to their own virtual memory.
 - **Only these two rings are used** by modern OSs, because some other processor families only have two.
 
 ### 5.2 System calls
 - When a user-mode program needs something privileged (reading a file, network, starting a process), it **asks the kernel** with a **system call**: a function call **into the OS** that **switches from user mode to kernel mode**.
-- System calls are **the official interface** the OS offers to programs. In short: **a user process's request to use a kernel service**. Picture a bank counter (OS 02 §0.3): customers can't enter the vault; they fill in a request at the counter.
+- System calls are **the official interface** the OS offers to programs. In short: **a user process's request to use a kernel service**. Picture a bank counter (OS 02 [[#0.3 Pointers and dynamic memory|§0.3]]): customers can't enter the vault; they fill in a request at the counter.
 - **The switch, as the sheet describes it:** the process **hands the CPU to the kernel** and **waits** until the request is completely done; then the kernel **gives control back**, and the process **continues where it left off**. The system call's code lives **inside the kernel**, not in the process's memory.
 - **System call vs. interrupt:** an **interrupt** comes from **outside** the process (a device, a timer); a **system call** is **requested by the process itself**.
-- **Example `ioctl`** (*input/output control*): a system call for device-specific commands, on character and block devices (OS 03 §4): format a floppy track, set up a modem or sound card, **eject a CD**, read Wi-Fi status, talk to sensors.
+- **Example `ioctl`** (*input/output control*): a system call for device-specific commands, on character and block devices ([[OS 03 Computer Architecture, IO and Storage#4. Input/output devices|OS 03 §4]]): format a floppy track, set up a modem or sound card, **eject a CD**, read Wi-Fi status, talk to sensors.
 
 ### 5.3 Why a library in between
 - Calling system calls **directly** is **unsafe** and **not portable** (the details differ between systems and processor types).
-- So OSs put a **library** between programs and the kernel: the **C standard library** (UNIX), **glibc** (Linux; OS 02 §7), **ntdll.dll** (Windows' "Native API").
+- So OSs put a **library** between programs and the kernel: the **C standard library** (UNIX), **glibc** (Linux; [[OS 02 Classifications, Kernels and Booting#7. Structure (layers) of operating systems|OS 02 §7]]), **ntdll.dll** (Windows' "Native API").
 - The library handles talking to the kernel and the mode switch. **Benefits:** **portability** (programs call the same library function everywhere) and **security** (programs don't trigger the mode switch themselves).
 - In C there's no visible difference: `syscall(SYS_getpid)` (raw system call) and `getpid()` (glibc's **wrapper function**, a convenient packaging) both return the process's PID.
 
 ### 5.4 `read(fd, buffer, nbytes)` in 11 steps
 (`read` = "read up to `nbytes` bytes from the open file `fd` into the memory area `buffer`". **fd** = *file descriptor*: the number a program uses for a file it has opened.)
-1–3. The program **puts the three parameters on the stack** (§0.4).
+1–3. The program **puts the three parameters on the stack** ([[#0.4 The stack last in, first out|§0.4]]).
 4. It **calls the library's `read` wrapper**.
 5. The wrapper puts the **system call's number into register EAX** (RAX on 64-bit) and the **parameters into the registers EBX, ECX, EDX** (64-bit: RDI, RSI, RDX). (Each system call has a number, like a ticket number at the counter.)
 6. It triggers the **software interrupt `0x80`** (= 128): an interrupt caused deliberately by software. The CPU **switches to kernel mode** and jumps to the kernel's **exception handler**.
@@ -268,17 +278,17 @@ A program that forks **endlessly** (e.g. `while True: os.fork()`): every copy fo
 ### 5.5 A selection of system calls
 - **Processes:** `fork` (new child) · `waitpid` (wait for a child to end) · `execve` (replace the program; **PID kept**) · `exit` (end).
 - **Files:** `open` · `close` · `read` (file → memory) · `write` (memory → file) · `lseek` (jump to a position in a file) · `stat` (get a file's metadata).
-- **Directories:** `mkdir` · `rmdir` · `link` (new name for a file; a hard link, OS 03 §6) · `unlink` (remove a name) · `mount` · `umount` · `chdir` (change folder).
-- **Other:** `chmod` · `kill` (send a **signal** to a process, OS 05 §4.5) · `time` (seconds since 1 January 1970, **UNIX time**).
+- **Directories:** `mkdir` · `rmdir` · `link` (new name for a file; a hard link, [[OS 03 Computer Architecture, IO and Storage#6. Shell permissions, links, wildcards (from sheet 3)|OS 03 §6]]) · `unlink` (remove a name) · `mount` · `umount` · `chdir` (change folder).
+- **Other:** `chmod` · `kill` (send a **signal** to a process, [[OS 05 Memory Management#4.5 Page fault|OS 05 §4.5]]) · `time` (seconds since 1 January 1970, **UNIX time**).
 
 ---
 
 ## ✍️ The practice questions, decoded
-**1–16** are the material above: 1 → §5.1 · 2 → §5.2 · 3 → §5.3 · 4 → §1 · 5 → §2 · 6 → §2.1 · 7 → §2.3 · 8 → §2.4–2.5 · 9 → §2.6 · 10 → §1.3, §2.2, §3.1 · 11 → §3.1–3.3 · 12–13 → the fork table in §3.1 · 14 → §3.1 · 15 → §4 · 16 → §3.5.
+**1–16** are the material above: 1 → [[#5.1 Privilege levels (rings)|§5.1]] · 2 → [[#5.2 System calls|§5.2]] · 3 → [[#5.3 Why a library in between|§5.3]] · 4 → [[#1. Process and process context|§1]] · 5 → [[#2. Process state models|§2]] · 6 → [[#2.1 Two states|§2.1]] · 7 → [[#2.3 Five states + new, exit|§2.3]] · 8 → [[#2.4 Six states + suspended|§2.4–2.5]] · 9 → [[#2.6 Linux/UNIX (simplified)|§2.6]] · 10 → [[#1.3 Process table, PCB, process switch|§1.3]], [[#2.2 Three states|§2.2]], §3.1 · 11 → §3.1–3.3 · 12–13 → the fork table in §3.1 · 14 → §3.1 · 15 → [[#4. A UNIX process's memory layout|§4]] · 16 → §3.5.
 
 **17–23: the shell scripts, decoded.** A **script** is a text file of shell commands. The first line `#!/bin/bash` says "run me with bash".
 - **17 (compare two numbers):** `read -p "Zahl1: " zahl1` shows a prompt and stores what you type in the variable `zahl1` ("Zahl" = German for number). `$zahl1` = its value. `if [ … ]; then … elif [ … ]; then … else … fi` = if / else-if / otherwise / end. Inside `[ ]`: `-eq` = **eq**ual, `-gt` = **g**reater **t**han (for numbers).
-- **18 (backup):** a **backtick** command `` `whoami` `` is replaced by its **output** (your username); `` `date +"%Y_%m_%d"` `` by today's date (OS 04 §5) → a file name like `Backup_anna_2026_12_08.tar.bz2`. `tar -cjvf name folder` packs a folder into one archive file: **c**reate, compress with bzip2 (**j**), **v**erbose (list files), **f**ile name follows. `mv` moves it to /tmp. The check script: `[ ! -f $DATEI ]` = "the file does **not** (`!`) exist as a regular **f**ile".
+- **18 (backup):** a **backtick** command `` `whoami` `` is replaced by its **output** (your username); `` `date +"%Y_%m_%d"` `` by today's date ([[OS 04 HDD, SSD and RAID#5. Shell (sheet 4) counting, date, aliases, find|OS 04 §5]]) → a file name like `Backup_anna_2026_12_08.tar.bz2`. `tar -cjvf name folder` packs a folder into one archive file: **c**reate, compress with bzip2 (**j**), **v**erbose (list files), **f**ile name follows. `mv` moves it to /tmp. The check script: `[ ! -f $DATEI ]` = "the file does **not** (`!`) exist as a regular **f**ile".
 - **19 (cron on weekdays):** cron as in OS 05 Practice 25; **`1-5` in the weekday field = Monday to Friday**. `export EDITOR=/usr/bin/nano` chooses the text editor crontab opens. `crontab -l` lists, `-e` edits, `-r` removes your cron jobs. Inside crontab, `%` must be escaped as `\%`.
 - **20 (test a file):** `$1` = the **first argument** given to the script. `test -e $1` = does it **e**xist? The other test letters are listed in the original: `-f` normal file, `-d` directory, `-L` symlink, `-S` socket, `-p` **named pipe** (a FIFO, OS 09), `-x` executable, `-w` writable, `-r` readable.
 - **21 (uppercase until END):** `while [ true ]; do … done` = repeat forever; `read EINGABE` reads a line into the variable EINGABE ("input"); `exit` leaves when it's "END"; otherwise `echo … | tr '[:lower:]' '[:upper:]'` **tr**anslates lowercase characters into uppercase.
@@ -286,7 +296,7 @@ A program that forks **endlessly** (e.g. `while True: os.fork()`): every copy fo
 - **23 (wait for a file):** loop forever; if `/tmp/lock.txt` exists, print a message and `exit 0` (end successfully); otherwise print another message and `sleep 10` (pause 10 seconds).
 
 ## ✅ The "Can I…?" list, decoded
-Process and contexts → §1 · registers and system context → §1.1–1.2 · process table, PCB, switch, dispatcher vs. scheduler → §1.3, §2 · all state models → §2.1–2.6 · zombie, orphan, init, nice → §2.1, §2.6, §3.1 · fork/exec → §3 · memory layout → §4 · `ps -eFw` → §3.5 · rings, system calls, library, `read()` → §5 · scripts → Practice 17–23.
+Process and contexts → [[#1. Process and process context|§1]] · registers and system context → [[#1.1 The hardware context registers saved at a switch|§1.1–1.2]] · process table, PCB, switch, dispatcher vs. scheduler → [[#1.3 Process table, PCB, process switch|§1.3]], [[#2. Process state models|§2]] · all state models → [[#2.1 Two states|§2.1–2.6]] · zombie, orphan, init, nice → [[#2.1 Two states|§2.1]], [[#2.6 Linux/UNIX (simplified)|§2.6]], §3.1 · fork/exec → [[#3. Creating and erasing processes|§3]] · memory layout → [[#4. A UNIX process's memory layout|§4]] · `ps -eFw` → §3.5 · rings, system calls, library, `read()` → [[#5. User mode, kernel mode, system calls|§5]] · scripts → Practice 17–23.
 
 ---
 

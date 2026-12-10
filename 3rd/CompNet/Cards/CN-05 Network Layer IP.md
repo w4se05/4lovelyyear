@@ -1,7 +1,16 @@
 ---
+title: Network Layer IP (flashcards)
+aliases:
+  - CN-05 cards
 course: Computer Networks
+type: cards
 source: "[[CN 05 Network Layer IP]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/05-ip
 
 # CN-05 Network Layer: Internet Protocol — Cards (script 06)

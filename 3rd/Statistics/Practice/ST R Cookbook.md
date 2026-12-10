@@ -1,8 +1,12 @@
 ---
+title: 'R cookbook for the exam: basics, distributions, simulation, descriptive statistics, ggplot, dplyr, R Markdown'
 course: Statistics
 type: practice
-title: R cookbook for the exam: basics, distributions, simulation, descriptive statistics, ggplot, dplyr, R Markdown
-tags: [st, practice, R]
+up: "[[00 Statistics Plan]]"
+tags:
+  - st
+  - practice
+  - R
 ---
 
 # ST R Cookbook

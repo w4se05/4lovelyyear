@@ -1,3 +1,13 @@
+---
+title: SWE-A knowledge graph report
+course: SWE-A (Software Engineering – Analysis)
+type: graph-report
+up: "[[00 SWE-A Plan]]"
+tags:
+  - se
+  - graph
+---
+
 # Graph Report - g-SWE-A  (2026-12-01)
 
 ## Corpus Check

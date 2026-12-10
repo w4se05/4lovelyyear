@@ -1,15 +1,25 @@
 ---
+title: Network Layer IP (explained from zero)
+aliases:
+  - CN 05 Clueless
 course: Computer Networks
+code: CN 05
+type: clueless
 companion-to: "[[CN 05 Network Layer IP]]"
-assumes: "CN 01–04, original and Clueless versions"
-tags: [cn, clueless]
+assumes: CN 01–04, original and Clueless versions
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 04 Data Link MAC and Error Control - Clueless]]"
+next: "[[CN 06 Network Layer Routing - Clueless]]"
+tags:
+  - cn
+  - clueless
 ---
 
 # CN 05 — Network Layer: Internet Protocol, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[CN 05 Network Layer IP]] · **Assumes you know:** CN 01–04 (layers, ports, bits/bytes/hex, MAC addresses, broadcast/multicast, frames, XOR, CRC).
-> 1. Read **§0** first: subnet calculations need **byte ↔ binary conversion** and the **AND** operation, and IPv6 needs hex. All explained there.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: subnet calculations need **byte ↔ binary conversion** and the **AND** operation, and IPv6 needs hex. All explained there.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -45,7 +55,7 @@ A byte's 8 positions are worth, from left to right: **128, 64, 32, 16, 8, 4, 2, 
 - Number → hex: divide by 16. The result is the first symbol, the remainder the second. 107 ÷ 16 = 6 remainder 11 → `6B`.
 
 ### 0.4 The slash notation "/n"
-- "/24", "/10", "/64" after an address = "**the first $n$ bits are the fixed network part**". You'll meet it all over this lecture (§4.4, §5).
+- "/24", "/10", "/64" after an address = "**the first $n$ bits are the fixed network part**". You'll meet it all over this lecture ([[#4.4 CIDR|§4.4]], [[#5. IPv6|§5]]).
 
 ### 0.5 Reading the sequence diagrams
 The original contains `mermaid` diagrams; Obsidian draws them as **sequence diagrams**:
@@ -58,11 +68,11 @@ The original contains `mermaid` diagrams; Obsidian draws them as **sequence diag
 
 ## The two opening boxes, decoded
 - **Big picture:** layer 2 (CN 03–04) only connects devices **on the same link**, using MAC addresses fixed to the hardware. The **network layer** (layer 3) joins **many separate networks into one big internet** ("inter-networking"). It needs three things:
-  - **logical addresses** (IP addresses) that say *where* a device sits in the network, independent of its hardware (§2);
-  - **address resolution**: finding the MAC address that belongs to an IP address on the local link, so the frame can be addressed (**ARP** for IPv4, **NDP** for IPv6; §3);
+  - **logical addresses** (IP addresses) that say *where* a device sits in the network, independent of its hardware ([[#2. Addressing|§2]]);
+  - **address resolution**: finding the MAC address that belongs to an IP address on the local link, so the frame can be addressed (**ARP** for IPv4, **NDP** for IPv6; [[#3. Address resolution ARP and NDP|§3]]);
   - **forwarding** by **routers**, plus **routing** (choosing the best path; next lecture).
-- **"Narrow waist"** → §1. **IPv4 is "exhausted"**: there are no unused addresses left to hand out. The workarounds are **CIDR** (§4.4), **private addresses** (§4.7) and **NAT** (§4.8); the real fix is **IPv6** (§5). **ICMP** (§7) carries error and test messages; **DHCP** and **SLAAC** (§8) set up addresses automatically.
-- **Exam focus:** the **subnet calculation** (§4.6) is the most likely calculation. Also: CIDR table and classes (§4.3–4.4), private and link-local ranges (§4.7, §8.3), ARP vs. NDP (§3), NAT tables (§4.8), IPv6 writing rules and types (§5), header fields (§6, including the protocol numbers 1 = ICMP, 6 = TCP, 17 = UDP), ICMP (especially types 0, 3, 8 and 11) and traceroute (§7), DHCP and SLAAC (§8).
+- **"Narrow waist"** → [[#1. Tasks of the network layer|§1]]. **IPv4 is "exhausted"**: there are no unused addresses left to hand out. The workarounds are **CIDR** ([[#4.4 CIDR|§4.4]]), **private addresses** ([[#4.7 Private networks|§4.7]]) and **NAT** ([[#4.8 Network Address Translation (NAT)|§4.8]]); the real fix is **IPv6** ([[#5. IPv6|§5]]). **ICMP** ([[#7. ICMP|§7]]) carries error and test messages; **DHCP** and **SLAAC** ([[#8. Address autoconfiguration|§8]]) set up addresses automatically.
+- **Exam focus:** the **subnet calculation** ([[#4.6 Subnet calculation (the exam task)|§4.6]]) is the most likely calculation. Also: CIDR table and classes ([[#4.3 Address classes (historic)|§4.3–4.4]]), private and link-local ranges ([[#4.7 Private networks|§4.7]], [[#8.3 Link-local addresses|§8.3]]), ARP vs. NDP ([[#3. Address resolution ARP and NDP|§3]]), NAT tables ([[#4.8 Network Address Translation (NAT)|§4.8]]), IPv6 writing rules and types ([[#5. IPv6|§5]]), header fields ([[#6. Packet structure|§6]], including the protocol numbers 1 = ICMP, 6 = TCP, 17 = UDP), ICMP (especially types 0, 3, 8 and 11) and traceroute ([[#7. ICMP|§7]]), DHCP and SLAAC ([[#8. Address autoconfiguration|§8]]).
 
 ---
 
@@ -82,11 +92,11 @@ The original contains `mermaid` diagrams; Obsidian draws them as **sequence diag
 **Picture:** a **MAC address** is like a **passport number**: it stays with the person forever, wherever they go. An **IP address** is like a **postal address**: it says *where* someone lives, it's organised in a **hierarchy** (country → city → street → house), and it changes when they move.
 - If the Internet used MAC addresses, a router would need a list of **every single device in the world**, because MAC numbers say nothing about location. With IP addresses, a router only needs to know where **networks** are ("all addresses starting with … are that way"), like a postal sorting centre that only looks at the city.
 - With logical addresses you can also **swap a device** (new network card = new MAC) and keep the same IP address.
-- Typing addresses into every device by hand isn't wanted → **automatic configuration** (§8).
+- Typing addresses into every device by hand isn't wanted → **automatic configuration** ([[#8. Address autoconfiguration|§8]]).
 
 ### 2.2 Format and address space
 - **Address space** = how many different addresses a scheme can express at all.
-- **IPv4:** 32 bits = 4 bytes → $2^{32}$ ≈ 4.3 billion addresses. Fewer than there are people (and devices) on Earth: hence "exhausted". Written in **dot-decimal**: each byte as a number 0–255 (§0.1), separated by dots: `198.51.100.23`.
+- **IPv4:** 32 bits = 4 bytes → $2^{32}$ ≈ 4.3 billion addresses. Fewer than there are people (and devices) on Earth: hence "exhausted". Written in **dot-decimal**: each byte as a number 0–255 ([[#0.1 Turning a byte (0–255) into 8 bits and back|§0.1]]), separated by dots: `198.51.100.23`.
 - **IPv6:** 128 bits = 16 bytes → $2^{128} \approx 3.4 \cdot 10^{38}$ (a number with 39 digits: practically unlimited). Written as **8 blocks of 4 hex symbols** (each block = 16 bits, a "**hexadectet**"), separated by colons: `2001:0db8:0000:0000:0000:ff00:0042:8329`.
 - `198.51.100.0/24` and `2001:db8::/32` are reserved **for documentation**: they never belong to a real device, so books and slides use them in examples.
 
@@ -97,16 +107,16 @@ The original contains `mermaid` diagrams; Obsidian draws them as **sequence diag
 
 ### 3.1 ARP (IPv4)
 **ARP** (*Address Resolution Protocol*) asks the whole room. Picture someone shouting in an office: "Who is Anna? Please tell Ben!", and only Anna answers Ben directly.
-1. Host A sends a **broadcast frame** (to `ff:ff:ff:ff:ff:ff`, CN 03 §4.1): "Who has IP address X?"
+1. Host A sends a **broadcast frame** (to `ff:ff:ff:ff:ff:ff`, [[CN 03 Data Link Framing and Switching#4.1 Structure|CN 03 §4.1]]): "Who has IP address X?"
 2. **Every** device on the LAN receives it and compares X with its own IP address.
 3. Only the device that owns X answers, by **unicast** (directly to A): "X is at my MAC address."
-4. A notes the pair (IP X → that MAC) in its **cache** (§3.3), so it doesn't have to ask again next time.
+4. A notes the pair (IP X → that MAC) in its **cache** ([[#3.3 Neighbor cache (ARP cache)|§3.3]]), so it doesn't have to ask again next time.
 
 (ARP was written for IPv4 over Ethernet, but the idea works on other technologies too.)
 
 ### 3.2 NDP (IPv6)
-**NDP** (*Neighbor Discovery Protocol*) does the same job for IPv6, but more politely: instead of shouting to **everyone** (broadcast), it calls a **small group** (multicast) that contains the owner. It's part of **ICMPv6** (§7).
-- **The trick, the solicited-node group:** each device automatically joins a multicast group built from the **last 24 bits** (last 6 hex symbols) of its own address. The group address = the fixed prefix `ff02::1:ff` + those last 6 hex symbols. (The original writes the fixed part as `ff02::1:ff00:0/104`: "/104" = the first 104 of the 128 bits are fixed, §0.4; the last 24 come from the device's address.)
+**NDP** (*Neighbor Discovery Protocol*) does the same job for IPv6, but more politely: instead of shouting to **everyone** (broadcast), it calls a **small group** (multicast) that contains the owner. It's part of **ICMPv6** ([[#7. ICMP|§7]]).
+- **The trick, the solicited-node group:** each device automatically joins a multicast group built from the **last 24 bits** (last 6 hex symbols) of its own address. The group address = the fixed prefix `ff02::1:ff` + those last 6 hex symbols. (The original writes the fixed part as `ff02::1:ff00:0/104`: "/104" = the first 104 of the 128 bits are fixed, [[#0.4 The slash notation "/n"|§0.4]]; the last 24 come from the device's address.)
 - A device looking for someone sends a **Neighbor Solicitation (NS)** ("who has this address?") to that group. Only the few devices whose address ends with the same 24 bits receive it, not the whole LAN.
 - The owner answers with a **Neighbor Advertisement (NA)** ("that's me, here's my MAC").
 - **Example:** address `fd04:2342:815:1:6770:37ca:7a5c:f408` → last 24 bits = last 6 hex symbols = `5c f408` → group **`ff02::1:ff5c:f408`**.
@@ -119,8 +129,8 @@ The original contains `mermaid` diagrams; Obsidian draws them as **sequence diag
 
 **The ARP vs. NDP table, decoded:**
 - **Sent as:** ARP asks by broadcast; NDP by solicited-node multicast. Both answer by unicast.
-- **Protocol:** ARP is its own protocol sitting directly on layer 2 (its frames carry the type value **0x0806**, CN 03 §3). NDP is part of **ICMPv6** and travels inside IPv6.
-- **Extra functions of NDP:** finding routers (**RS/RA** = Router Solicitation / Router Advertisement), announcing the network **prefix** for SLAAC (§8.4), **DAD** (Duplicate Address Detection: checking nobody else already uses your address, §8.3), and **redirects** (a router telling a host "use that other router instead").
+- **Protocol:** ARP is its own protocol sitting directly on layer 2 (its frames carry the type value **0x0806**, [[CN 03 Data Link Framing and Switching#3. The Ethernet (IEEE 802.3) frame|CN 03 §3]]). NDP is part of **ICMPv6** and travels inside IPv6.
+- **Extra functions of NDP:** finding routers (**RS/RA** = Router Solicitation / Router Advertisement), announcing the network **prefix** for SLAAC ([[#8.4 SLAAC (IPv6)|§8.4]]), **DAD** (Duplicate Address Detection: checking nobody else already uses your address, [[#8.3 Link-local addresses|§8.3]]), and **redirects** (a router telling a host "use that other router instead").
 - **Load:** with ARP every host must look at every question; with NDP only the matching group does.
 
 ---
@@ -136,7 +146,7 @@ The original contains `mermaid` diagrams; Obsidian draws them as **sequence diag
 - The **netmask** (subnet mask) is 32 bits that show **where the split is**: **1s mark the network part**, **0s mark the host part**. It's written like an IP address.
   - `255.255.0.0` = `11111111.11111111.00000000.00000000` → 16 network bits, 16 host bits.
   - `255.255.255.240` = `…11111111.11110000` → 28 network bits, 4 host bits (240 = 128 + 64 + 32 + 16 = `11110000`).
-- A network can be split further (**subnetted**) by taking the first host bits as a **subnet ID** (§4.4).
+- A network can be split further (**subnetted**) by taking the first host bits as a **subnet ID** ([[#4.4 CIDR|§4.4]]).
 
 **Two addresses in every network are reserved:**
 - **Network address:** all host bits **0**. It names the network itself, not a device.
@@ -155,7 +165,7 @@ Before 1993, the split point was fixed by the **first bits** of the address:
 | **E** | `1111` | 240–255 | — | **reserved** for experiments |
 
 - **Recognise the class from the first byte:** 0–127 A · 128–191 B · 192–223 C · 224–239 D · 240–255 E.
-- Class A really has only 126 usable networks: `0.x` and `127.x` are reserved. **127.x.x.x** is **loopback**: an address meaning "**this computer itself**" (used to talk to yourself, like `localhost` in CN 01 §5).
+- Class A really has only 126 usable networks: `0.x` and `127.x` are reserved. **127.x.x.x** is **loopback**: an address meaning "**this computer itself**" (used to talk to yourself, like `localhost` in [[CN 01 Basics#5. Lab measuring throughput (sheet 1, ex. 10; sheet 0 basics)|CN 01 §5]]).
 - **Why classes were dropped:** they're rigid; they **waste addresses** (a class C network for 2 devices wastes 253 addresses; a class B for 256 devices wastes more than 64 000); class C is too small for many organisations while only 128 class A networks exist; moving devices to another class is a lot of work.
 
 ### 4.4 CIDR
@@ -177,7 +187,7 @@ Before 1993, the split point was fixed by the **first bits** of the address:
 
 ### 4.5 Subnets and routing: the AND test
 Before sending, a device decides: **"is the destination in my own network, or must the packet go through the router?"**
-- It computes **its own mask AND the destination address** (§0.2). The mask wipes out the host bits, leaving only the destination's network address.
+- It computes **its own mask AND the destination address** ([[#0.2 AND keep only where both are 1|§0.2]]). The mask wipes out the host bits, leaving only the destination's network address.
 - **Same as my own network address** → same subnet → send **directly** (use ARP to get the destination's MAC).
 - **Different** → send to the **router** (the **default gateway** = the router your device sends everything to that isn't local), which passes it on. Then you use ARP for the **router's** MAC.
 
@@ -193,7 +203,7 @@ Before sending, a device decides: **"is the destination in my own network, or mu
 4. **First host** = network address + 1. **Last host** = broadcast − 1.
 5. **Number of hosts** = $2^h - 2$, where $h$ = the number of 0s in the mask.
 
-**The three worked examples (151.175.31.100), slowly.** In binary: 31 = `00011111`, 100 = `01100100` (§0.1).
+**The three worked examples (151.175.31.100), slowly.** In binary: 31 = `00011111`, 100 = `01100100` ([[#0.1 Turning a byte (0–255) into 8 bits and back|§0.1]]).
 - **a) mask 255.255.254.0 (/23).** The interesting byte is the 3rd: 254 = `11111110`.
   - Network: 31 AND 254 = `00011111` AND `11111110` = `00011110` = **30**, and the 4th byte becomes 0 → **151.175.30.0**.
   - Host bits: the **last bit of the 3rd byte** plus **all 8 of the 4th byte** = 9 bits. Setting all of them to 1: 3rd byte `00011111` = 31, 4th byte 255 → broadcast **151.175.31.255**.
@@ -226,7 +236,7 @@ Before sending, a device decides: **"is the destination in my own network, or mu
 **Picture a company switchboard:** the company has **one public phone number**. Inside, every employee has an **extension**. When an employee calls out, the receptionist notes "the call on line 61000 belongs to extension 5000". When the answer comes back on line 61000, she puts it through to extension 5000.
 
 **NAT does exactly that:**
-- For each **outgoing** packet, the router swaps the **private source address and port** for **its own public address** and a port it picks. (Ports identify programs; CN 01 §3.2.)
+- For each **outgoing** packet, the router swaps the **private source address and port** for **its own public address** and a port it picks. (Ports identify programs; [[CN 01 Basics#3.2 ISO/OSI model|CN 01 §3.2]].)
 - It writes the pair into its **NAT table**: "private 192.168.0.10:5000 ↔ public 203.0.113.7:61000".
 - **Replies** come back to the public address and port. The router looks them up in the table and passes them to the right private device. The **ports are the key** of the table: they tell the replies apart.
 - From outside, the whole home network looks like **one single device** with one public address.
@@ -243,18 +253,18 @@ Before sending, a device decides: **"is the destination in my own network, or mu
 - **The fill-in rule:** inside (LAN side) you see private address:port; outside (WAN side, *wide area network* = the Internet side) you see the router's public address and its translated port; the **server's** address and port never change; replies swap source and destination.
 
 ### 4.9 Fragmentation
-- Every link technology has an **MTU** (*Maximum Transmission Unit*, CN 03 §3): the largest payload one frame can carry = the largest IP packet that link accepts. Ethernet 1500 bytes; Wi-Fi 2312; **PPPoE** (*PPP over Ethernet*, used for DSL) at most 1492; ISDN (CN 02) 576; FDDI (CN 01) 4352.
+- Every link technology has an **MTU** (*Maximum Transmission Unit*, [[CN 03 Data Link Framing and Switching#3. The Ethernet (IEEE 802.3) frame|CN 03 §3]]): the largest payload one frame can carry = the largest IP packet that link accepts. Ethernet 1500 bytes; Wi-Fi 2312; **PPPoE** (*PPP over Ethernet*, used for DSL) at most 1492; ISDN (CN 02) 576; FDDI (CN 01) 4352.
 - **Fragmentation** = cutting a packet that's too big into smaller pieces (**fragments**), and gluing them back together later. Like splitting a big parcel into several boxes that fit the post's size limit.
 
 **The rules:**
 - A **router** (or the sender itself) may cut a packet if the next link's MTU is too small **and** cutting isn't forbidden.
-- IPv4 has a **"Don't Fragment" (DF) flag**. If a router would need to cut but DF is set, it **throws the packet away** and reports back with an ICMP message (type 3, code 4; §7).
+- IPv4 has a **"Don't Fragment" (DF) flag**. If a router would need to cut but DF is set, it **throws the packet away** and reports back with an ICMP message (type 3, code 4; [[#7. ICMP|§7]]).
 - **Only the final receiver** glues the pieces together; routers on the way never do.
 - If not all pieces arrive within a few seconds, the receiver **throws all of them away**.
-- **IPv6 routers never cut packets.** Only the sender may, using an extension header (§6.2).
+- **IPv6 routers never cut packets.** Only the sender may, using an extension header ([[#6.2 The IPv6 header|§6.2]]).
 
 **The fragmentation example**, explained. A 4000-byte packet = 20-byte header + 3980 bytes of data must cross Ethernet (MTU 1500).
-- Each fragment needs its **own** 20-byte header, so at most $1500 - 20 = 1480$ data bytes fit. That's also a multiple of 8 ($1480 = 185 \times 8$), which matters because the **offset field counts in 8-byte steps** (it has only 13 bits, §6.1).
+- Each fragment needs its **own** 20-byte header, so at most $1500 - 20 = 1480$ data bytes fit. That's also a multiple of 8 ($1480 = 185 \times 8$), which matters because the **offset field counts in 8-byte steps** (it has only 13 bits, [[#6.1 The IPv4 header|§6.1]]).
 - Fragment 1: data bytes 0–1479, offset 0, **MF = 1** (*More Fragments*: "more pieces follow").
 - Fragment 2: data bytes 1480–2959, offset $1480 / 8 = 185$, MF = 1.
 - Fragment 3: the remaining $3980 - 2960 = 1020$ bytes, offset $2960 / 8 = 370$, **MF = 0** (last piece).
@@ -270,10 +280,10 @@ Before sending, a device decides: **"is the destination in my own network, or mu
 
 **The improvements table, decoded:**
 - **Addressing:** practically unlimited addresses; simpler hierarchies; one network socket ("interface") normally has **several addresses** at once (e.g. a link-local and a global one).
-- **Administration:** devices **configure themselves** (SLAAC, §8.4) without extra servers; renumbering a whole network is easier.
+- **Administration:** devices **configure themselves** (SLAAC, [[#8.4 SLAAC (IPv6)|§8.4]]) without extra servers; renumbering a whole network is easier.
 - **Security:** **IPsec** as a built-in extension: **authentication** (proof of who sent it), **integrity** (proof it wasn't changed), **confidentiality** (encryption).
 - **Format:** a lean header of **fixed size**, plus optional **extension headers** chained behind it; **no checksum** and **no fragmentation by routers** → routers work faster.
-- **Mobility:** better **multicast** and **anycast** (CN 01 §1.6) and support for devices that move between networks.
+- **Mobility:** better **multicast** and **anycast** ([[CN 01 Basics#1.6 Cast schemes|CN 01 §1.6]]) and support for devices that move between networks.
 
 ### 5.2 Writing IPv6 addresses
 **Shortening (rules from RFC 5952):**
@@ -296,19 +306,19 @@ Example: `2001:db8::1` shows 3 blocks → `::` = 5 zero blocks → `2001:0db8:00
 
 ### 5.3 Structure of an IPv6 address
 - **Prefix** (usually the first 64 bits): **which network**.
-- **Interface identifier** (the rest): **which device** in that network. It can be computed automatically, typed in by hand, or handed out by **DHCPv6** (§8.2's IPv6 version).
-- **Modified EUI-64:** one automatic method turns the device's 48-bit MAC address (EUI-48, CN 03 §4) into a 64-bit interface ID.
+- **Interface identifier** (the rest): **which device** in that network. It can be computed automatically, typed in by hand, or handed out by **DHCPv6** ([[#8.2 DHCP|§8.2]]'s IPv6 version).
+- **Modified EUI-64:** one automatic method turns the device's 48-bit MAC address (EUI-48, [[CN 03 Data Link Framing and Switching#4. MAC addresses|CN 03 §4]]) into a 64-bit interface ID.
 
 **The privacy problem:** if the MAC is built into the IP address, your device carries the **same interface ID into every network** it joins (home, café, university). Websites could **track** it everywhere. Two fixes:
 - **RFC 4941 "privacy extensions":** the interface ID is **random and changes over time** (temporary addresses).
 - **RFC 7217:** the interface ID is computed from a **secret** plus the network: **stable** inside one network, but **different in every network**, so it can't be linked across them.
 
 ### 5.4 IPv6 address types
-Recognised by the **prefix** (the first bits; §0.4):
+Recognised by the **prefix** (the first bits; [[#0.4 The slash notation "/n"|§0.4]]):
 
 | Type | Prefix | Plain meaning |
 |---|---|---|
-| **Unique local (ULA)** | `fc00::/7`, in practice starting with **fd** | the IPv6 version of **private** addresses (§4.7): only used inside private networks |
+| **Unique local (ULA)** | `fc00::/7`, in practice starting with **fd** | the IPv6 version of **private** addresses ([[#4.7 Private networks\|§4.7]]): only used inside private networks |
 | **Link-local** | `fe80::/10` | valid only **on the local link** (the local cable or Wi-Fi), **never routed**. Every IPv6 device has one |
 | **Loopback** | `::1/128` | "this computer itself" (IPv4: 127.0.0.1) |
 | **Unspecified** | `::/128` | "I have no address yet" (all zeros) |
@@ -321,14 +331,14 @@ Recognised by the **prefix** (the first bits; §0.4):
 
 ### 5.5 IPv6 networks and IPv4 inside IPv6
 - IPv6 uses the same `/n` notation. A single device can be written as `/128` (all 128 bits fixed).
-- **RIRs** (*Regional Internet Registries*: the bodies handing out address blocks per world region, e.g. RIPE NCC for Europe, CN 01 §4) give ISPs and big operators a **/32 or /48**; they split it up; **end customers** usually get a **/64** or **/56**.
+- **RIRs** (*Regional Internet Registries*: the bodies handing out address blocks per world region, e.g. RIPE NCC for Europe, [[CN 01 Basics#4. Historical background|CN 01 §4]]) give ISPs and big operators a **/32 or /48**; they split it up; **end customers** usually get a **/64** or **/56**.
 
 **IPv4-mapped IPv6 address** = an IPv4 address written inside IPv6:
 - the prefix is 80 zero bits followed by 16 one bits (`::ffff`) = **96 bits** (the slide writes "bytes"; it means bits), then the 32-bit IPv4 address.
-- Example `131.246.107.35`: convert each byte to hex (§0.3): 131 = `83`, 246 = `F6`, 107 = `6B`, 35 = `23` → **`::FFFF:83F6:6B23`**, also allowed as `::ffff:131.246.107.35`.
+- Example `131.246.107.35`: convert each byte to hex ([[#0.3 Hex ↔ number for one byte|§0.3]]): 131 = `83`, 246 = `F6`, 107 = `6B`, 35 = `23` → **`::FFFF:83F6:6B23`**, also allowed as `::ffff:131.246.107.35`.
 
 **NAT64 + DNS64** lets an **IPv6-only** device reach an **IPv4-only** server:
-- **DNS** (CN 01 §3.1) stores two kinds of records: an **A record** (name → IPv4 address) and an **AAAA record** (name → IPv6 address).
+- **DNS** ([[CN 01 Basics#3.1 TCP/IP (DoD) model|CN 01 §3.1]]) stores two kinds of records: an **A record** (name → IPv4 address) and an **AAAA record** (name → IPv6 address).
 - The device asks for the server's IPv6 address (AAAA). The server only has an IPv4 address (A). The **DNS64** server then **invents** an IPv6 address that has the IPv4 address built into it and returns that.
 - The device sends to that invented address; the **NAT64 gateway** recognises it, pulls out the IPv4 address, and translates the traffic between IPv6 and IPv4.
 
@@ -345,10 +355,10 @@ Recognised by the **prefix** (the first bits; §0.4):
 | **IHL** (*IP Header Length*) | 4 | how long the header is, counted in **4-byte words**. IHL 5 → $5 \times 4 = 20$ bytes (the minimum). It tells the receiver where the payload starts |
 | **DiffServ** | 8 | **priority**, for **QoS** (*Quality of Service*: treating urgent traffic like video calls better). Its exact meaning was redefined several times (the RFC numbers) |
 | **Total length** | 16 | header + payload in bytes. 16 bits can count up to $2^{16} - 1 = 65\,535$, the largest possible packet |
-| **Identification** | 16 | a number for this packet; all its fragments keep it (§4.9) |
+| **Identification** | 16 | a number for this packet; all its fragments keep it ([[#4.9 Fragmentation\|§4.9]]) |
 | **Flags** | 3 | **DF** (don't fragment) and **MF** (more fragments follow) |
 | **Fragment offset** | 13 | where this fragment belongs in the original, in 8-byte steps |
-| **Time To Live (TTL)** | 8 | originally meant seconds; in practice a **hop counter**: each router **subtracts 1**, and at **0** the packet is **thrown away**. That stops packets from circling forever (exactly what Ethernet lacks, CN 03 §6.1) |
+| **Time To Live (TTL)** | 8 | originally meant seconds; in practice a **hop counter**: each router **subtracts 1**, and at **0** the packet is **thrown away**. That stops packets from circling forever (exactly what Ethernet lacks, [[CN 03 Data Link Framing and Switching#6.1 Why loops are a problem\|CN 03 §6.1]]) |
 | **Protocol ID** | 8 | what's inside: **1 = ICMP**, **6 = TCP**, **17 = UDP** |
 | **Header checksum** | 16 | a checksum over the **header only**. Since every router changes the TTL, **every router** must check it, recompute it and write it back |
 | **Source / destination address** | 32 + 32 | the original sender and the **final** receiver (they don't change on the way, except with NAT) |
@@ -373,14 +383,14 @@ Recognised by the **prefix** (the first bits; §0.4):
 ---
 
 ## 7. ICMP
-- **ICMP** (*Internet Control Message Protocol*) carries **test, control and error messages** for IP. It's part of IP's family but travels **inside IP packets** (Protocol ID 1). **ICMPv4** goes with IPv4, **ICMPv6** with IPv6 (and NDP is part of ICMPv6, §3.2).
+- **ICMP** (*Internet Control Message Protocol*) carries **test, control and error messages** for IP. It's part of IP's family but travels **inside IP packets** (Protocol ID 1). **ICMPv4** goes with IPv4, **ICMPv6** with IPv6 (and NDP is part of ICMPv6, [[#3.2 NDP (IPv6)|§3.2]]).
 - Every router and computer can handle ICMP, but many are configured to **ignore some ICMP** (e.g. not answer pings) for "**perceived security**": it feels safer, even if it doesn't help much.
 - If an ICMP message itself gets lost, **nothing** is reported (no error messages about error messages, which could snowball).
 - Typical moments: a router throws away a packet because it doesn't know where to send it; fragments went missing; the TTL ran out. **ping** (a command that checks whether a device answers) uses ICMP **echo request / echo reply**.
 
 **The type/code table:** **Type** = the kind of message, **Code** = the precise reason.
 - **0** echo reply = the answer to a ping.
-- **3** destination unreachable, with codes: 0 network unreachable · 1 host unreachable · 2 protocol unreachable · **3 port unreachable** (no program listens on that port) · **4 fragmentation needed but DF set** (§4.9) · 13 blocked by a **firewall** (a filter that blocks unwanted traffic) at the destination.
+- **3** destination unreachable, with codes: 0 network unreachable · 1 host unreachable · 2 protocol unreachable · **3 port unreachable** (no program listens on that port) · **4 fragmentation needed but DF set** ([[#4.9 Fragmentation|§4.9]]) · 13 blocked by a **firewall** (a filter that blocks unwanted traffic) at the destination.
 - **5** redirect = "use a different router" (code 0 for a whole network, 1 for one host).
 - **8** echo request = the ping itself.
 - **11** time exceeded: code **0 = TTL ran out**; code 1 = not all fragments arrived in time.
@@ -419,7 +429,7 @@ Recognised by the **prefix** (the first bits; §0.4):
 
 ### 8.4 SLAAC (IPv6)
 **SLAAC** (*Stateless Address Autoconfiguration*): an IPv6 device builds its own address in five steps:
-1. It makes a **trial link-local address**: `fe80::` + its interface ID (§5.3). "Tentative" = not yet confirmed.
+1. It makes a **trial link-local address**: `fe80::` + its interface ID ([[#5.3 Structure of an IPv6 address|§5.3]]). "Tentative" = not yet confirmed.
 2. **DAD:** it sends a **Neighbor Solicitation** asking "does anyone have this address?"
 3. **No answer** (no Neighbor Advertisement) → nobody has it → keep it.
 4. It looks for the router: **Router Solicitation (RS)** ("any routers here?") → **Router Advertisement (RA)** ("I'm the router").
@@ -431,31 +441,31 @@ Recognised by the **prefix** (the first bits; §0.4):
 ## ✍️ The practice questions, decoded
 
 **Script summary questions:**
-1. **Why logical addresses** → §2.1 (passport vs. postal address).
-2. **What an IPv4 address looks like and contains** → §2.2 and §4.1–4.2.
-3. **What a subnet is** → §4.2 and §4.5: a piece of a network made by a longer mask; traffic between subnets goes through a router.
-4. **Why a new IP** → §5.1.
-5. **What NAT does** → §4.8.
-6. **ICMP's purpose** → §7.
-7. **Automatic configuration** → §8.
+1. **Why logical addresses** → [[#2.1 Why logical addresses?|§2.1]] (passport vs. postal address).
+2. **What an IPv4 address looks like and contains** → [[#2.2 Format and address space|§2.2]] and [[#4.1 Network ID and host ID|§4.1–4.2]].
+3. **What a subnet is** → [[#4.2 Netmask|§4.2]] and [[#4.5 Subnets and routing the AND test|§4.5]]: a piece of a network made by a longer mask; traffic between subnets goes through a router.
+4. **Why a new IP** → [[#5.1 Why a new IP?|§5.1]].
+5. **What NAT does** → [[#4.8 Network Address Translation (NAT)|§4.8]].
+6. **ICMP's purpose** → [[#7. ICMP|§7]].
+7. **Automatic configuration** → [[#8. Address autoconfiguration|§8]].
 
 **Sheet 4** (the original checked every answer against the official solution, last year's exercise session 08, same sheet: all match):
-- **3.1 ARP** → §3.1. **3.2 ARP vs. NDP** → the decoded table in §3.3. **3.4 ARP cache** → §3.3.
+- **3.1 ARP** → [[#3.1 ARP (IPv4)|§3.1]]. **3.2 ARP vs. NDP** → the decoded table in [[#3.3 Neighbor cache (ARP cache)|§3.3]]. **3.4 ARP cache** → [[#3.3 Neighbor cache (ARP cache)|§3.3]].
 - **3.3 MAC spoofing and ARP/NDP:** neither ARP nor NDP checks whether an answer is **genuine**. An attacker can send fake answers ("that IP is at **my** MAC"). Other devices store the lie (**ARP spoofing**, also called **cache poisoning**) and send their traffic to the attacker, who can read it (**sniffing**) and pass it on unnoticed (**man-in-the-middle**: secretly sitting between two parties), or let it vanish (**denial of service**: making a service unusable). And if a device really changes its MAC, others keep using the old one until their cache entry expires. **SEND** (*Secure Neighbor Discovery*) could protect NDP, but is rarely used. The official short answer: "a requesting node may get **the same MAC address for multiple IP addresses**": the attacker's one MAC answers for several IPs (say, the router's and a colleague's), so all that traffic flows to the attacker.
-- **4 Subnets** → §4.6, with these results for 151.175.31.100: /23 → network 151.175.30.0, hosts 151.175.30.1 to 151.175.31.254, broadcast 151.175.31.255 (510 hosts); /28 → network 151.175.31.96, hosts .97 to .110, broadcast .111 (14 hosts); /25 → network 151.175.31.0, hosts .1 to .126, broadcast .127 (126 hosts).
-- **5.1 Private ranges** → §4.7. **5.2 Link-local prefixes** → §8.3.
+- **4 Subnets** → [[#4.6 Subnet calculation (the exam task)|§4.6]], with these results for 151.175.31.100: /23 → network 151.175.30.0, hosts 151.175.30.1 to 151.175.31.254, broadcast 151.175.31.255 (510 hosts); /28 → network 151.175.31.96, hosts .97 to .110, broadcast .111 (14 hosts); /25 → network 151.175.31.0, hosts .1 to .126, broadcast .127 (126 hosts).
+- **5.1 Private ranges** → [[#4.7 Private networks|§4.7]]. **5.2 Link-local prefixes** → [[#8.3 Link-local addresses|§8.3]].
 - **5.3 Which are multicast?** Multicast = class D = first byte 224–239 → 224.1.2.3 and 234.23.23.23. (222 is class C, 242 class E.)
 - **5.4 Spotting anycast:** from multicast, yes (prefix `ff`); from unicast, **not at all**: anycast addresses come from the unicast range and are anycast only because several devices are set up with them.
-- **5.5 Ping everyone** → `ff02::1` (§5.4), typed with the socket name: `ping ff02::1%eno2` (`eno2` is the name of one network socket on the lab computer).
+- **5.5 Ping everyone** → `ff02::1` ([[#5.4 IPv6 address types|§5.4]]), typed with the socket name: `ping ff02::1%eno2` (`eno2` is the name of one network socket on the lab computer).
 - **5.6 `fd04:2342:0815:1:6770:37ca:7a5c:f408/64`** → starts with `fd` → a **unique local** (private) address: `fc00::/7` with its "locally assigned" bit set gives `fd00::/8`. Used inside one site or private network, never routed on the Internet. /64: the first 4 blocks are the prefix (`fd04:2342:815:1`; the leading 0 of `0815` may be dropped), the last 4 the interface ID (`6770:37ca:7a5c:f408`).
-- **5.7 `ff02::1:ff5c:f408`** → the **solicited-node multicast** group of the address in 5.6 (§3.2): the fixed prefix `ff02::1:ff00:0/104` plus the address's **last 24 bits**, `5c:f408`. NDP sends its neighbour solicitations (address lookups and duplicate checks) for that address to this group, so only devices whose address ends in `5c:f408` are disturbed.
+- **5.7 `ff02::1:ff5c:f408`** → the **solicited-node multicast** group of the address in 5.6 ([[#3.2 NDP (IPv6)|§3.2]]): the fixed prefix `ff02::1:ff00:0/104` plus the address's **last 24 bits**, `5c:f408`. NDP sends its neighbour solicitations (address lookups and duplicate checks) for that address to this group, so only devices whose address ends in `5c:f408` are disturbed.
 - **6 NAT table:** the router's table row for Y is `192.168.178.115:57463 ↔ 77.182.8.252:60789`. The four messages:
   1. Y → router (inside the LAN): from `192.168.178.115:57463` to `65.108.193.50:443`;
   2. router → server A (the Internet): from `77.182.8.252:60789` to `65.108.193.50:443`: the router put in its public address and its own port;
   3. A → router: from `65.108.193.50:443` to `77.182.8.252:60789`: the reply swaps source and destination;
   4. router → Y: from `65.108.193.50:443` to `192.168.178.115:57463`: the router looked up its table and swapped back.
   - This matches the official table.
-- **7.1 Shorten** (§5.2: drop leading zeros in each block; replace the **longest** run of zero blocks with `::`, once):
+- **7.1 Shorten** ([[#5.2 Writing IPv6 addresses|§5.2]]: drop leading zeros in each block; replace the **longest** run of zero blocks with `::`, once):
   - `1080:0000:0000:0000:0007:0700:0003:316b` → **`1080::7:700:3:316b`**;
   - `2001:0db8:0000:0000:f065:00ff:0000:03ec` → **`2001:db8::f065:ff:0:3ec`**: only the **longer** zero run becomes `::`, the single zero block stays `0`;
   - `2001:0db8:3c4d:0016:0000:0000:2a3f:2a4d` → **`2001:db8:3c4d:16::2a3f:2a4d`**;
@@ -478,7 +488,7 @@ Recognised by the **prefix** (the first bits; §0.4):
   - Lesson: ARP believes whatever it hears → the basis of ARP spoofing (3.3).
 
 ## ✅ The "Can I…?" list, decoded
-Network layer tasks, narrow waist → §1 · logical addresses → §2 · ARP, NDP, solicited-node → §3 · classes → §4.3 · CIDR table → §4.4 · subnet calculation, AND test → §4.5–4.6 · private and link-local → §4.7, §8.3 · NAT → §4.8 · MTU, fragmentation → §4.9 · IPv6 writing and types → §5.2–5.4 · IPv4-mapped → §5.5 · headers → §6 · ICMP, traceroute → §7 · DHCP, DAD, SLAAC → §8.
+Network layer tasks, narrow waist → [[#1. Tasks of the network layer|§1]] · logical addresses → [[#2. Addressing|§2]] · ARP, NDP, solicited-node → [[#3. Address resolution ARP and NDP|§3]] · classes → [[#4.3 Address classes (historic)|§4.3]] · CIDR table → [[#4.4 CIDR|§4.4]] · subnet calculation, AND test → [[#4.5 Subnets and routing the AND test|§4.5–4.6]] · private and link-local → [[#4.7 Private networks|§4.7]], [[#8.3 Link-local addresses|§8.3]] · NAT → [[#4.8 Network Address Translation (NAT)|§4.8]] · MTU, fragmentation → [[#4.9 Fragmentation|§4.9]] · IPv6 writing and types → [[#5.2 Writing IPv6 addresses|§5.2–5.4]] · IPv4-mapped → [[#5.5 IPv6 networks and IPv4 inside IPv6|§5.5]] · headers → [[#6. Packet structure|§6]] · ICMP, traceroute → [[#7. ICMP|§7]] · DHCP, DAD, SLAAC → [[#8. Address autoconfiguration|§8]].
 
 ---
 

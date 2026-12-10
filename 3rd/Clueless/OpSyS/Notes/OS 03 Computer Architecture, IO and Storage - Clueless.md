@@ -1,15 +1,25 @@
 ---
+title: Computer Architecture, IO and Storage (explained from zero)
+aliases:
+  - OS 03 Clueless
 course: Operating Systems
+code: OS 03
+type: clueless
 companion-to: "[[OS 03 Computer Architecture, IO and Storage]]"
-assumes: "OS 01–02, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–02, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 02 Classifications, Kernels and Booting - Clueless]]"
+next: "[[OS 04 HDD, SSD and RAID - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 03 — Computer Architecture, I/O and Storage, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 03 Computer Architecture, IO and Storage]] · **Assumes you know:** OS 01–02 (CPU, main memory, disks, devices, drivers, memory addresses and $2^n$, the shell, `chmod`).
-> 1. Read **§0** first: the clock, binary prefixes for memory, and "serial vs. parallel".
+> 1. Read **[[#0. New basics for this lecture|§0]]** first: the clock, binary prefixes for memory, and "serial vs. parallel".
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -51,16 +61,16 @@ The OS's job is to help programs **use the hardware**, so you can't understand t
 ## 2. The von Neumann architecture
 - **The idea (1946):** a **general-purpose** computer, **not wired for one fixed program**, with **input and output devices**. Two key properties:
   - **everything is binary** (both data and programs are 0s and 1s);
-  - **data and programs share the same memory** (the "stored program" of OS 01 §5.1).
+  - **data and programs share the same memory** (the "stored program" of [[OS 01 Fundamentals and Generations#5.1 First generation (1940–1955)|OS 01 §5.1]]).
 - Konrad Zuse had the essential ideas earlier (1936) and built them in the **Z1** (1937). Von Neumann's contribution was developing computers in a **scientific, mathematical** way.
 
 ### 2.1 The CPU and its parts
-- In von Neumann's plan, memory sits **outside** the CPU. Today, **some** memory is **inside** it: the **registers** and the **caches** (§5.4).
+- In von Neumann's plan, memory sits **outside** the CPU. Today, **some** memory is **inside** it: the **registers** and the **caches** ([[#5.4 Registers, cache and main memory|§5.4]]).
 - Most other parts are **passive**: they wait for the CPU's commands.
 - A **program** is a list of **machine instructions** (tiny commands like "add these two numbers") stored at **consecutive memory addresses**. The CPU works through them one by one.
 
 **The three CPU components** (sheet 3 wants these):
-1. **Control unit**: the **conductor**. It **reads and interprets** each instruction, **coordinates** the other parts, and controls the devices and the **control bus** (§3).
+1. **Control unit**: the **conductor**. It **reads and interprets** each instruction, **coordinates** the other parts, and controls the devices and the **control bus** ([[#3. Bus systems|§3]]).
 2. **ALU** (*arithmetic logic unit*): the **calculator**. It does **maths** (ADD, SUB) and **logic** (NOT, AND, OR, XOR; the bit operations from the CompNet notes, if you've read them: AND = 1 only if both are 1; XOR = 1 if different).
 3. **Memory: the registers**: a handful of tiny storage slots **inside** the CPU for the numbers being worked on right now (**operands** = the inputs of an operation) and addresses. They run at full CPU speed.
 
@@ -88,12 +98,12 @@ A **bus** = a bundle of wires (**lines**) connecting the parts. There are three 
   - **$n$ address lines → $2^n$ different addresses.** More lines = more memory reachable.
 - **Data bus**: carries the **data** itself between CPU, memory and devices. ("Here's the book.")
   - **Number of lines = bits per tick.** Usually equal to the ALU's register size. Modern CPUs: **64 lines** = 64 bits = **8 bytes per tick**.
-- **Control bus**: carries **commands** from the CPU ("read!", "write!") and **status reports** back from devices; also the **interrupt request** lines (§4.1). Usually **no more than ~10 lines**. ("Please *fetch* it" vs. "please *put it away*".)
+- **Control bus**: carries **commands** from the CPU ("read!", "write!") and **status reports** back from devices; also the **interrupt request** lines ([[#4.1 Three ways to read data from a device|§4.1]]). Usually **no more than ~10 lines**. ("Please *fetch* it" vs. "please *put it away*".)
 - **Address vs. control bus:** the address bus says **who/where**; the control bus says **what to do**.
 
 **The CPU table** shows how address lines grew: 20 lines (8086) → $2^{20}$ = 1 MB; 32 lines → $2^{32}$ = 4 GB; 48 lines (modern x86-64 / AMD64) → $2^{48}$ = 256 TB.
 
-**The four worked calculations, decoded** (with §0.2):
+**The four worked calculations, decoded** (with [[#0.2 KB, MB, GB for memory|§0.2]]):
 - **a) Lines for 16 GB:** $16\,\text{GB} = 2^4 \cdot 2^{30} = 2^{34}$ bytes → **34 lines**.
 - **b) 36 lines:** $2^{36} = 2^6 \cdot 2^{30} = 64 \cdot 1\,\text{GB}$ = **64 GB**.
 - **c) 32 data lines:** 32 bits ÷ 8 = **4 bytes** per tick.
@@ -107,10 +117,10 @@ $$\text{transfer rate} = \frac{\text{data lines}}{8}\,\text{bytes} \times \text{
 - The **Front Side Bus (FSB)** = the bus between CPU and chipset; it **contains all three buses** (address, data, control).
 
 ### 3.2 Buses today
-- Devices are **no longer wired straight to the CPU**; **controllers** (§0.4) sit in between. There are many buses, serial and parallel (§0.3), more and more **point-to-point**.
+- Devices are **no longer wired straight to the CPU**; **controllers** ([[#0.4 Controllers|§0.4]]) sit in between. There are many buses, serial and parallel ([[#0.3 Serial vs. parallel connections|§0.3]]), more and more **point-to-point**.
 - **The table's names:** *internal parallel*: PATA (also IDE; old disk cable), PCI and ISA (old slots for expansion cards), SCSI · *internal serial*: **SATA** (disks), **PCI Express** (graphics cards, fast SSDs) · *external*: PCMCIA (old laptop cards), Ethernet, FireWire, USB, eSATA (external SATA).
 - **The trend:** for speed and cost, the chipset keeps moving **into the CPU**: the **memory controller** (~2008), the **PCIe** connection (~2009), then the whole northbridge. What's left of the southbridge is now called the **Platform Controller Hub (PCH)**.
-- **Chiplets**: modern x86 processors are several small chips (**dies**) in one package: CPU dies plus an **I/O die** (memory controller, PCIe, USB, graphics). Apple's chips are a **system-on-a-chip** (SoC: nearly the whole computer on one chip) with **unified memory**: CPU, GPU and NPU (OS 01 §5.6) share the same memory, so nothing must be copied between them.
+- **Chiplets**: modern x86 processors are several small chips (**dies**) in one package: CPU dies plus an **I/O die** (memory controller, PCIe, USB, graphics). Apple's chips are a **system-on-a-chip** (SoC: nearly the whole computer on one chip) with **unified memory**: CPU, GPU and NPU ([[OS 01 Fundamentals and Generations#5.6 Sixth generation (2022–?)|OS 01 §5.6]]) share the same memory, so nothing must be copied between them.
 
 ---
 
@@ -148,7 +158,7 @@ The summary table in the original says exactly this: busy waiting keeps the CPU 
 ---
 
 ## 5. Computer data storage
-- Storage holds **data and programs**. Different kinds hang on different buses and form the **memory hierarchy** (§5.2).
+- Storage holds **data and programs**. Different kinds hang on different buses and form the **memory hierarchy** ([[#5.2 The memory hierarchy|§5.2]]).
 - **Why a hierarchy? Price vs. performance:** the **faster** a storage type, the **more expensive** per byte and the **smaller** it is. So computers combine a little very fast memory with lots of slow, cheap storage.
 
 ### 5.1 Storage technologies
@@ -209,7 +219,7 @@ When a program writes to data that sits in the cache, **when** does the change r
 **Registers** (inside the CPU, full speed):
 - **Data registers** (also **accumulators**): hold the ALU's inputs and results. Their names on Intel/AMD: EAX, EBX… (32 bit), RAX… (64 bit).
 - **Address registers**: hold memory addresses, e.g. a **base (segment) register** (where an area starts) and an **index register** (a distance, the **offset**, from that start); OS 05.
-- **Program counter** (also *instruction pointer*): the address of the **next** instruction (§2.2).
+- **Program counter** (also *instruction pointer*): the address of the **next** instruction ([[#2.2 The instruction cycle (fetch-decode-execute)|§2.2]]).
 - **Instruction register**: the instruction being executed **now**.
 - **Stack pointer**: points to the current top of the **stack** (a memory area used like a pile of plates: last on, first off; OS 07).
 
@@ -234,7 +244,7 @@ When a program writes to data that sits in the cache, **when** does the change r
 ---
 
 ## ✍️ The practice questions, decoded
-**1–12, 14** are the definitions above: 1 → §2.1 · 2 → §3 · 3–4 → §3.1 · 5 → §2.2 · 6 → §4 · 7 → §4.1 · 8–10 → §5.1 · 11–12 → §5.2 · 14 → §5.3.
+**1–12, 14** are the definitions above: 1 → [[#2.1 The CPU and its parts|§2.1]] · 2 → [[#3. Bus systems|§3]] · 3–4 → [[#3.1 The chipset (until about 2008/9)|§3.1]] · 5 → [[#2.2 The instruction cycle (fetch-decode-execute)|§2.2]] · 6 → [[#4. Input/output devices|§4]] · 7 → [[#4.1 Three ways to read data from a device|§4.1]] · 8–10 → [[#5.1 Storage technologies|§5.1]] · 11–12 → [[#5.2 The memory hierarchy|§5.2]] · 14 → [[#5.3 Cache write policies|§5.3]].
 
 **13. The punch card.** Each column has hole rows called 12, 11, 0, 1, 2, … 9. Letters use **two** holes: a **zone** hole (row 12, 11 or 0) plus a **digit** hole:
 - A–I = zone **12** + digit 1–9 (A = 1, B = 2, … I = 9);
@@ -244,17 +254,17 @@ When a program writes to data that sits in the cache, **when** does the change r
 
 **15–22: the shell tasks.**
 - **15.** "permission denied" when running `./script.sh` → the file isn't executable → `chmod u+x script.sh` (OS 02 §9).
-- **16.** all new files read-only → `umask 222` (§6).
+- **16.** all new files read-only → `umask 222` ([[#6. Shell permissions, links, wildcards (sheet 3), decoded|§6]]).
 - **17.** `rm .` is refused: you can't delete a folder's own `.` entry.
-- **18–19.** hard link = same inode; symlink = own inode; copying a symlink gives a new file with a new inode (§6).
-- **20.** link count − 2 = number of subfolders (§6).
+- **18–19.** hard link = same inode; symlink = own inode; copying a symlink gives a new file with a new inode ([[#6. Shell permissions, links, wildcards (sheet 3), decoded|§6]]).
+- **20.** link count − 2 = number of subfolders ([[#6. Shell permissions, links, wildcards (sheet 3), decoded|§6]]).
 - **21.** `ls datei*` = names starting with "datei" · `ls *cd*` = names containing "cd" · `ls cdata[2-5].sav` = cdata2 to cdata5.
 - **22.** `ls ??[cz]*` = any two characters, then c or z, then anything (= c or z at position 3) · `ls a*c*t` = starts with a, contains c, ends with t · `ls datei[!34][!0]*` = "datei" + a character that isn't 3 or 4 + a character that isn't 0 + anything (this excludes datei3, datei4, and datei10). The `grep -e` versions express the same with regular expressions.
 
 **23.** 20 address lines → $2^{20}$ = 1 MB; 16 data lines → 2 bytes per tick (the Intel 8086).
 
 ## ✅ The "Can I…?" list, decoded
-Von Neumann, CPU parts → §2 · the 6 steps → §2.2 · buses and calculations → §3 · chipset → §3.1–3.2 · character vs. block → §4 · three I/O methods → §4.1 · storage technologies, random access → §5.1 · hierarchy categories → §5.2 · write policies → §5.3 · registers, SRAM/DRAM, cache sizes → §5.1, §5.4 · shell tools → §6.
+Von Neumann, CPU parts → [[#2. The von Neumann architecture|§2]] · the 6 steps → [[#2.2 The instruction cycle (fetch-decode-execute)|§2.2]] · buses and calculations → [[#3. Bus systems|§3]] · chipset → [[#3.1 The chipset (until about 2008/9)|§3.1–3.2]] · character vs. block → [[#4. Input/output devices|§4]] · three I/O methods → [[#4.1 Three ways to read data from a device|§4.1]] · storage technologies, random access → [[#5.1 Storage technologies|§5.1]] · hierarchy categories → [[#5.2 The memory hierarchy|§5.2]] · write policies → [[#5.3 Cache write policies|§5.3]] · registers, SRAM/DRAM, cache sizes → [[#5.1 Storage technologies|§5.1]], [[#5.4 Registers, cache and main memory|§5.4]] · shell tools → [[#6. Shell permissions, links, wildcards (sheet 3), decoded|§6]].
 
 ---
 

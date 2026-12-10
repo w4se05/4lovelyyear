@@ -1,3 +1,13 @@
+---
+title: Statistics knowledge graph report
+course: Statistics
+type: graph-report
+up: "[[00 Statistics Plan]]"
+tags:
+  - st
+  - graph
+---
+
 # Graph Report - g-Statistics  (2026-12-01)
 
 ## Corpus Check

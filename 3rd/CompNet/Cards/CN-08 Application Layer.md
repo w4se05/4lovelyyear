@@ -1,7 +1,16 @@
 ---
+title: Application Layer (flashcards)
+aliases:
+  - CN-08 cards
 course: Computer Networks
+type: cards
 source: "[[CN 08 Application Layer]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/08-application
 
 # CN-08 Application Layer: DNS, HTTP, E-Mail — Cards (WS25 script 09)

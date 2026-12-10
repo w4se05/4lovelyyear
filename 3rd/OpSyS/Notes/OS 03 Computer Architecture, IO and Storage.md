@@ -1,21 +1,36 @@
 ---
-course: Operating Systems
-lecture: 3
 title: Computer Architecture, Input/Output Devices and Computer Data Storage
+aliases:
+  - OS 03
+course: Operating Systems
+code: OS 03
+type: note
+lecture: 3
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_03_en.pdf
 sheet: 3
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 02 Classifications, Kernels and Booting]]"
+next: "[[OS 04 HDD, SSD and RAID]]"
+clueless: "[[OS 03 Computer Architecture, IO and Storage - Clueless]]"
+cards:
+  - "[[OS-03 Architecture and Storage]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 03 — Computer Architecture, I/O Devices and Data Storage
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 02 Classifications, Kernels and Booting|OS 02]] · → [[OS 04 HDD, SSD and RAID|OS 04]] · 🐣 [[OS 03 Computer Architecture, IO and Storage - Clueless|Clueless version]] · 🃏 [[OS-03 Architecture and Storage|Cards OS-03]]
 
 > [!abstract] The big picture
 > The OS exists to help processes **use the hardware**, so you need to know the hardware it manages. This slide set covers the **von Neumann architecture** (CPU = control unit + ALU + registers, connected by **data, address and control buses**), the **fetch-decode-execute cycle**, how buses evolved (northbridge/southbridge → everything moved into the CPU), the two kinds of **I/O devices** (character / block) and the **three ways to read data** from them (busy waiting, interrupts, DMA). It ends with **data storage**: technologies, the **memory hierarchy** (primary / secondary / tertiary) and the two **cache write policies** (write-through / write-back).
 
 > [!info] Exam focus
-> - "**Architecture and I/O**" was the **biggest task (≈ 16 points)** in WS24/25. Expect: name the CPU components and the 3 buses with their tasks, explain the 6 steps of the von Neumann cycle, character vs. block devices, the three I/O methods **with one benefit and one drawback each**, primary/secondary/tertiary storage, near-line vs. off-line, write-through vs. write-back and dirty bits.
-> - Small calculations: **address-bus lines → addressable memory** ($2^n$) and **data-bus lines → bytes per clock**.
-> - Sheet 3 also has the **punch card** encoding task and shell tasks on **permissions, `umask`, hard and symbolic links, wildcards and `grep`**.
+> - "==Architecture and I/O==" was the ==biggest task (≈ 16 points)== in WS24/25. Expect: name the CPU components and the 3 buses with their tasks, explain the 6 steps of the von Neumann cycle, character vs. block devices, the three I/O methods ==with one benefit and one drawback each==, primary/secondary/tertiary storage, near-line vs. off-line, write-through vs. write-back and dirty bits.
+> - Small calculations: ==address-bus lines → addressable memory== ($2^n$) and ==data-bus lines → bytes per clock==.
+> - Sheet 3 also has the ==punch card== encoding task and shell tasks on **permissions, `umask`, hard and symbolic links, wildcards and `grep`**.
 > - You can skip: CPU model tables, chiplet / Apple M5 details (just know the trend: chipset functions moved into the CPU), magneto-optical details.
 
 ---
@@ -30,6 +45,8 @@ Operating systems **assist users and their processes in using the hardware**. Wi
 > - **data and programs are stored in the same memory**.
 > Essential concepts were already developed by **Konrad Zuse (1936)** and implemented in the **Z1 (1937)**. Von Neumann's merit: he developed and built computers in a **scientific, mathematical way**.
 
+^def-von-neumann-architecture-1946
+
 ### 2.1 The CPU and its components
 - According to von Neumann, the memory is **outside** the CPU. In modern systems **parts of the memory (registers, cache levels) are inside** the CPU.
 - Most components are **passive and controlled by the CPU**. Programs are **sequences of machine instructions** at **successive memory addresses**; the CPU executes them step by step.
@@ -39,6 +56,8 @@ Operating systems **assist users and their processes in using the hardware**. Wi
 > 2. **Arithmetic logic unit (ALU)**: **manipulates data and addresses**; carries out **logical** (NOT, AND, OR, XOR…) and **mathematical** (ADD, SUB…) operations.
 > 3. **Memory**: **registers** for short-term storage of operands and addresses, running at **CPU speed**. (Cache and main memory store programs and data.)
 > The slides also phrase it as "a CPU consists of **ALU and control unit**", with I/O devices and memory required too. The sheet's answer is **ALU, control unit, memory**.
+
+^def-the-three-components-of-the-cpu-as-asked
 
 ### 2.2 Instruction cycle (fetch-decode-execute cycle)
 Repeated from boot-up to shutdown; each phase can take several clock cycles. **Learn the 6 steps in order.**
@@ -51,6 +70,7 @@ Repeated from boot-up to shutdown; each phase can take several clock cycles. **L
 | 4 | **EXECUTE** | the **ALU** carries out the instruction |
 | 5 | **UPDATE PROGRAM COUNTER** | the **program counter** is set to the **next instruction** |
 | 6 | **WRITE BACK** | the result is stored in a **register, main memory**, or sent to an **output device** |
+
 Modern CPUs still implement this cycle and the von Neumann idea. The only differences: **I/O devices can't be on one single bus with the CPU** any more, and **registers and L1/L2/L3 cache are inside the CPU**.
 
 ## 3. Bus systems
@@ -60,6 +80,8 @@ Modern CPUs still implement this cycle and the von Neumann idea. The only differ
 > - **Address bus**: transmits **memory addresses**; memory and I/O devices are addressed via this bus. **Number of lines = maximum number of memory addresses**: $n$ lines → **$2^n$ addresses**.
 > - **Control bus**: transmits **commands** (e.g. read/write requests) **from the CPU** and returns **status signals from the I/O devices**. Also carries the **interrupt request** lines. Typically **$\leq 10$ lines**.
 > **Address bus vs. control bus:** components are **addressed** via the address bus and **told what to do** via the control bus.
+
+^def-the-three-buses
 
 | CPU | Address lines | Max. addressable |
 |---|---|---|
@@ -86,6 +108,8 @@ Modern CPUs still implement this cycle and the von Neumann idea. The only differ
 > - **Southbridge**: for **"slow" connections** like **Ethernet, SATA, USB**.
 > The bus between CPU and chipset is the **Front Side Bus (FSB)**. It **contains the address bus, data bus and control bus**.
 
+^def-chipset-northbridge-southbridge-fsb
+
 ### 3.2 Bus systems today
 - Unlike von Neumann's design, **I/O devices are not directly connected to the CPU**; **controllers** sit between the devices and the CPU. Many **serial and parallel buses**, more and more **point-to-point** connections.
 
@@ -103,6 +127,8 @@ Modern CPUs still implement this cycle and the von Neumann idea. The only differ
 > - **Character devices**: communication with the CPU takes place **on arrival/request of every single character**. Examples: **mouse, keyboard, printer, terminal, magnetic tape**.
 > - **Block devices**: data transfer takes place **only when an entire block (e.g. 1–4 KB)** is present. Examples: **HDD, SSD, CD/DVD drive, floppy drive**.
 
+^def-character-devices-vs-block-devices
+
 **Reading a record from an HDD:** (1) the CPU receives the read request from a process → (2) the CPU sends an I/O command **via the driver to the controller** → (3) the controller locates the record → (4) the process receives the record.
 
 ### 4.1 The three ways to read data
@@ -111,13 +137,19 @@ Modern CPUs still implement this cycle and the von Neumann idea. The only differ
 > **Benefit:** **no additional hardware** needed. **Drawback:** **causes CPU workload** and **slows down the simultaneous execution of several processes** (the CPU must check periodically).
 > Used by: PATA drives in PIO mode, legacy serial/parallel ports, PS/2 keyboard and mouse.
 
+^def-busy-waiting
+
 > [!definition] Interrupt-driven I/O
 > Precondition: an **interrupt controller** and a **control-bus line** for interrupts. The driver starts the I/O operation and **sleeps until an interrupt** arrives. **The CPU is not blocked** meanwhile and the OS can give it to other processes. On the interrupt, the driver wakes up, the CPU fetches the data from the controller into memory, and the interrupted process continues.
 > **Benefits:** **CPU not blocked**, **several processes can run simultaneously**. **Drawback:** **additional hardware (interrupt controller)** required.
 
+^def-interrupt-driven-i-o
+
 > [!definition] Direct Memory Access (DMA)
 > Precondition: a **DMA controller**, which **transfers data directly between main memory and the I/O device** and **triggers an interrupt when the transfer is done**. Examples: HDD/SSD, sound card, network adapter, TV tuner. Protocol example: **Ultra-DMA (UDMA)**, successor of PIO.
 > **Benefit:** **relieves the CPU** of copying individual data words → reading causes **no CPU workload**, other processes aren't slowed down. **Drawback:** **additional hardware (DMA controller)** required (integrated in the chipset since the late 1980s).
+
+^def-direct-memory-access-dma
 
 | Method | CPU busy? | Extra hardware | Benefit | Drawback |
 |---|---|---|---|---|
@@ -146,6 +178,8 @@ Modern CPUs still implement this cycle and the von Neumann idea. The only differ
 > [!definition] Random access
 > The medium **does not need to be searched sequentially from the start** (like a magnetic tape) to find a record; heads or a laser can **jump to any point within a known maximum time**.
 
+^def-random-access
+
 - **Mechanical:** punch card (one line of **80 characters**), punched tape (8 data holes per row → **1 byte per row**), **pressed** CDs/DVDs (pits and lands, injection moulding with a stamper).
 - **Magnetic:** read/write heads detect and change the magnetisation (except magnetic-core memory). **Rotating:** HDD, floppy, drum memory. **Non-rotating:** magnetic-core memory, magnetic tape, stripe card, Datasette, bubble memory.
 - **Magneto-optical** (obsolete, ≈ 1990–2005): written magnetically after **laser heating to the Curie point** (insensitive to magnetic fields), read optically.
@@ -157,6 +191,8 @@ Modern CPUs still implement this cycle and the von Neumann idea. The only differ
 > [!definition] Benefits of storage without moving parts (sheet 3)
 > **Lower power consumption, less waste heat, mechanical robustness, no noise.**
 
+^def-benefits-of-storage-without-moving-parts
+
 ### 5.2 The memory hierarchy
 From fast/small/expensive (top) to slow/big/cheap (bottom): **registers → cache (L1, L2, L3) → main memory → SSD/HDD → tape / optical / near-line and off-line storage**.
 
@@ -166,9 +202,13 @@ From fast/small/expensive (top) to slow/big/cheap (bottom): **registers → cach
 > - **Tertiary storage:** **not permanently connected**; main purpose is **archiving**: **tape, CD/DVD**. Also accessed via a controller.
 > Primary and secondary storage are **permanently connected** → data can be accessed quickly.
 
+^def-primary-secondary-tertiary-storage
+
 > [!definition] Near-line vs. off-line storage (the two kinds of tertiary storage)
 > - **Near-line:** connected to the system **automatically, without human intervention** (e.g. **tape library**).
 > - **Off-line:** media stored in cabinets or storage rooms and **connected manually**. Strictly, removable HDDs are off-line storage too.
+
+^def-near-line-vs-off-line-storage-the-two-ki
 
 **How the hierarchy works:** when a record is accessed the first time, **a copy travels up** the hierarchy to the top layer. If it is modified, the change must be **passed down (written back)** at some point, and **all copies on all layers must be updated** to avoid inconsistencies. **Modifications can't be passed directly to the lowest layer (the original).**
 
@@ -177,10 +217,14 @@ From fast/small/expensive (top) to slow/big/cheap (bottom): **registers → cach
 > Modifications are **immediately propagated to the lower storage layers**. The process writes into the cache, the controller writes into the storage, and **only then** reports success.
 > **Advantage:** **consistency is ensured.** **Drawback:** **lower performance.**
 
+^def-write-through
+
 > [!definition] Write-back
 > Modifications are propagated **only when the page is removed from the cache**. The controller reports success **immediately**; writing to storage happens **asynchronously**.
 > **Advantage:** **better performance.** **Drawback:** **modifications are lost on a system failure** (inconsistency possible).
 > For each page in the cache a **dirty bit** says **whether the page has been modified**. Only dirty pages need writing back.
+
+^def-write-back
 
 > [!example]- Worked example: write-back trace
 > Cache with 2 pages, write-back. Sequence: read A, write A, read B, read C (cache full → evict).
@@ -304,4 +348,4 @@ From fast/small/expensive (top) to slow/big/cheap (bottom): **registers → cach
 - [ ] use `umask`, `ln`, `ln -s`, `ls -li`, wildcards and `grep -e` patterns
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_03_en.pdf` · Sheet 3 + solution · Previous: [[OS 02 Classifications, Kernels and Booting]] · Next: [[OS 04 HDD, SSD and RAID]] · Calculations: [[OS Calculations]] · Shell: [[OS Shell Reference]]
+Slides: [bts_WS2627_slideset_03_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_03_en.pdf) · Sheet 3 + solution · Previous: [[OS 02 Classifications, Kernels and Booting]] · Next: [[OS 04 HDD, SSD and RAID]] · Calculations: [[OS Calculations]] · Shell: [[OS Shell Reference]]

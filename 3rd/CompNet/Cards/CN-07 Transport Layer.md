@@ -1,7 +1,16 @@
 ---
+title: Transport Layer (flashcards)
+aliases:
+  - CN-07 cards
 course: Computer Networks
+type: cards
 source: "[[CN 07 Transport Layer]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/07-transport
 
 # CN-07 Transport Layer: TCP and UDP — Cards (WS25 script 08)

@@ -1,17 +1,27 @@
 ---
+title: Software Process Models (explained from zero)
+aliases:
+  - SE 05 Clueless
 course: SWE-A (Software Engineering – Analysis)
+code: SE 05
+type: clueless
 companion-to: "[[SE 05 Software Process Models]]"
-assumes: "SE 01–04, original and Clueless versions"
-tags: [se, clueless]
+assumes: SE 01–04, original and Clueless versions
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 04 UML Behaviour Diagrams - Clueless]]"
+next: "[[SE 06 Scrum - Clueless]]"
+tags:
+  - se
+  - clueless
 ---
 
 # SE 05 — Software Process Models, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[SE 05 Software Process Models]]
-> **Assumes you know:** SE 01–04, especially the 7 phases (SE 01 §3), verification vs. validation and iterations (SE 02 §0), and prototypes and user stories (SE 02).
+> **Assumes you know:** SE 01–04, especially the 7 phases ([[SE 01 Introduction and Motivation#3. Phases, analysis and design|SE 01 §3]]), verification vs. validation and iterations (SE 02 [[#0. New tools for this lecture|§0]]), and prototypes and user stories (SE 02).
 >
-> 1. Read **§0** first. It covers the vocabulary of processes, contracts and testing that the models are described in.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first. It covers the vocabulary of processes, contracts and testing that the models are described in.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -41,7 +51,7 @@ tags: [se, clueless]
 ### 0.2 Contract words
 - **Outsourcing:** paying another company to build the software.
 - **Fixed-price / fixed-time contract:** the price and the deadline are agreed in advance and can't move, so the scope (what's built) must be fixed too.
-- **Scope:** what's included in the product (SE 01 §2).
+- **Scope:** what's included in the product ([[SE 01 Introduction and Motivation#2. Why software engineering?|SE 01 §2]]).
 
 ### 0.3 The four test levels (needed for the V-model, §3.3)
 
@@ -54,8 +64,8 @@ tags: [se, clueless]
 
 ### 0.4 Tool words
 - **IDE** (integrated development environment): the programmer's editor, with built-in tools for running and testing code.
-- **CI** (continuous integration): automatically combining and testing everyone's changes (SE 01 §5).
-- **Jira**: a tool for tracking tasks and requirements (SE 02 §6).
+- **CI** (continuous integration): automatically combining and testing everyone's changes ([[SE 01 Introduction and Motivation#5. Good software and software quality|SE 01 §5]]).
+- **Jira**: a tool for tracking tasks and requirements ([[SE 02 Requirements Engineering#6. Requirement tools|SE 02 §6]]).
 - **Figma, Adobe XD**: design tools for drawing screens and clickable prototypes.
 
 ---
@@ -64,7 +74,7 @@ tags: [se, clueless]
 - **Big picture:**
   - A **software process** is how a team gets from idea to working software: who does what, in which order, with which documents and checks.
   - A **process model** is a simplified, generic picture of a process, which each project **adapts** (**tailoring**).
-  - The models run along a line from **plan-driven** to **change-driven** (§0.1):
+  - The models run along a line from **plan-driven** to **change-driven** ([[#0.1 Process words|§0.1]]):
     - **ad-hoc**: no process at all;
     - **waterfall**: strict phases;
     - **V-model**: a test level for every phase;
@@ -79,8 +89,8 @@ tags: [se, clueless]
   - Your team **simulates Scrum** in the project. So in the report you justify:
     - **why an agile process** fits an innovative smart-glasses app: unclear and changing requirements, a new market, and feedback through prototypes;
     - why waterfall or the V-model wouldn't fit.
-  - The **prototyping** section (§3.5: wireframes, click dummies, landing pages) is the basis of your report's **UI prototype** chapter.
-  - Learn every model as a 4-line card: **idea · who / when · advantages · criticism** (the table in §4).
+  - The **prototyping** section ([[#3.5 Prototyping|§3.5]]: wireframes, click dummies, landing pages) is the basis of your report's **UI prototype** chapter.
+  - Learn every model as a 4-line card: **idea · who / when · advantages · criticism** (the table in [[#4. The comparison table, decoded|§4]]).
 
 ---
 
@@ -96,12 +106,12 @@ tags: [se, clueless]
 - **Military systems:**
   - you might object **on principle** (e.g. as a **pacifist**, someone who rejects all war);
   - or on **specific grounds**, e.g. the system will be exported to countries under **export controls** (government limits on selling certain technology to certain countries).
-- **Life-critical systems:** failures can kill people (SE 01 §2).
+- **Life-critical systems:** failures can kill people ([[SE 01 Introduction and Motivation#2. Why software engineering?|SE 01 §2]]).
 
 ### Why have a software process? Four reasons, decoded
 1. It's a **framework for managing complex activities** that easily get out of control: large software, many stakeholders, communication (everyone using the same terms), collaboration, and clear roles.
 2. It's **adapted** to the type of project, and to the team's and the company's structure and skills.
-3. It **orchestrates** (coordinates) the creation of programs, documentation, plans and data, and it includes **all levels of testing** (§0.3).
+3. It **orchestrates** (coordinates) the creation of programs, documentation, plans and data, and it includes **all levels of testing** ([[#0.3 The four test levels (needed for the V-model, §3.3)|§0.3]]).
 4. Its success shows in the **quality**, the **timeliness** (being on time) and the **long-term viability** (staying useful and maintainable) of the product.
 
 ### The layers of software engineering, decoded (from the bottom up)
@@ -111,11 +121,11 @@ tags: [se, clueless]
 | **Quality focus** (the foundation) | a shared vision in the organisation: a **commitment to quality**. Everything starts here |
 | **Processes** | the basic frame through which **management controls** projects. The methods are applied inside it |
 | **Methods** | the concrete **technical know-how** for building software: requirements analysis, modelling, testing techniques |
-| **Tools** (the top) | **integrated tools** that support the process and the methods: UML tools, IDEs, CI, Jira (§0.4) |
+| **Tools** (the top) | **integrated tools** that support the process and the methods: UML tools, IDEs, CI, Jira ([[#0.4 Tool words\|§0.4]]) |
 
 Read it from the top down: tools support methods, methods are applied within a process, and all of it rests on a commitment to quality.
 
-The process runs through SE 01's **7 phases**: planning, analysis, design, developing, testing, deployment, maintenance. The models in §3 differ in **how often, and in which order**, they pass through these phases.
+The process runs through SE 01's **7 phases**: planning, analysis, design, developing, testing, deployment, maintenance. The models in [[#3. The process models|§3]] differ in **how often, and in which order**, they pass through these phases.
 
 ---
 
@@ -180,7 +190,7 @@ The original notes that the level names come from the standard; the slide only s
   - you only move on once the previous phase has been **reviewed and verified**;
   - work flows in **one direction only**, downwards, like water over a waterfall.
 - **Where:** in **highly controlled** industrial settings.
-- **The reasoning:** spend time early, to find mistakes that would be costly later (SE 02 §5).
+- **The reasoning:** spend time early, to find mistakes that would be costly later ([[SE 02 Requirements Engineering#5. Errors in requirements are costly|SE 02 §5]]).
 - **Criticism:**
   - too slow and too strict;
   - the design must be complete before any coding starts, although in practice analysis and programming can't be cleanly separated;
@@ -193,15 +203,15 @@ The original notes that the level names come from the standard; the slide only s
 - **How to read the "V" picture:**
   - The **left arm** goes **down** through the development phases, each more detailed than the last: requirements analysis → system design → architecture design → module design.
   - At the **bottom** is coding.
-  - The **right arm** goes back **up** through the test levels (§0.3). Each one checks its partner on the same level on the left:
+  - The **right arm** goes back **up** through the test levels ([[#0.3 The four test levels (needed for the V-model, §3.3)|§0.3]]). Each one checks its partner on the same level on the left:
     - unit tests check the module design;
     - integration tests check the architecture design;
     - system tests check the system design;
     - acceptance tests check the requirements.
-- **The two kinds of checking** (SE 02 §0):
+- **The two kinds of checking** (SE 02 [[#0. New tools for this lecture|§0]]):
   - **verification** = "are we building the product **right**?" Each phase is checked against its own specification: the left side against the tests on the same level;
   - **validation** = "are we building the **right** product?" The finished product is tested against the **user's requirements**: the acceptance test.
-- **Where:** it's still **strictly sequential**, which suits **fixed-time / fixed-price outsourcing** contracts (§0.2).
+- **Where:** it's still **strictly sequential**, which suits **fixed-time / fixed-price outsourcing** contracts ([[#0.2 Contract words|§0.2]]).
 - **The reasoning:** plan the tests early. The acceptance test is designed already during requirements analysis, so defects aren't discovered late.
 - **Criticism:** unsuitable when requirements **change later**, and a high risk of failure when requirements are **unclear**.
 
@@ -218,7 +228,7 @@ The original notes that the level names come from the standard; the slide only s
 - **The idea:** when the customer's requirements are **unclear**, quickly build a **prototype** (an early model of the product) to guide requirements engineering.
   - Users **try it out**, and it **validates** analysis and design decisions.
   - Real development only starts **once the prototype is approved**.
-- **It's not a full development method.** It's an element you **build into other processes**, e.g. inside a sprint (SE 06), or in each cycle of the spiral (§3.7).
+- **It's not a full development method.** It's an element you **build into other processes**, e.g. inside a sprint (SE 06), or in each cycle of the spiral ([[#3.7 Spiral model|§3.7]]).
 
 **The three kinds of prototype, decoded:**
 
@@ -237,7 +247,7 @@ The original notes that the level names come from the standard; the slide only s
   - it needs careful planning and a lot of collaboration;
   - it's unsuitable for projects with a **fixed end** point;
   - **radical changes** to the product are hard;
-  - the **system's structure can degrade** as functions are bolted on, so it needs refactoring (§0.1).
+  - the **system's structure can degrade** as functions are bolted on, so it needs refactoring ([[#0.1 Process words|§0.1]]).
 
 ### 3.7 Spiral model
 - **Who and when:** Barry Boehm, 1986.
@@ -326,7 +336,7 @@ The original notes that the level names come from the standard; the slide only s
 
 ## 4. The comparison table, decoded
 The original's table is the summary to learn. Its terms:
-- **PoC** = proof of concept (§0.1);
+- **PoC** = proof of concept ([[#0.1 Process words|§0.1]]);
 - a **regulated environment** = an industry with strict official rules (aviation, medicine);
 - **safety-critical** = failures can harm people (SE 01);
 - **co-located** teams = everyone works in the same place.
@@ -351,7 +361,7 @@ One row per model, in plain words:
 ---
 
 ## ✍️ The practice questions, decoded
-1. **The 4 layers**, from the bottom: quality focus (the commitment to quality), processes (management control and the frame), methods (technical know-how), tools (automated support). See §1.
+1. **The 4 layers**, from the bottom: quality focus (the commitment to quality), processes (management control and the frame), methods (technical know-how), tools (automated support). See [[#1. Why a software process?|§1]].
 2. **Verification vs. validation, in the V-model:**
    - **verification** = built right: e.g. the integration test checks the architecture design (do the components work together as designed?);
    - **validation** = the right product: the acceptance test checks with the customer that the system meets the user requirements.
@@ -387,13 +397,13 @@ One row per model, in plain words:
 
 | Item | Section |
 |---|---|
-| reasons for a process; engineers' ethical challenges | §1 |
-| the 4 layers | §1 |
-| SPICE and its 6 levels | §2 |
-| each model: idea, inventor / year, when, criticism | §3, §4 |
-| the V-model; verification vs. validation | §3.3 |
-| wireframe vs. click dummy vs. landing page | §3.5 |
-| agile values, principles, roles, iterations, criticism | §3.8 |
+| reasons for a process; engineers' ethical challenges | [[#1. Why a software process?\|§1]] |
+| the 4 layers | [[#1. Why a software process?\|§1]] |
+| SPICE and its 6 levels | [[#2. Assessing a process SPICE\|§2]] |
+| each model: idea, inventor / year, when, criticism | [[#3. The process models\|§3]], [[#4. The comparison table, decoded\|§4]] |
+| the V-model; verification vs. validation | [[#3.3 V-model\|§3.3]] |
+| wireframe vs. click dummy vs. landing page | [[#3.5 Prototyping\|§3.5]] |
+| agile values, principles, roles, iterations, criticism | [[#3.8 Agile development\|§3.8]] |
 | which process fits the smart-glasses project | practice question 4 |
 
 ---

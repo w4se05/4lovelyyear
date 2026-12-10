@@ -1,15 +1,25 @@
 ---
+title: SQL Subqueries, Aggregation and Grouping (explained from zero)
+aliases:
+  - DB 05 Clueless
 course: Databases
+code: DB 05
+type: clueless
 companion-to: "[[DB 05 SQL Subqueries, Aggregation and Grouping]]"
-assumes: "DB 01–04, original and Clueless versions"
-tags: [db, clueless]
+assumes: DB 01–04, original and Clueless versions
+up: "[[00 DB Plan]]"
+prev: "[[DB 04 SQL Basics - Clueless]]"
+next: "[[DB 06 SQL Quantifiers, Recursion, Modification and Views - Clueless]]"
+tags:
+  - db
+  - clueless
 ---
 
 # DB 05 — SQL Subqueries, Aggregation and Grouping, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 05 SQL Subqueries, Aggregation and Grouping]] · **Assumes you know:** DB 01–04 (the university tables, select-from-where, aliases, `distinct`, NULL and unknown, `in`).
-> 1. Read **§0** first: two small ideas (column aliases with `as`, and what a median is).
+> 1. Read **[[#0. Two small ideas first|§0]]** first: two small ideas (column aliases with `as`, and what a median is).
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -22,7 +32,7 @@ tags: [db, clueless]
 ### 0.1 Naming a result column with `as`
 - `count(*) as NumParticipants` = "compute `count(*)` and **call that result column** NumParticipants". Without a name, the column would get an ugly automatic title.
 - You can then refer to that name later, e.g. `order by NumParticipants`.
-- `as` can also name a table-like result (`… ) as t` or just `… ) t`), like a table alias (DB 04 §4.2).
+- `as` can also name a table-like result (`… ) as t` or just `… ) t`), like a table alias ([[DB 04 SQL Basics#4.2 Qualified names and aliases|DB 04 §4.2]]).
 
 ### 0.2 Average, median, maximum
 - **Average** (`avg`): add all values, divide by how many there are. Grades 1.0, 2.0, 3.0 → average 2.0.
@@ -36,11 +46,11 @@ In the exercises, grades are German: **1.0 is best**, 4.0 is the last pass, **5.
 
 ## The two opening boxes, decoded
 - **Big picture:** three tools make SQL far more powerful than a single select-from-where:
-  1. **Subqueries** (§1): a query **inside** another query. The inner one produces a value or a small table, which the outer one uses, mostly in its `where`. You test against it with a comparison, `exists`, `in`, `any` or `all`.
-  2. **Aggregate functions** (§2): `count`, `sum`, `avg`, `max`, `min` squeeze a whole column into **one number**.
-  3. **Grouping** (§3): `group by` splits the rows into groups and computes those numbers **per group**; `having` then keeps or drops **whole groups** (while `where` keeps or drops **single rows**).
+  1. **Subqueries** ([[#1. Nested queries (subqueries)|§1]]): a query **inside** another query. The inner one produces a value or a small table, which the outer one uses, mostly in its `where`. You test against it with a comparison, `exists`, `in`, `any` or `all`.
+  2. **Aggregate functions** ([[#2. Aggregate functions|§2]]): `count`, `sum`, `avg`, `max`, `min` squeeze a whole column into **one number**.
+  3. **Grouping** ([[#3. group by and having|§3]]): `group by` splits the rows into groups and computes those numbers **per group**; `having` then keeps or drops **whole groups** (while `where` keeps or drops **single rows**).
 - **The evaluation order**, i.e. the order in which the DBMS mentally works through a query: **from → where → group by → having → select → order by**. Take the tables, drop rows, form groups, drop groups, pick the output columns, sort. It explains almost every rule in this note.
-- **Exam focus:** correlated vs. uncorrelated (§1); the `max` mistake (§2); counting with NULLs (§2); the group-by rule and where vs. having (§3); the traps of `all`/`any` with empty results and NULL (§1.1); the sheet tasks (§4).
+- **Exam focus:** correlated vs. uncorrelated ([[#1. Nested queries (subqueries)|§1]]); the `max` mistake ([[#2. Aggregate functions|§2]]); counting with NULLs ([[#2. Aggregate functions|§2]]); the group-by rule and where vs. having ([[#3. group by and having|§3]]); the traps of `all`/`any` with empty results and NULL ([[#1.1 Three kinds of subquery results|§1.1]]); the sheet tasks ([[#4. The worked sheets, decoded|§4]]).
 
 ---
 
@@ -85,7 +95,7 @@ A teacher wants the names of students who attend lecture 5.
   - `x > all (empty)` is **true**: "bigger than everyone on an empty list" can't be violated (vacuous truth, DB 02 §0.4).
   - `x > any (empty)` is **false**: "bigger than someone on an empty list": there's nobody to be bigger than.
 - **NULL in the inner result:**
-  - `x >= all (3, NULL)` means "x >= 3 **and** x >= NULL". The second part is unknown (DB 04 §3), so the whole thing can be at best **unknown**, never true → the row is **dropped**.
+  - `x >= all (3, NULL)` means "x >= 3 **and** x >= NULL". The second part is unknown ([[DB 04 SQL Basics#3. NULL and three-valued logic|DB 04 §3]]), so the whole thing can be at best **unknown**, never true → the row is **dropped**.
   - `x not in (3, NULL)` means "x <> 3 **and** x <> NULL" → at best unknown → **never true**. So a single NULL in a `not in` list makes it return **nothing**.
 - **Two shortcuts:** `= any` means the same as `in` ("equal to someone on the list"); `<> all` means the same as `not in` ("different from everyone on the list").
 
@@ -97,7 +107,7 @@ A teacher wants the names of students who attend lecture 5.
 
 ### 1.3 Subqueries outside `where`
 - **In `select`:** a correlated subquery that produces **one value per output row**, shown as an extra column. The original's example lists each professor plus the **sum of credits** of the lectures they give (`teach_load`: their teaching load), computed by a little query that looks up that professor's lectures.
-- **In `from`:** a query's result is a table, so it can stand where a table name stands (give it a name after the bracket). Old SQL (SQL-86) didn't allow it; today it's allowed but used rarely. Example in DB 06 §2.
+- **In `from`:** a query's result is a table, so it can stand where a table name stands (give it a name after the bracket). Old SQL (SQL-86) didn't allow it; today it's allowed but used rarely. Example in [[DB 06 SQL Quantifiers, Recursion, Modification and Views#2. Self-joins and recursion|DB 06 §2]].
 
 ---
 
@@ -138,7 +148,7 @@ A teacher wants the names of students who attend lecture 5.
 **The group-by rule:** after grouping, each group becomes **one output row**. So `select` may only contain:
 - the **grouping columns** (the same for every row in the stack, so they're well defined), and
 - **aggregates** (one value per stack).
-- Anything else is ambiguous: `select Semester, Birthday, count(*) … group by Semester` fails because a semester stack holds many different birthdays. Same problem as the `max` error in §2.
+- Anything else is ambiguous: `select Semester, Birthday, count(*) … group by Semester` fails because a semester stack holds many different birthdays. Same problem as the `max` error in [[#2. Aggregate functions|§2]].
 - **Tip:** to show each student's name per group, group by the **key and the name** (`group by s.MatrNr, s.SName`). The key makes the groups correct (two students named "Müller" stay separate), and the name is then allowed in `select`.
 
 ### 3.2 having
@@ -164,7 +174,7 @@ A teacher wants the names of students who attend lecture 5.
 - **d) Professors ranked by average grade:** join Professor and Examination, group per professor (key + name), compute `avg(e.Grade)`, name it AvgGrade, sort ascending (best average first).
 - **e) Count only passed exams:** passed = grade < 5. This is a condition on **single exams** (rows), so it goes into **`where`**, before averaging. In `having` it would be wrong: having judges whole stacks, not single exams.
 - **f) Students in "databases":** a join of attends and Lecture. No `distinct` needed: a student attends a lecture at most once (the pair is attends' key), and only one lecture has that title.
-- **g) Students NOT in "databases":** `not in` with f as the inner query. This also includes students who attend **nothing**. Safe from the NULL trap of §1.1, because MatrNr in attends is never NULL.
+- **g) Students NOT in "databases":** `not in` with f as the inner query. This also includes students who attend **nothing**. Safe from the NULL trap of [[#1.1 Three kinds of subquery results|§1.1]], because MatrNr in attends is never NULL.
 
 **Sheet 6, ex. 1:**
 - **a)** a filter (`<> 1`) and a sort (`desc`).
@@ -173,29 +183,29 @@ A teacher wants the names of students who attend lecture 5.
 - **d)** "at least three lectures" is a condition on the **count of a stack** → `having count(*) >= 3`.
 - **e)** two conditions joined with `or`.
 - **f) Professors sharing a room with another professor:** a **self-join** (two copies of Professor): same room, **different** professors (`p1.ProfID <> p2.ProfID`, so nobody matches themself). `distinct` because with three professors in one room, each would appear twice.
-- **g) The median age:** "the student with as many students born **before** them as **after** them" (§0.2). Two correlated subqueries count, for the current student, how many have an earlier and how many a later birthday; keep the student where the two counts are equal. With 7 students, it's the 4th (3 before, 3 after).
+- **g) The median age:** "the student with as many students born **before** them as **after** them" ([[#0.2 Average, median, maximum|§0.2]]). Two correlated subqueries count, for the current student, how many have an earlier and how many a later birthday; keep the student where the two counts are equal. With 7 students, it's the 4th (3 before, 3 after).
 
 **Sheet 6, ex. 2: the oldest student (smallest birthday):**
-- *With `all`:* `Birthday <= all (… where Birthday is not null)`. The `is not null` is essential: one NULL birthday in the list would make `<= all` never true (§1.1), and the result would be empty.
+- *With `all`:* `Birthday <= all (… where Birthday is not null)`. The `is not null` is essential: one NULL birthday in the list would make `<= all` never true ([[#1.1 Three kinds of subquery results|§1.1]]), and the result would be empty.
 - *Without `all`:* `Birthday = (select min(Birthday) from Student)`; `min` ignores NULLs anyway.
 - *With `not exists`:* "students for whom **no** other student has an earlier birthday". The catch: for a student whose own birthday is NULL, every comparison "earlier than NULL" is unknown, so "no earlier student exists" comes out **true**, and they're wrongly included. Adding `and s.Birthday is not null` fixes it.
 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **Correlated or not?** The inner query uses `s.MatrNr` from outside → **correlated** (§1).
-2. **Counting grades 1.3, 2.0, NULL, 1.3** → 4 rows, 3 non-NULL, 2 different (§2).
-3. **The `max(Semester)` error and fix** → §2: a subquery finds the top semester, the outer query fetches who has it.
-4. **where vs. having** → §3.2.
-5. **`5 > all (empty)` = true, `5 > any (empty)` = false, `5 > all (3, NULL)` = unknown** → §1.1.
+1. **Correlated or not?** The inner query uses `s.MatrNr` from outside → **correlated** ([[#1. Nested queries (subqueries)|§1]]).
+2. **Counting grades 1.3, 2.0, NULL, 1.3** → 4 rows, 3 non-NULL, 2 different ([[#2. Aggregate functions|§2]]).
+3. **The `max(Semester)` error and fix** → [[#2. Aggregate functions|§2]]: a subquery finds the top semester, the outer query fetches who has it.
+4. **where vs. having** → [[#3.2 having|§3.2]].
+5. **`5 > all (empty)` = true, `5 > any (empty)` = false, `5 > all (3, NULL)` = unknown** → [[#1.1 Three kinds of subquery results|§1.1]].
 6. **Lectures with more participants than lecture 1** → group attends per lecture, and in `having` compare each stack's count with a single-value subquery counting lecture 1.
 7. **Professors with at least 2 exams, most first** → join, group (key + name), `having count(*) >= 2`, `order by … desc`.
 8. **`in` → `exists`** → the recipe in §1.2.
 9. **Average number of lectures among students who attend at least one** → a subquery **in `from`** first builds a little table (one row per student with their count); the outer query averages that column.
-10. **Students older than all professors** → `Birthday < all (…)` with `is not null` inside, for the NULL reason in §1.1.
+10. **Students older than all professors** → `Birthday < all (…)` with `is not null` inside, for the NULL reason in [[#1.1 Three kinds of subquery results|§1.1]].
 
 ## ✅ The "Can I…?" list, decoded
-Correlated vs. uncorrelated, `in` ↔ `exists` → §1, §1.2 · the three result kinds → §1.1 · empty/NULL traps → §1.1 · counting with NULLs → §2 · the `max` fix → §2 · grouping, where vs. having → §3 · the sheets → §4.
+Correlated vs. uncorrelated, `in` ↔ `exists` → [[#1. Nested queries (subqueries)|§1]], §1.2 · the three result kinds → [[#1.1 Three kinds of subquery results|§1.1]] · empty/NULL traps → [[#1.1 Three kinds of subquery results|§1.1]] · counting with NULLs → [[#2. Aggregate functions|§2]] · the `max` fix → [[#2. Aggregate functions|§2]] · grouping, where vs. having → [[#3. group by and having|§3]] · the sheets → [[#4. The worked sheets, decoded|§4]].
 
 ---
 

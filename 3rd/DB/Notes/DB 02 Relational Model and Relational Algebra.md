@@ -1,13 +1,28 @@
 ---
-course: Databases
-lecture: 2–5
 title: Relational Model (schema, instance, keys, DDL) and Relational Algebra (projection, selection, product, joins, outer joins, set operations, division)
+aliases:
+  - DB 02
+course: Databases
+code: DB 02
+type: note
+lecture: 2–5
 source: WS2627/Databases/Lect/db2627_rel.pdf (cumulative version)
 sheet: 2, 3 (ex. 1–2), 4 (ex. 1)
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev: "[[DB 01 Introduction]]"
+next: "[[DB 03 Relational Tuple Calculus]]"
+clueless: "[[DB 02 Relational Model and Relational Algebra - Clueless]]"
+cards:
+  - "[[DB-1 Relational Model]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 02 — Relational Model and Relational Algebra
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · ← [[DB 01 Introduction|DB 01]] · → [[DB 03 Relational Tuple Calculus|DB 03]] · 🐣 [[DB 02 Relational Model and Relational Algebra - Clueless|Clueless version]] · 🃏 [[DB-1 Relational Model|Cards DB-1]]
 
 > [!abstract] The big picture
 > The **relational model** (E. F. Codd, 1970s, Turing Award) stores everything as **relations** = tables. A relation is a **set** of tuples, so there is **no order and no duplicates**.
@@ -15,9 +30,9 @@ tags: [db, note]
 > The operators: **$\pi$ projection, $\sigma$ selection, $\times$ cross product, $\bowtie$ joins (theta, equi, natural, outer), $\rho$ rename, $\cup$ $\cap$ $\setminus$ set operations, $\div$ division** (for "**all**" queries).
 
 > [!info] Exam focus
-> - **Evaluate RA expressions by hand** on small relations (sheets 2 and 3). Traps: **projection removes duplicates**; a natural join **without common attributes is a cross product**; **outer join** pads with NULL.
-> - **Write RA queries** for the university schema (sheets 2–4): choose the right joins, project at the end.
-> - **Division**: definition, formula, intuition ("for all"), and the dependency on the divisor's contents (**empty divisor → everything qualifies**).
+> - ==Evaluate RA expressions by hand== on small relations (sheets 2 and 3). Traps: ==projection removes duplicates==; a natural join ==without common attributes is a cross product==; ==outer join== pads with NULL.
+> - ==Write RA queries== for the university schema (sheets 2–4): choose the right joins, project at the end.
+> - ==Division==: definition, formula, intuition ("for all"), and the dependency on the divisor's contents (==empty divisor → everything qualifies==).
 
 ---
 
@@ -34,6 +49,8 @@ tags: [db, note]
 > Each attribute has a **domain** = its type, the set of allowed values: dom(MatrNr) = integer.
 > **Cardinality** = number of tuples in the relation.
 
+^def-relation-schema-instance
+
 **Example:**
 
 | MatrNr | Name | Birthday |
@@ -49,12 +66,16 @@ Schema in pseudo-code: `Student(MatrNr: integer, Name: string, Birthday: date)`.
 > $$R \subseteq D_1 \times D_2 \times \dots \times D_n$$
 > e.g. $\text{Student} \subseteq \text{integer} \times \text{string} \times \text{date}$.
 
+^def-formal-definition
+
 ### 1.2 Keys
 > [!definition] Key, candidate key, primary key
 > - **Key:** a **minimal** set of attributes whose values **uniquely identify a tuple**.
 > - There can be several keys = **candidate keys**.
 > - One of them is chosen as the **primary key**; it is **underlined** in the schema: Student(<u>MatrNr</u>, Name, Birthday).
 > - "Minimal" means: remove any attribute and it no longer identifies tuples. {MatrNr, Name} identifies tuples too, but it is **not minimal** → not a key (a *superkey*).
+
+^def-key-candidate-key-primary-key
 
 **The exercise schema** (keys underlined in the sheets):
 - Student(<u>MatrNr</u>, SName, Birthday, Semester)
@@ -111,6 +132,8 @@ Full SQL details: [[DB 04 SQL Basics]].
 > $$R_1 \bowtie_{R_1.A_i = R_2.A_j} R_2 = \sigma_{R_1.A_i = R_2.A_j}(R_1 \times R_2)$$
 > A dedicated operator because it is frequent and can be **implemented much more efficiently** than a product.
 
+^def-join-cross-product-selection
+
 | Join type | Join predicate |
 |---|---|
 | **Theta join ($\theta$-join)** | the most general: **arbitrary comparisons** ($=, \neq, <, \leq, >, \geq$) |
@@ -149,6 +172,8 @@ An inner join drops **"dangling" tuples** (no partner). An **outer join** keeps 
 > [!definition] Prerequisite: compatible schemas
 > Same **number of attributes**, and corresponding attributes have the **same types**. (Rename if the names differ.)
 
+^def-prerequisite-compatible-schemas
+
 Prof1 = {(1, Schmitt), (2, Maier)}, Prof2 = {(1, Schmitt), (3, Stein)}:
 - **$\text{Prof1} \cup \text{Prof2}$** = (1, Schmitt), (2, Maier), (3, Stein) – no duplicates.
 - **$\text{Prof1} \cap \text{Prof2}$** = (1, Schmitt).
@@ -168,6 +193,8 @@ Prof1 = {(1, Schmitt), (2, Maier)}, Prof2 = {(1, Schmitt), (3, Stein)}:
 > 3. $\setminus\, R_1$ = the combinations that are **missing**.
 > 4. $\pi_{\mathcal{R}_1 \setminus \mathcal{R}_2}$ of that = candidates with **at least one missing** partner.
 > 5. Candidates **minus** those = the result.
+
+^def-division
 
 > [!example]- The slides' example: "MatrNr of students who attend all lectures"
 > attends(MatrNr, LectNr) = (1,1) (1,2) (2,1) (2,3) (3,1) (3,2) (3,3)
@@ -240,7 +267,7 @@ Prof1 = {(1, Schmitt), (2, Maier)}, Prof2 = {(1, Schmitt), (3, Stein)}:
 ## ✍️ Practice (answers hidden)
 
 > [!question]- 1. Define schema, instance, tuple, attribute, domain, cardinality, key, candidate key, primary key.
-> See §1.1–1.2. Key = **minimal** identifying attribute set; candidate keys = all keys; primary key = the chosen one (underlined).
+> See [[#1.1 Terms|§1.1–1.2]]. Key = **minimal** identifying attribute set; candidate keys = all keys; primary key = the chosen one (underlined).
 
 > [!question]- 2. Why does $\pi_{\text{Birthday}}(\text{Student})$ return fewer rows than `select Birthday from Student`?
 > RA is **set**-based and **removes duplicates**; SQL works on **bags** and keeps them (unless `distinct`).
@@ -278,4 +305,4 @@ Prof1 = {(1, Schmitt), (2, Maier)}, Prof2 = {(1, Schmitt), (3, Stein)}:
 - [ ] write RA queries for the exercise schema, including "all" with $\div$
 
 ## 🔗 Sources
-Slides: `WS2627/Databases/Lect/db2627_rel.pdf` · Sheets 2, 3, 4 · Previous: [[DB 01 Introduction]] · Next: [[DB 03 Relational Tuple Calculus]] · Patterns: [[DB Query Patterns]] · Plan: [[00 DB Plan]]
+Slides: [db2627_rel.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_rel.pdf) · Sheets 2, 3, 4 · Previous: [[DB 01 Introduction]] · Next: [[DB 03 Relational Tuple Calculus]] · Patterns: [[DB Query Patterns]] · Plan: [[00 DB Plan]]

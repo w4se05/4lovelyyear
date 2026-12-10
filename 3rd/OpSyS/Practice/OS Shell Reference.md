@@ -1,8 +1,12 @@
 ---
+title: Every shell command and script pattern from exercise sheets 1–10
 course: Operating Systems
 type: practice
-title: Every shell command and script pattern from exercise sheets 1–10
-tags: [os, practice, shell]
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - practice
+  - shell
 ---
 
 # OS Shell Reference — sheets 1–10
@@ -129,6 +133,7 @@ x=$((a + b))            # arithmetic, bash style
 ```
 
 **Comparisons inside `[ ]` (spaces around the brackets!):**
+
 | Numbers | Strings | Files |
 |---|---|---|
 | `-eq -ne -gt -ge -lt -le` | `==` `!=` `-z` (empty) | `-e` exists · `-f` regular file · `-d` directory · `-L` symlink · `-S` socket · `-p` named pipe · `-r/-w/-x` readable / writable / executable |

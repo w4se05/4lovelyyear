@@ -1,13 +1,26 @@
 ---
-course: Operating Systems
-lecture: 6
 title: File Systems, Inodes, Block Addressing, FAT, Journaling, Extents, COW, Cache, Defragmentation
+aliases:
+  - OS 06
+course: Operating Systems
+code: OS 06
+type: note
+lecture: 6
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_06_en.pdf
 sheet: 6
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 05 Memory Management]]"
+next: "[[OS 07 Processes and Process Management]]"
+clueless: "[[OS 06 File Systems - Clueless]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 06 — File Systems
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 05 Memory Management|OS 05]] · → [[OS 07 Processes and Process Management|OS 07]] · 🐣 [[OS 06 File Systems - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > A **file system** organizes how files (byte sequences that belong together) are stored on a drive, and manages their **names and metadata**. It works in **clusters**, not device blocks.
@@ -23,22 +36,22 @@ tags: [os, note]
 > The OS speeds everything up with a **page cache** in RAM (**write-back**). That is also why **defragmentation** brings almost nothing on Linux.
 
 > [!info] Exam focus
-> Mostly **definitions, comparisons and true/false**:
-> - inode contents (everything **except the name**)
+> Mostly ==definitions, comparisons and true/false==:
+> - inode contents (everything ==except the name==)
 > - cluster size trade-off
-> - how a directory is implemented, and why **moving is faster than copying**
+> - how a directory is implemented, and why ==moving is faster than copying==
 > - absolute vs. relative paths
 > - boot block, super block, block groups
 > - what the FAT stores
-> - FAT12/16/32/exFAT limits and the reason for the **4 GB limit**
+> - FAT12/16/32/exFAT limits and the reason for the ==4 GB limit==
 > - the 3 journaling variants with pros and cons
-> - the **3 values of an extent**
+> - the ==3 values of an extent==
 > - COW (the two correct answers)
 > - write-back vs. write-through
 > - the defragmentation "discoveries"
 >
-> Small calculations: cluster waste, block-group size, the FAT12 maximum size, 48 KB vs. 512 MB in ext4, and reading a **little-endian** hexdump field.
-> Shell part of the sheet: **sed** and **awk** (see [[OS Shell Reference]]).
+> Small calculations: cluster waste, block-group size, the FAT12 maximum size, 48 KB vs. 512 MB in ext4, and reading a ==little-endian== hexdump field.
+> Shell part of the sheet: ==sed== and ==awk== (see [[OS Shell Reference]]).
 
 ---
 
@@ -51,9 +64,13 @@ tags: [os, note]
 > - lets processes and users access files by their **abstract file names**, not by memory addresses;
 > - should cause **only little overhead for metadata**.
 
+^def-file-system
+
 > [!definition] Absolute vs. relative path name
 > - **Absolute path name:** describes the **complete path from the root** to the file. It starts with `/`, e.g. `/var/log/messages` or `/home/<username>/Mail/inbox/`.
 > - **Relative path name:** **every path that does not begin with the root**, e.g. `Documents/MasterThesis/thesis.tex`. It is resolved from the current directory.
+
+^def-absolute-vs-relative-path-name
 
 > [!warning] Two classic traps
 > - The path **separator is not the same** on all OSs (`/` on UNIX, `\` on Windows).
@@ -73,7 +90,7 @@ tags: [os, note]
 | Overhead for large files | **rises** (more cluster numbers to manage) | **falls** |
 | Capacity lost to **internal fragmentation** | **falls** | **rises** |
 
-> [!example] Internal fragmentation in numbers
+> [!example]- Internal fragmentation in numbers
 > - File 1 KB, cluster 2 KB → **1 KB lost**.
 > - File 1 KB, cluster 64 KB → **63 KB lost**.
 > - A file of 10 KB with 4 KB clusters needs $\lceil 10/4 \rceil = 3$ **clusters = 12 KB** → 2 KB lost in the last cluster.
@@ -86,12 +103,16 @@ tags: [os, note]
 > - Each inode has a **unique inode number** within the file system.
 > - **All Linux file systems** are based on inodes.
 
+^def-inode-index-node
+
 > [!definition] Directory
 > A **directory is a file too**. Its content is a list of **file name + inode number** for every file in it.
 > - The **name lives in the directory**, not in the inode.
 > - So `ls -i` shows inode numbers. `.` is the directory itself and `..` is its parent.
 
-> [!example] Why moving is faster than copying (sheet question 6)
+^def-directory
+
+> [!example]- Why moving is faster than copying (sheet question 6)
 > - **Moving** a file *within one file system* only **removes one line (name + inode number) from the old directory and adds one line to the new one**. The data is not touched.
 > - **Copying** creates a **new inode** and **duplicates all the file contents**.
 > - The same holds for renaming. Moving to a *different* file system really is a copy plus a delete.
@@ -115,7 +136,7 @@ tags: [os, note]
 > - Single indirect: $1024 \times 4\,\text{KB} =$ **4 MB**.
 > - Double indirect: $1024^2 \times 4\,\text{KB} =$ **4 GB**.
 > - Triple indirect: $1024^3 \times 4\,\text{KB} =$ **4 TB**.
-> → The bigger the file, the more clusters are spent just on cluster numbers (**metadata overhead rises with file size**). This is the problem that **extents** solve (§7).
+> → The bigger the file, the more clusters are spent just on cluster numbers (**metadata overhead rises with file size**). This is the problem that **extents** solve ([[#7. Extents|§7]]).
 
 ---
 
@@ -140,7 +161,7 @@ tags: [os, note]
 - The clusters are combined into **block groups of the same size**. Each group manages its own metadata and free clusters.
 - **Maximum size of a block group $= 8 \times \text{cluster size (in bytes)}$ clusters.** The block bitmap is one cluster, and every bit stands for one cluster.
 
-> [!example] Block group size
+> [!example]- Block group size
 > - Cluster 4096 B → $8 \times 4096 =$ **32 768 clusters per group**.
 > - $32\,768 \times 4096\,\text{B} = 134\,217\,728\,\text{B} =$ **128 MB per block group**.
 
@@ -165,7 +186,7 @@ tags: [os, note]
 | 0x7 | 1 B | **file type**: 0 unknown, **1 regular file**, **2 directory**, 3 char device, 4 block device, 5 FIFO, 6 socket, 7 symlink |
 | 0x8 | string | **file name** |
 
-> [!example] Decoding `02 fd 05 00 14 00 0c 01 6c 69 65 73 …`
+> [!example]- Decoding `02 fd 05 00 14 00 0c 01 6c 69 65 73 …`
 > x86 is **little-endian**: the **least significant byte comes first** (lowest address). Reverse multibyte fields before converting.
 > - Inode: `02 fd 05 00` → `0x0005fd02` = **392450**. Check with `printf "%d\n" 0x0005fd02`.
 > - Record length: `14 00` → `0x0014` = **20 bytes**.
@@ -183,6 +204,8 @@ tags: [os, note]
 > - **occupied by a file**. Then it stores the **address of the next cluster** of the file, or marks it as the **last cluster**.
 >
 > → The clusters of a file form a **linked list (cluster chain)**. FAT was released in **1980 with QDOS** ("Quick and Dirty OS", later MS-DOS).
+
+^def-file-allocation-table-fat
 
 ### 5.1 Structure
 | Region | Content |
@@ -202,6 +225,8 @@ tags: [os, note]
 > [!definition] Typical FAT inconsistencies
 > - **Lost clusters:** clusters marked occupied in the FAT that **no file's chain reaches**.
 > - **Cross-linked clusters:** **two files' chains point to the same cluster**.
+
+^def-typical-fat-inconsistencies
 
 ### 5.2 Versions
 | | Released | Cluster number | Max. clusters | Cluster size | Limit / use today |
@@ -229,7 +254,7 @@ tags: [os, note]
   5. Keep the **first 3 characters after the (last) dot**.
   6. If the name already exists, use `~2`, `~3`, …
 
-> [!example] `A very long filename.test.pdf` → **`AVERYL~1.pdf`**
+> [!example]- `A very long filename.test.pdf` → **`AVERYL~1.pdf`**
 
 ### 5.4 Reading a FAT32 boot sector (slide example, 35 MB image)
 - Made with `dd if=/dev/zero of=fat32.dd bs=1024000 count=34`, then `mkfs.vfat -F 32`, then `mount -o loop`.
@@ -255,6 +280,8 @@ tags: [os, note]
 > - **Advantage:** after a crash, **only the files (clusters) and metadata that have a record in the journal must be checked**.
 > - **Drawback:** **more write operations**, because changes go to the journal first and then to the file system.
 
+^def-problem-and-solution
+
 | Variant | What is journaled | Advantage | Drawback | Where |
 |---|---|---|---|---|
 | **Metadata journaling (write-back)** | **only metadata (inode)** changes; clusters are written later by `sync()` | consistency check takes **a few seconds**; fast | only **metadata** is consistent → **data loss still possible** | optional in ext3/4, ReiserFS; **NTFS and XFS: only this** |
@@ -273,7 +300,7 @@ tags: [os, note]
 ---
 
 ## 7. Extents
-- **Problem:** with block addressing the **overhead grows with file size** (indirect clusters, §3).
+- **Problem:** with block addressing the **overhead grows with file size** (indirect clusters, [[#3. Block addressing (ext2/3, Minix, ReiserFS, Reiser4)|§3]]).
 - **Extent** = a large area of a file mapped to a **contiguous area of clusters** on the device. It is described by **3 values**:
   1. **start of the area in the file** (cluster number within the file);
   2. **size of the area** (in clusters);
@@ -281,7 +308,7 @@ tags: [os, note]
 - → **Less overhead** than listing every cluster.
 - Used by **JFS, XFS, btrfs, ext4** (Linux) and **NTFS** (Windows).
 
-> [!example] ext4: same 60 bytes, much more reach
+> [!example]- ext4: same 60 bytes, much more reach
 > - ext2/3: $15$ fields $\times\ 4\,\text{B} = 60\,\text{B}$ → **12 direct** clusters = **48 KB** at 4 KB clusters.
 > - ext4 reuses the 60 B as an **extent header (12 B) + $4$ extents $\times$ 12 B**.
 >   - An initialized extent holds up to $2^{15} = 32\,768$ clusters $\times\ 4\,\text{KB} =$ **128 MB**.
@@ -366,6 +393,8 @@ tags: [os, note]
 > 5. **Enlarging the file-system cache brings better results than defragmentation.**
 >
 > → It **only makes sense when seek times are huge** (HDD, and an OS that caches little).
+
+^def-the-five-discoveries
 
 ---
 
@@ -465,4 +494,4 @@ tags: [os, note]
 - [ ] write the sheet's **sed** and **awk** one-liners from memory
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_06_en.pdf` · Sheet 6 + solution · Previous: [[OS 05 Memory Management]] · Next: [[OS 07 Processes and Process Management]] · [[OS Calculations]] · [[OS Shell Reference]]
+Slides: [bts_WS2627_slideset_06_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_06_en.pdf) · Sheet 6 + solution · Previous: [[OS 05 Memory Management]] · Next: [[OS 07 Processes and Process Management]] · [[OS Calculations]] · [[OS Shell Reference]]

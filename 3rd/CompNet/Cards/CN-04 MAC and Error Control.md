@@ -1,7 +1,16 @@
 ---
+title: MAC and Error Control (flashcards)
+aliases:
+  - CN-04 cards
 course: Computer Networks
+type: cards
 source: "[[CN 04 Data Link MAC and Error Control]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/04-mac-error
 
 # CN-04 Data Link Layer: Medium Access and Error Control — Cards (script 05)

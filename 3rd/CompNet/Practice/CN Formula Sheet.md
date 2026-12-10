@@ -1,8 +1,12 @@
 ---
+title: Every formula and calculation type, with method, traps and fresh drills
 course: Computer Networks
 type: practice
-title: Every formula and calculation type, with method, traps and fresh drills
-tags: [cn, practice, formulas]
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - practice
+  - formulas
 ---
 
 # CN Formula Sheet

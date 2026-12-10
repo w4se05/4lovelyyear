@@ -1,3 +1,13 @@
+---
+title: Operating Systems knowledge graph report
+course: Operating Systems
+type: graph-report
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - graph
+---
+
 # Graph Report - os-graph  (2026-12-01)
 
 ## Corpus Check

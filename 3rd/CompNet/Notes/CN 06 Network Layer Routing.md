@@ -1,13 +1,28 @@
 ---
+title: 'Network Layer: Routing (inter-networking, autonomous systems, IGP/EGP, routing vs. forwarding, RIB/FIB, routing schemes, metrics, distance vector and Bellman-Ford, RIP, count-to-infinity, split horizon, link state and Dijkstra, OSPF areas, IS-IS, BGP, RPL, OLSR)'
+aliases:
+  - CN 06
 course: Computer Networks
+code: CN 06
+type: note
 lecture: 7
-title: "Network Layer: Routing (inter-networking, autonomous systems, IGP/EGP, routing vs. forwarding, RIB/FIB, routing schemes, metrics, distance vector and Bellman-Ford, RIP, count-to-infinity, split horizon, link state and Dijkstra, OSPF areas, IS-IS, BGP, RPL, OLSR)"
 source: WS2627/CompNet/WS25 reference/Lect/compnet-ws25-07.pdf (WS25 edition; WS26 script 07 not out yet)
 sheet: WS25 sheet 5 (official answers in WS25 exercise session 10)
-tags: [cn, note]
+status:
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 05 Network Layer IP]]"
+next: "[[CN 07 Transport Layer]]"
+clueless: "[[CN 06 Network Layer Routing - Clueless]]"
+cards:
+  - "[[CN-06 Routing]]"
+tags:
+  - cn
+  - note
 ---
 
 # CN 06 — Network Layer: Routing
+
+> [!nav] ↑ [[00 CompNet Plan|Plan]] · ← [[CN 05 Network Layer IP|CN 05]] · → [[CN 07 Transport Layer|CN 07]] · 🐣 [[CN 06 Network Layer Routing - Clueless|Clueless version]] · 🃏 [[CN-06 Routing|Cards CN-06]]
 
 > [!warning] Source: WS25 edition
 > Your WS26 course hasn't released script 07 yet. This note is built from the **WS25 script 07** (same lecturer; scripts 01–06 were identical in both years) and **WS25 sheet 5** with the **official answers from WS25 exercise session 10**. When the WS26 script comes out, check it against this note for changes.
@@ -20,14 +35,14 @@ tags: [cn, note]
 > - **BGP** is neither: it's a **path vector** protocol driven by **policies**.
 
 > [!info] Exam focus
-> - **Dijkstra by hand**: distance + predecessor for every node from a start node (mock exam Q7, **9 of 90 points**; sheet 5 ex. 4). Write a step table.
-> - **Bellman-Ford / RIP tables** round by round (sheet 5 ex. 3; script example).
-> - **Count-to-infinity**: what happens, why, the $15 \cdot 30\ \text{s} = 7{:}30$ min calculation, countermeasures (finite ∞, triggered updates, **split horizon**, **poison reverse**).
-> - **Which interface does the kernel choose?** for a routing table → **longest prefix match** (sheet 5 ex. 2.2). **Does the packet leave the subnet?** → AND with the mask (sheet 5 ex. 2.1, mock Q5b).
-> - **Classify protocols**: RIP = intra-AS, distance vector · OSPF = intra-AS, link state · BGP = inter-AS, **path vector** (sheet 5 ex. 1).
-> - **DV vs. LS** advantages/drawbacks; hop count drawback.
+> - ==Dijkstra by hand==: distance + predecessor for every node from a start node (mock exam Q7, ==9 of 90 points==; sheet 5 ex. 4). Write a step table.
+> - ==Bellman-Ford / RIP tables== round by round (sheet 5 ex. 3; script example).
+> - ==Count-to-infinity==: what happens, why, the $15 \cdot 30\ \text{s} = 7{:}30$ min calculation, countermeasures (finite ∞, triggered updates, ==split horizon==, ==poison reverse==).
+> - ==Which interface does the kernel choose?== for a routing table → ==longest prefix match== (sheet 5 ex. 2.2). ==Does the packet leave the subnet?== → AND with the mask (sheet 5 ex. 2.1, mock Q5b).
+> - ==Classify protocols==: RIP = intra-AS, distance vector · OSPF = intra-AS, link state · BGP = inter-AS, ==path vector== (sheet 5 ex. 1).
+> - ==DV vs. LS== advantages/drawbacks; hop count drawback.
 > - Definitions: AS, IGP/EGP, routing vs. forwarding, RIB/FIB, routing metric, source vs. hop-by-hop, reactive vs. proactive.
-> - The script's closing questions (in ✍️ Practice). **Skip:** OSPF internals (the script says "not discussed in detail"), the CAIDA map, RFC numbers beyond the main ones.
+> - The script's closing questions (in ✍️ Practice). ==Skip:== OSPF internals (the script says "not discussed in detail"), the CAIDA map, RFC numbers beyond the main ones.
 
 ---
 
@@ -43,7 +58,7 @@ The Internet joins **many networks with different layer 1/2 technologies** (Ethe
 4. The router receives the frame, takes out the IP packet and looks up the destination in its **forwarding table** (which lists all logical networks it's connected to and where to send everything else).
 5. The router is connected to Y's physical network through one of its NICs. It finds **Y's MAC with ARP**.
 6. The router puts the IP packet into a **new frame**: source MAC = **router**, destination MAC = **Y**.
-7. If network B's **MTU** is smaller than network A's, the router may have to **fragment** the packet (IPv4 only, CN 05 §4.9).
+7. If network B's **MTU** is smaller than network A's, the router may have to **fragment** the packet (IPv4 only, [[CN 05 Network Layer IP#4.9 Fragmentation|CN 05 §4.9]]).
 
 > [!definition] What changes at each hop, and what doesn't
 > | | Changes at every hop | Stays the same end to end |
@@ -53,8 +68,10 @@ The Internet joins **many networks with different layer 1/2 technologies** (Ethe
 > | TTL / hop limit | ✅ decremented by 1 | |
 > | Header checksum (IPv4) | ✅ recomputed (TTL changed) | |
 
+^def-what-changes-at-each-hop-and-what-doesn
+
 > [!warning] Trap
-> "The router replaces the destination IP with its own" is **wrong**. Only the **MAC** addresses change per hop. (Exception: a **NAT** router rewrites IPs and ports, CN 05 §4.8.)
+> "The router replaces the destination IP with its own" is **wrong**. Only the **MAC** addresses change per hop. (Exception: a **NAT** router rewrites IPs and ports, [[CN 05 Network Layer IP#4.8 Network Address Translation (NAT)|CN 05 §4.8]].)
 
 ---
 
@@ -67,8 +84,12 @@ The Internet joins **many networks with different layer 1/2 technologies** (Ethe
 >
 > ASes are connected by routers called **gateways**. Routing **between** ASes uses an **Exterior Gateway Protocol (EGP)** (also: **inter-domain** routing protocol). Today's EGP is **BGP**.
 
+^def-autonomous-system-as
+
 > [!definition] Autonomous System Number (ASN)
 > Every AS has a **unique ASN**. **IANA** assigns blocks of ASNs to the **Regional Internet Registries (RIRs)**, which assign them to organisations in their region. Europe: **RIPE NCC**. (Frankfurt UAS sits in **AS680**, the DFN research network, sheet 5 ex. 5.)
+
+^def-autonomous-system-number-asn
 
 | | IGP (intra-domain) | EGP (inter-domain) |
 |---|---|---|
@@ -92,6 +113,8 @@ The Internet joins **many networks with different layer 1/2 technologies** (Ethe
 > | Table | **Routing Information Base (RIB)**: auxiliary table with what the router has learned | **Forwarding Information Base (FIB)**: result of the local routing decision, only the **best next hop** per destination |
 > | Speed | slow (seconds, minutes) | fast (per packet, nanoseconds in hardware) |
 
+^def-routing-vs-forwarding
+
 > [!tip] See your own FIB
 > `netstat -r` (Windows and Linux) or `ip route show` (Linux). Columns: destination network, gateway (next hop, `0.0.0.0` = directly connected), mask, flags (`U` up, `G` via gateway, `H` host route), interface.
 
@@ -101,6 +124,8 @@ The script doesn't name it, but sheet 5 ex. 2.2 needs it:
 
 > [!definition] Longest prefix match
 > For a destination address, check **every** entry: does `destination AND genmask` equal the entry's destination? Of all matching entries, take the one with the **longest mask** (most 1-bits, most specific). The **default route** `0.0.0.0/0` matches everything but has the shortest mask, so it's used only when nothing else matches.
+
+^def-longest-prefix-match
 
 > [!example]- Example: which interface for 10.207.51.4? (sheet 5 ex. 2.2)
 > | Destination | Genmask | Prefix | Iface |
@@ -126,6 +151,8 @@ The script doesn't name it, but sheet 5 ex. 2.2 needs it:
 
 > [!definition] Requirements for a routing scheme
 > **Scalability** · **low overhead** (local and network resources) · **fault tolerance** · **loop freedom**.
+
+^def-requirements-for-a-routing-scheme
 
 ### 4.1 Classification of routing algorithms
 
@@ -175,6 +202,8 @@ flowchart TD
 > The **cost per link** defined by the routing protocol, used to compare paths and choose the **best** one. Path cost = **sum** of the link costs.
 > Typical metrics: **hop count** · **maximum throughput** (bandwidth) · **latency** · **link quality** (e.g. **ETX**, expected/estimated transmission count: how many transmissions a packet needs on average on a lossy link) · **energy** resources (sensor networks) · …
 
+^def-routing-metric
+
 ---
 
 ## 5. Distance vector routing
@@ -184,6 +213,8 @@ flowchart TD
 > - Every router **periodically sends its table to its direct neighbours only**.
 > - If a received table contains a path to a **new destination** or a **cheaper path** to a known one, the router **updates** its own table.
 > - It implements the **Bellman-Ford algorithm** (distributed).
+
+^def-distance-vector-routing
 
 ### 5.1 Bellman-Ford algorithm
 
@@ -230,6 +261,7 @@ $$\text{Metric}_{ij} + \text{Metric}_{jk} < \text{Metric}_{ik} \;?$$
 > **Round 4**: R2 now knows R6 via R3 for 7 → R1: R6 via R2 $1 + 7 = 8$ < 9 → **R6 via R2, 8**. After that nothing changes: **converged**.
 >
 > **Final tables** (destination: next hop / cost):
+>
 > | Router | R1 | R2 | R3 | R4 | R5 | R6 |
 > |---|---|---|---|---|---|---|
 > | **R1** | – / 0 | R2 / 1 | R2 / 2 | R2 / 4 | R2 / 3 | R2 / 8 |
@@ -249,6 +281,8 @@ $$\text{Metric}_{ij} + \text{Metric}_{jk} < \text{Metric}_{ik} \;?$$
 > - Metric: **hop count**.
 > - Maximum **15 hops**; **∞ := 16** (unreachable).
 > - One message carries **at most 25** routing table entries.
+
+^def-rip
 
 ### 5.3 The count-to-infinity problem
 
@@ -277,6 +311,8 @@ Only when the values reach **∞ = 16** do both routers know A is unreachable. M
 > [!definition] Count-to-infinity
 > After a link failure, distance vector routers keep **increasing** their distance to the lost destination **step by step** because they learn **outdated** routes from each other (routes that lead back through themselves), until the distance reaches the protocol's **∞**. Cause: a router only knows **distances**, not **paths**, so it can't see that a neighbour's route goes through itself.
 
+^def-count-to-infinity
+
 > [!example]- Calculation from the script: how long can it take?
 > Advertisements every **30 s**, ∞ is reached after **15** steps:
 > $$15 \cdot 30\ \text{s} = 450\ \text{s} = 7{:}30\ \text{min}$$
@@ -289,6 +325,8 @@ Only when the values reach **∞ = 16** do both routers know A is unreachable. M
 > | **Triggered updates** | send an update **immediately** when a route changes instead of waiting for the next 30 s period |
 > | **Split horizon** | **never advertise a route back over the port it was learned from**. C learned "A via B", so C never tells B about A. Requires storing **from which neighbour/port** each route was learned |
 > | **Poison reverse** (poisoned reverse) | stronger version: advertise the route back to where it was learned **with metric ∞** ("don't use me to reach A"). Actively marks the reverse path unreachable |
+
+^def-countermeasures
 
 > [!example]- Split horizon on the A – B – C chain
 > C learned from B that A is reachable via B. A fails:
@@ -320,6 +358,8 @@ Only when the values reach **∞ = 16** do both routers know A is unreachable. M
 > **+** reacts **faster** to topology changes and failures (fast convergence).
 > **−** every router stores the **whole topology**; **flooding** creates overhead.
 
+^def-link-state-routing
+
 ### 6.1 OSPF: Open Shortest Path First
 
 > [!definition] OSPF
@@ -328,6 +368,8 @@ Only when the values reach **∞ = 16** do both routers know A is unreachable. M
 > - Neighbour relationships are established and kept alive with the **Hello protocol** (sheet 5 ex. 5.1).
 > - Much more complex than RIP (not covered in detail in this course).
 
+^def-ospf
+
 > [!definition] Routing hierarchies with OSPF areas
 > Big difference to RIP: OSPF can build **hierarchies**. An AS is split into **areas**:
 > - each area is a **group of routers**,
@@ -335,6 +377,8 @@ Only when the values reach **∞ = 16** do both routers know A is unreachable. M
 > - a router can belong to **several areas** (area border routers connect them to the backbone).
 >
 > Advantages: **better scalability** (smaller topology databases, flooding stays inside an area) and **improved security**.
+
+^def-routing-hierarchies-with-ospf-areas
 
 ### 6.2 Dijkstra's algorithm
 
@@ -411,10 +455,14 @@ If you only need the path to **one** target node, you can stop as soon as that n
 > - BGP routers in the **default-free zone** must have a **complete RIB**: **no default route**.
 > - Peers **accept or discard** paths according to **policies** (shortest path, preferred neighbours, **hot potato** = hand traffic to the other AS as soon as possible, **cold potato** = keep it in your own network as long as possible), and decide by policy **which** routes they **advertise**.
 
+^def-bgp-path-vector-routing
+
 > [!definition] BGP selection in three steps
 > 1. **Preference:** assign every RIB entry a **preference** based on local **policies** and attributes.
 > 2. **Route selection:** per prefix choose by (1) **highest preference**, (2) **shortest AS path**, (3) additional **tie breakers**. The selected routes go into the **FIB**.
 > 3. **Route forwarding (advertising):** before passing FIB entries on to peers, **filter** them according to the policies.
+
+^def-bgp-selection-in-three-steps
 
 > [!info] BGP hijacking (sheet 5 ex. 5.3)
 > Accidental or malicious **takeover of IP prefixes** by announcing them in BGP (routers trust the announcements). Examples from the official answer: **8 April 2010**, a Chinese ISP announced ~15 % of Internet prefixes; **January 2017**, Iranian pornography censorship routes leaked to other networks. (Another famous one: Pakistan Telecom blocking YouTube worldwide in 2008.)
@@ -471,8 +519,9 @@ If you only need the path to **one** target node, you can stop as soon as that n
 > - Receiver: 239 = `11101111` → `11000000` = 192 → network **15.192.0.0**, subnet ID **3**.
 > - Same → **no**, the packet stays in the subnet and is delivered directly on the link layer.
 
-> [!question]- Ex. 2.2: Which interface does the kernel choose for each destination? (table in §3.1)
+> [!question]- Ex. 2.2: Which interface does the kernel choose for each destination? (table in [[#3.1 How a forwarding table is used longest prefix match|§3.1]])
 > Longest prefix match:
+>
 > | # | Destination | Matching entries | Chosen |
 > |---|---|---|---|
 > | 1 | 192.168.23.14 | 192.168.23.0/24, default | **wlan1** |
@@ -494,6 +543,7 @@ If you only need the path to **one** target node, you can stop as soon as that n
 > ```
 > **Step 1 (initialisation):** every router knows only itself (0), all others ? / ∞.
 > **Step 2 (direct neighbours):**
+>
 > | | A | B | C | D | E | F |
 > |---|---|---|---|---|---|---|
 > | A | –/0 | B/1 | C/1 | ∞ | ∞ | ∞ |
@@ -504,6 +554,7 @@ If you only need the path to **one** target node, you can stop as soon as that n
 > | F | ∞ | ∞ | ∞ | D/1 | ∞ | –/0 |
 >
 > **Step 3 (first exchange):** new 2-hop routes:
+>
 > | | A | B | C | D | E | F |
 > |---|---|---|---|---|---|---|
 > | A | –/0 | B/1 | C/1 | **B or C/2** | **B/2** | ∞ |
@@ -598,4 +649,4 @@ If you only need the path to **one** target node, you can stop as soon as that n
 - [ ] say what IS-IS, RPL and OLSR are for
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/WS25 reference/Lect/compnet-ws25-07.pdf` (Network Layer – Routing, WS25, 16 Dec 2025) · Sheet: `WS25 reference/Ex/compnet-ws25-exercise-sheet-05.pdf` · Official answers: `WS25 reference/Sessions/compnet-ws25-exercise-10.pdf` (Bellman-Ford p. 38–41, Dijkstra p. 42–45) · Mock exam Q7: [[CN Mock Exam]] · Dijkstra and Bellman-Ford results checked with a Python simulation · Previous: [[CN 05 Network Layer IP]] · Next: [[CN 07 Transport Layer]] · [[CN Formula Sheet]] · Cards: [[CN-06 Routing]] · Plan: [[00 CompNet Plan]]
+Script: [compnet-ws25-07.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Lect/compnet-ws25-07.pdf) (Network Layer – Routing, WS25, 16 Dec 2025) · Sheet: [compnet-ws25-exercise-sheet-05.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-05.pdf) · Official answers: [compnet-ws25-exercise-10.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-10.pdf) (Bellman-Ford p. 38–41, Dijkstra p. 42–45) · Mock exam Q7: [[CN Mock Exam]] · Dijkstra and Bellman-Ford results checked with a Python simulation · Previous: [[CN 05 Network Layer IP]] · Next: [[CN 07 Transport Layer]] · [[CN Formula Sheet]] · Cards: [[CN-06 Routing]] · Plan: [[00 CompNet Plan]]

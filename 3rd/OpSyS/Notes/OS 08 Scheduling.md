@@ -1,13 +1,26 @@
 ---
-course: Operating Systems
-lecture: 8
 title: Process Switching (Dispatcher), Scheduling Methods, CFS, EEVDF
+aliases:
+  - OS 08
+course: Operating Systems
+code: OS 08
+type: note
+lecture: 8
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_08_en.pdf
 sheet: 8
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 07 Processes and Process Management]]"
+next: "[[OS 09 Synchronization, Deadlocks and IPC]]"
+clueless: "[[OS 08 Scheduling - Clueless]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 08 — Process Switching and Scheduling
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 07 Processes and Process Management|OS 07]] · → [[OS 09 Synchronization, Deadlocks and IPC|OS 09]] · 🐣 [[OS 08 Scheduling - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > In multitasking the OS keeps doing two jobs:
@@ -19,9 +32,9 @@ tags: [os, note]
 > Methods that need to **know the CPU time in advance** (SJF, SRTF, LJF, LRTF, HRRN) were **removed** from the course as unrealistic.
 
 > [!info] Exam focus
-> - **The Gantt-chart task (almost guaranteed):** RR with $q = 1$ ms, FCFS, priority-driven (sometimes EDF) → **runtime and waiting time per process and on average**.
+> - ==The Gantt-chart task (almost guaranteed):== RR with $q = 1$ ms, FCFS, priority-driven (sometimes EDF) → ==runtime and waiting time per process and on average==.
 > - Preemptive vs. non-preemptive with a drawback of each; system idle process.
-> - Which methods are **fair / preemptive**; how **multilevel feedback** and **CFS** work (draw the red-black tree idea); EEVDF lag.
+> - Which methods are ==fair / preemptive==; how ==multilevel feedback== and ==CFS== work (draw the red-black tree idea); EEVDF lag.
 > - Shell part: `case`, `expr`, function libraries (`. file`), `$RANDOM`, `for ((…))`, `printf %04u`, renaming with `sed` (see [[OS Shell Reference]]).
 
 ---
@@ -30,6 +43,8 @@ tags: [os, note]
 > [!definition] Dispatching vs. scheduling
 > - **Dispatching:** switching the CPU during a process switch. The **dispatcher carries out the state transitions**.
 > - **Scheduling:** determining **the point in time of the switch** and **the execution order** of the processes.
+
+^def-dispatching-vs-scheduling
 
 - **ready ⇄ blocked** transitions: the dispatcher just **moves PCBs between the status lists**.
 - **Any transition to or from running** means a real **process switch**. The dispatcher must:
@@ -44,6 +59,8 @@ tags: [os, note]
 > - Since Windows 2000 it **puts the CPU into a power-saving mode**.
 > - There is **one per CPU core** (per logical CPU with hyperthreading). Linux likewise has **one idle task per CPU**, which shows up as "idle" in `top`.
 
+^def-system-idle-process
+
 ---
 
 ## 2. Criteria and the two classes
@@ -57,7 +74,7 @@ tags: [os, note]
 | Note | | the benefits, especially **respecting priorities**, **outweigh** the drawback |
 | Examples | Windows 3.x, MacOS 8/9, Windows 95/98/Me (16-bit processes) | **Linux**, MacOS X, Win 95/98/Me (32-bit), **Windows NT…11**, FreeBSD |
 
-> [!example] Order matters: $A = 24$ ms, $B = 2$ ms, run one after the other
+> [!example]- Order matters: $A = 24$ ms, $B = 2$ ms, run one after the other
 > | Order | Runtime A | Runtime B | Avg. runtime | Wait A | Wait B | Avg. wait |
 > |---|---|---|---|---|---|---|
 > | A, B | 24 | 26 | **25 ms** | 0 | 24 | **12 ms** |
@@ -69,6 +86,8 @@ tags: [os, note]
 > - **CPU time:** the time a process needs on the CPU to complete.
 > - **Runtime ("lifetime")** = time from **creation to termination** = **CPU time + waiting time** = finish time − arrival time.
 > - **Waiting time** = time spent in state **ready** = **runtime − CPU time**.
+
+^def-the-two-numbers-every-task-asks-for
 
 ---
 
@@ -161,12 +180,13 @@ tags: [os, note]
 - **Eligible time:** when an ineligible process will become eligible again.
 - **Virtual deadline:** computed from the eligible time and the time-slice length, which depends on the nice value. **The eligible process with the earliest virtual deadline runs next.** The purpose is **better latency** for real-time and interactive processes.
 
-> [!example] EEVDF lag example (3 processes, same nice value, 30 ms slices, so the fair share per slice is 10 ms each)
+> [!example]- EEVDF lag example (3 processes, same nice value, 30 ms slices, so the fair share per slice is 10 ms each)
 > | After… | lag A | lag B | lag C | Eligible |
 > |---|---|---|---|---|
 > | start | 0 | 0 | 0 | A, B, C |
 > | A ran 30 ms | 10 − 30 = **−20** | **+10** | **+10** | B, C |
 > | B ran 30 ms | −20 + 10 = **−10** | 10 + 10 − 30 = **−10** | **+20** | **only C** |
+>
 > Every slice, each process "earns" 10 ms and the runner "pays" 30 ms. The sums are 0 each time.
 
 ### 3.10 Summary table
@@ -308,4 +328,4 @@ tags: [os, note]
 - [ ] write the `case`/`expr` calculator, the function library, the `$RANDOM` loop and the file create/rename scripts
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_08_en.pdf` · Sheet 8 + solution · Previous: [[OS 07 Processes and Process Management]] · Next: [[OS 09 Synchronization, Deadlocks and IPC]] · [[OS Calculations]] · [[OS Shell Reference]]
+Slides: [bts_WS2627_slideset_08_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_08_en.pdf) · Sheet 8 + solution · Previous: [[OS 07 Processes and Process Management]] · Next: [[OS 09 Synchronization, Deadlocks and IPC]] · [[OS Calculations]] · [[OS Shell Reference]]

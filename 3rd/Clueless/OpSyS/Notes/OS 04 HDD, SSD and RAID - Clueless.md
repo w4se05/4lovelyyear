@@ -1,15 +1,25 @@
 ---
+title: HDD, SSD and RAID (explained from zero)
+aliases:
+  - OS 04 Clueless
 course: Operating Systems
+code: OS 04
+type: clueless
 companion-to: "[[OS 04 HDD, SSD and RAID]]"
-assumes: "OS 01–03, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–03, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 03 Computer Architecture, IO and Storage - Clueless]]"
+next: "[[OS 05 Memory Management - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 04 — HDD, SSD and RAID, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 04 HDD, SSD and RAID]] · **Assumes you know:** OS 01–03 (disks as secondary storage, block devices, bits/bytes, $2^n$, controllers, cache, the shell).
-> 1. Read **§0** first: rotation speed, the XOR operation, and a few size words.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: rotation speed, the XOR operation, and a few size words.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -27,7 +37,7 @@ tags: [os, clueless]
 - **XOR** (written $\oplus$) compares bits: **1 if they differ, 0 if they're the same**: $0 \oplus 0 = 0$, $0 \oplus 1 = 1$, $1 \oplus 0 = 1$, $1 \oplus 1 = 0$.
 - For several bits in a row: the result is **1 if the number of 1s is odd**, 0 if even. $1 \oplus 1 \oplus 1 = 1$ (three 1s).
 - On whole bit rows, apply it position by position: `1010` ⊕ `0110` = `1100`.
-- **The magic property:** XOR-ing something twice cancels it out ($a \oplus b \oplus b = a$). That's what lets RAID **rebuild lost data** (§4.1).
+- **The magic property:** XOR-ing something twice cancels it out ($a \oplus b \oplus b = a$). That's what lets RAID **rebuild lost data** ([[#4.1 The levels, decoded|§4.1]]).
 
 ### 0.3 "Floor" and logarithm (only for one table row)
 - $\lfloor x \rfloor$ = round **down**; $\log_2 n$ = "2 to the power of what gives $n$" ($\log_2 8 = 3$). They only appear in the RAID 2 row.
@@ -60,7 +70,7 @@ tags: [os, clueless]
 - The old interface and BIOS (OS 02) reserved only **10 bits for the cylinder** (max 1024), **8 bits for the head** (max 255), **6 bits for the sector** (max 63, because sector numbering **starts at 1**; sector 0 is unused).
 - Maximum capacity:
 $$1024 \times 255 \times 63 \times 512\,\text{B} = 8\,422\,686\,720\,\text{B} \approx 7.844\,\text{GB}$$
-  (dividing by $1024^3$ to get binary GB, OS 03 §0.2).
+  (dividing by $1024^3$ to get binary GB, OS 03 [[#0.2 XOR the "odd number of 1s?" operation|§0.2]]).
 - **No real 2.5" or 3.5" drive has more than 16 heads.** So the "255 heads" were a **logical** (pretend) geometry: the drive reports numbers that fit the BIOS, not its real build.
 
 **LBA** (*Logical Block Addressing*), for bigger drives: simply **number all sectors 0, 1, 2, 3 …**. Better, because with CHS **every ring had to have the same number of sectors**, which **wastes space**: the outer rings are longer and could hold more. With LBA the drive itself decides where sector number 1 000 000 physically is.
@@ -102,8 +112,8 @@ $$\text{average rotational latency [ms]} = \frac{60\,000 \times 0.5}{\text{RPM}}
 | Drawback | Why |
 |---|---|
 | **more expensive** per GB | |
-| **secure deletion is hard** | the SSD's internal bookkeeping (§2.2, wear levelling §2.4) may keep old copies of data where you can't reach them to overwrite |
-| **limited program/erase (P/E) cycles** | each write/erase slowly damages the cells (§2.1) |
+| **secure deletion is hard** | the SSD's internal bookkeeping ([[#2.2 Pages and blocks why writing is complicated\|§2.2]], wear levelling [[#2.4 SLC, MLC, TLC, QLC\|§2.4]]) may keep old copies of data where you can't reach them to overwrite |
+| **limited program/erase (P/E) cycles** | each write/erase slowly damages the cells ([[#2.1 How a flash cell works\|§2.1]]) |
 
 SSD latency: ≤ 20–100 µs, about **100× better** than an HDD.
 
@@ -127,7 +137,7 @@ SSD latency: ≤ 20–100 µs, about **100× better** than an HDD.
 
 ### 2.3 NOR vs. NAND flash
 Two ways of wiring the cells (the names come from logic circuits; just treat them as labels):
-- **NOR**: **every cell has its own data line** → you can read and write **any single cell directly** (**random access**, OS 03 §5.1) → **better latency**. But it's **complex and expensive**, uses more power, and only small capacities (≤ 32 MB). Used for **firmware** (OS 02) and in cars.
+- **NOR**: **every cell has its own data line** → you can read and write **any single cell directly** (**random access**, [[OS 03 Computer Architecture, IO and Storage#5.1 Storage technologies|OS 03 §5.1]]) → **better latency**. But it's **complex and expensive**, uses more power, and only small capacities (≤ 32 MB). Used for **firmware** (OS 02) and in cars.
 - **NAND**: cells are grouped into **pages**, and **each page shares one data line** → **far fewer lines** → less than half the chip area → **cheap and big**. But **no random access**: you read/write whole **pages** and erase whole **blocks** → slower latency. Used in **USB sticks, SSDs, memory cards**.
 
 ### 2.4 SLC, MLC, TLC, QLC
@@ -150,7 +160,7 @@ CPUs, caches and RAM have become faster **much faster** than HDDs: HDD latency w
 ### 4.1 The levels, decoded
 - **Striping** = cutting the data into pieces (**stripes**/blocks) and putting consecutive pieces on **different** drives, so several drives work at once.
 - **Mirroring** = writing **identical copies** to several drives.
-- **Parity** = extra **check information** computed with XOR (§0.2), from which **one** missing piece can be rebuilt.
+- **Parity** = extra **check information** computed with XOR ([[#0.2 XOR the "odd number of 1s?" operation|§0.2]]), from which **one** missing piece can be rebuilt.
 
 | Level | Plain meaning |
 |---|---|
@@ -164,7 +174,7 @@ CPUs, caches and RAM have become faster **much faster** than HDDs: HDD latency w
 
 **Parity with XOR**, decoded: in RAID 5, for each row of blocks across the drives, one drive stores
 $$P = \text{block}_{16} \oplus \text{block}_{17} \oplus \text{block}_{18} \oplus \text{block}_{19}$$
-- **Rebuilding:** if one block is lost, XOR **everything that's left** (the other blocks and the parity). Because each surviving value appears twice in that calculation (once directly, once inside P), it cancels out (§0.2), and the missing block remains.
+- **Rebuilding:** if one block is lost, XOR **everything that's left** (the other blocks and the parity). Because each surviving value appears twice in that calculation (once directly, once inside P), it cancels out ([[#0.2 XOR the "odd number of 1s?" operation|§0.2]]), and the missing block remains.
 
 **The worked example, step by step:** data blocks $D_1 = 1010$, $D_2 = 0110$, $D_3 = 1100$.
 - Parity: $1010 \oplus 0110 = 1100$; then $1100 \oplus 1100 = 0000$. So $P = 0000$.
@@ -217,14 +227,14 @@ The Linux example: `mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sda1
 ---
 
 ## ✍️ The practice questions, decoded
-**1–19** are the explanations above: 1 → §1.1 · 2 → end of §1.3 · 3 → §1.3 · 4 → the CHS worked example in §1.3 · 5 → §1.2 · 6 → $30\,000 / 10\,800 \approx 2.78$ ms (§1.3) · 7–8 → §2 · 9 → §2.2 · 10 → §2.3 · 11–12 → §2.4 · 13–14 → §4.1–4.2 · 16–18 → §4.1–4.2 · 19 → §4.4.
+**1–19** are the explanations above: 1 → [[#1.1 How the surface is organised|§1.1]] · 2 → end of [[#1.3 Access time|§1.3]] · 3 → [[#1.3 Access time|§1.3]] · 4 → the CHS worked example in [[#1.3 Access time|§1.3]] · 5 → [[#1.2 Addressing CHS and LBA|§1.2]] · 6 → $30\,000 / 10\,800 \approx 2.78$ ms ([[#1.3 Access time|§1.3]]) · 7–8 → [[#2. Solid State Drives (SSD)|§2]] · 9 → [[#2.2 Pages and blocks why writing is complicated|§2.2]] · 10 → [[#2.3 NOR vs. NAND flash|§2.3]] · 11–12 → [[#2.4 SLC, MLC, TLC, QLC|§2.4]] · 13–14 → [[#4.1 The levels, decoded|§4.1–4.2]] · 16–18 → [[#4.1 The levels, decoded|§4.1–4.2]] · 19 → [[#4.4 Who does the RAID work?|§4.4]].
 
 **15. "A RAID can replace backups"**: **wrong**. RAID protects against a **broken drive**, nothing else. If you **delete the wrong file** or a **virus** encrypts your data, RAID faithfully does the same thing on **all** drives at once. A backup is a separate copy from **before** the mistake.
 
-**20–21: shell** → §5. `echo -e` with `\n` creates the multi-line file (OS 01), then `wc -m` and `wc -w` count.
+**20–21: shell** → [[#5. Shell (sheet 4), decoded|§5]]. `echo -e` with `\n` creates the multi-line file (OS 01), then `wc -m` and `wc -w` count.
 
 ## ✅ The "Can I…?" list, decoded
-HDD structure → §1–1.1 · CHS limit, LBA → §1.2 · CHS calculations → §1.3 · rotational latency → §1.3 · SSD, floating gate, tunnelling → §2–2.1 · erase-before-write → §2.2 · NOR/NAND, SLC…QLC, wear levelling → §2.3–2.4 · RAID levels, table, capacity, XOR → §4.1–4.2 · hardware vs. software RAID → §4.4.
+HDD structure → [[#1. Hard disk drives (HDD)|§1–1.1]] · CHS limit, LBA → [[#1.2 Addressing CHS and LBA|§1.2]] · CHS calculations → [[#1.3 Access time|§1.3]] · rotational latency → [[#1.3 Access time|§1.3]] · SSD, floating gate, tunnelling → [[#2. Solid State Drives (SSD)|§2–2.1]] · erase-before-write → [[#2.2 Pages and blocks why writing is complicated|§2.2]] · NOR/NAND, SLC…QLC, wear levelling → [[#2.3 NOR vs. NAND flash|§2.3–2.4]] · RAID levels, table, capacity, XOR → [[#4.1 The levels, decoded|§4.1–4.2]] · hardware vs. software RAID → [[#4.4 Who does the RAID work?|§4.4]].
 
 ---
 

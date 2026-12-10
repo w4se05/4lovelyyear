@@ -1,12 +1,19 @@
 ---
-tags: [study-plan, software-engineering]
-course: "Software Engineering Analysis (WS2627) — Prof. Lokaiczyk"
+title: SWE-A study plan
+course: SWE-A (Software Engineering – Analysis)
+type: plan
+lecturer: Prof. Lokaiczyk
+semester: WS2627
 updated: 2026-11-27
+up: "[[00 Start Here]]"
+tags:
+  - study-plan
+  - software-engineering
 ---
 
 # 🕶️ SWE-A — Report Plan (smart glasses app)
 
-> [!abstract] What is graded (from `Templates/Project description.pdf`)
+> [!abstract] What is graded (from [Project description.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/Templates/Project%20description.pdf))
 > - **Team final report**, due **Mon 25 Jan 2027**. Final once submitted, no changes afterwards.
 > - **≥ 10 pages of content per person** (12 pt). Title page, references, declaration, table of contents and appendix don't count. Mark in the report **who wrote which section**.
 > - **≥ 4 UML diagrams per person:** use case, class, activity, sequence. Valid UML notation, with attributes and methods, naming conventions, **visibility, data types, return types**, different relationship types and **multiplicities**.
@@ -14,6 +21,11 @@ updated: 2026-11-27
 > - No implementation needed. Status presentations and Scrum meetings happen in the exercise groups; take the tutors' comments into the report.
 > - Templates in `WS2627/SWA-E/Templates/`: Final project report template.docx · Use Case Template.xlsx · Example Meeting protocol · Snowcard Template · Planning Poker · Final Presentation pptx. Tool used in the exercises: **MagicDraw**.
 > - Back to [[00 Start Here]] · [[Master Calendar]]
+
+## 📊 Dashboard
+Every note, practice page and card deck of this course. Set `status` in a note's properties (to-learn, learning, review, solid) and it shows here.
+
+![[Study Dashboard.base#SWE-A]]
 
 ## 🛠️ Method: write the report as you learn
 - **Every topic becomes a report section the same week.** There is no exam, so the report *is* your study output. The notes are for lookup while you write:
@@ -37,6 +49,7 @@ updated: 2026-11-27
 | **4–10 Jan** | **UI prototypes** + description | 1.5 | ☐ |
 | **11–17 Jan** | Merge with the team · cross-check: same class and method names in all diagrams · tutor feedback worked in | — | ☐ |
 | **18–24 Jan** | Summary · declaration · table of contents · page count per person · final read-through · **submit by Mon 25 Jan** | 0.5 | ☐ |
+
 Total ≈ 10 pages. If you are short, expand the diagram descriptions and the requirements, not the filler.
 
 ## ✅ Diagram checklist (short version; full one in [[SE UML Notation and Mistakes]])

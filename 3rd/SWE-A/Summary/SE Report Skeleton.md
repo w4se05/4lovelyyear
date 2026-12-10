@@ -1,14 +1,18 @@
 ---
+title: 'Skeleton of the final team report: required chapters, guiding questions, checklists and the submission rules (no drafted content)'
 course: SWE-A (Software Engineering – Analysis)
 type: summary
-title: Skeleton of the final team report: required chapters, guiding questions, checklists and the submission rules (no drafted content)
-tags: [se, summary, report]
+up: "[[00 SWE-A Plan]]"
+tags:
+  - se
+  - summary
+  - report
 ---
 
 # SE Report Skeleton
 
 > [!abstract] What this is
-> The **final team report is the whole SWE-A grade** (Pass / Fail, together with active participation in the exercises and the final presentation in class). This page turns the requirements of `Templates/Project description.pdf` into a **skeleton**: each required chapter with what it must contain, **guiding questions** to write from, the lecture note it is based on, and a **done checklist**.
+> The **final team report is the whole SWE-A grade** (Pass / Fail, together with active participation in the exercises and the final presentation in class). This page turns the requirements of [Project description.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/Templates/Project%20description.pdf) into a **skeleton**: each required chapter with what it must contain, **guiding questions** to write from, the lecture note it is based on, and a **done checklist**.
 > It deliberately contains **no drafted text**: the report must be the team's own work (you sign a declaration of authorship, and copied diagrams or text mean a fail). Write each section yourself; use the notes to know *what* belongs in it.
 
 > [!info] The hard rules (check them twice)
@@ -35,10 +39,10 @@ tags: [se, summary, report]
 | 1 | Introduction to the project | yes | [[SE 01 Introduction and Motivation]] | |
 | 2 | Requirements specification | yes | [[SE 02 Requirements Engineering]] | |
 | 3 | UML diagrams and their textual description | yes | [[SE 02 Requirements Engineering]], [[SE 03 UML Class Diagrams and Object-Oriented Analysis]], [[SE 04 UML Behaviour Diagrams]] | |
-| 4 | UI prototypes | yes | [[SE 05 Software Process Models]] §3.5 | |
+| 4 | UI prototypes | yes | [[SE 05 Software Process Models#3.5 Prototyping\|SE 05 §3.5]] | |
 | 5 | Summary | yes | – | |
 | – | Declaration of authorship and plagiarism | no | Project description | all |
-| – | Appendix: meeting protocols | no | [[SE 06 Scrum]] §6 | |
+| – | Appendix: meeting protocols | no | [[SE 06 Scrum#6. Practising Scrum in the project\|SE 06 §6]] | |
 
 Fill the **Who** column in the first team meeting and copy it into the report (responsibility per section is required).
 
@@ -75,7 +79,7 @@ Fill the **Who** column in the first team meeting and copy it into the report (r
 
 ## 3. UML diagrams and their textual description (per person: 4 diagrams)
 
-For each diagram: the **diagram** (exported from the tool, light mode, readable), a **caption** ("Figure 3.2: Class diagram of …, by …"), and **½–1 page of description** written to the guiding questions in [[SE UML Notation and Mistakes]] §6.
+For each diagram: the **diagram** (exported from the tool, light mode, readable), a **caption** ("Figure 3.2: Class diagram of …, by …"), and **½–1 page of description** written to the guiding questions in [[SE UML Notation and Mistakes#6. The text under every diagram|SE UML Notation and Mistakes §6]].
 
 | Diagram | Must contain | Checklist |
 |---|---|---|
@@ -117,7 +121,7 @@ For each diagram: the **diagram** (exported from the tool, light mode, readable)
 ## Appendix: meeting protocols
 
 - [ ] one protocol per Scrum event (Sprint Planning, and Review / Retro if held), numbered and dated
-- [ ] attendants with roles (PO, SM, Developers), Sprint Goal, Sprint Backlog with owners, acceptance criteria (template: `Templates/Example Meeting protocol.pdf`)
+- [ ] attendants with roles (PO, SM, Developers), Sprint Goal, Sprint Backlog with owners, acceptance criteria (template: [Example Meeting protocol.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/Templates/Example%20Meeting%20protocol.pdf))
 
 ---
 

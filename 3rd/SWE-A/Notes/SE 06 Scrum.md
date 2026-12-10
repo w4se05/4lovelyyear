@@ -1,13 +1,26 @@
 ---
+title: 'Scrum: Theory, Pillars and Values, Scrum Team, Events, Artifacts and Commitments, Refinement, Planning Poker, Meeting Protocols'
+aliases:
+  - SE 06
 course: SWE-A (Software Engineering – Analysis)
+code: SE 06
+type: note
 lecture: 6
-title: Scrum: Theory, Pillars and Values, Scrum Team, Events, Artifacts and Commitments, Refinement, Planning Poker, Meeting Protocols
 source: WS2627/SWA-E/SWEA_2026_6.pdf (guest lecture David Merkl, 20.11.2026), Templates/Example Meeting protocol.pdf, Templates/AgilePlanningPoker_FRA-UAS.pdf
 sheet: none (Scrum is practised in the project meetings in class)
-tags: [se, note]
+status:
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 05 Software Process Models]]"
+next:
+clueless: "[[SE 06 Scrum - Clueless]]"
+tags:
+  - se
+  - note
 ---
 
 # SE 06 — Scrum
+
+> [!nav] ↑ [[00 SWE-A Plan|Plan]] · ← [[SE 05 Software Process Models|SE 05]] · 🐣 [[SE 06 Scrum - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > **Scrum is a lightweight framework that helps people, teams and organisations generate value through adaptive solutions for complex problems.** It is the most used agile method ([[SE 05 Software Process Models]]).
@@ -18,7 +31,7 @@ tags: [se, note]
 > It rests on **empiricism** and **lean thinking**, on the **3 pillars** transparency, inspection, adaptation, and on **5 values**: commitment, focus, openness, respect, courage.
 
 > [!info] Project focus
-> - Your team **simulates Scrum** in class: you hold Sprint Plannings (and reviews / retros) and write a **meeting protocol** for each. The protocols go into the **appendix of the final report**. Template in §6.
+> - Your team **simulates Scrum** in class: you hold Sprint Plannings (and reviews / retros) and write a **meeting protocol** for each. The protocols go into the **appendix of the final report**. Template in [[#6. Practising Scrum in the project|§6]].
 > - Decide early who is **PO** and **Scrum Master**; everyone else is a **Developer** (in the protocol the roles are listed per person).
 > - Use real Scrum vocabulary in the report: Sprint Goal, Sprint Backlog, Definition of Done, acceptance criteria.
 
@@ -37,10 +50,14 @@ tags: [se, note]
 > 3. creates solutions for **complex problems**,
 > 4. **wraps around existing processes** or renders them obsolete (Scrum says *how to organise*, not *how to code*).
 
+^def-the-definition-unpacked
+
 > [!definition] Scrum theory
 > - Founded on **empiricism** (knowledge comes from experience; decide based on what is observed) and **lean thinking** (cut out the unnecessary, focus on what matters most).
 > - **Iterative and incremental**: optimises predictability and controls risk.
 > - Teams are **cross-functional**: **vertical (feature) teams**.
+
+^def-scrum-theory
 
 > [!definition] Horizontal vs. vertical teams
 > | Horizontal (architecture / component teams) | Vertical (feature teams) |
@@ -48,7 +65,10 @@ tags: [se, note]
 > | one team per **layer**: UI team, logic team, backend team | one team per **feature** (E-Mail, Voice, TV), each covering **UI + logic + backend** |
 > | every feature needs several teams → hand-overs, waiting | the team delivers a feature end to end |
 > | | multidisciplinary, takes **full accountability**, long-term knowledge transfer inside the team, **short communication** |
+>
 > Scrum wants **vertical** teams (derived from the rugby approach).
+
+^def-horizontal-vs-vertical-teams
 
 ---
 
@@ -60,12 +80,17 @@ tags: [se, note]
 > | **Transparency** | the process and the work are **visible** to everyone involved | "An inspection without transparency is misleading and wasteful." |
 > | **Inspection** | artifacts and progress are **inspected frequently** to detect undesirable variances or problems | "Inspection without adaptation is pointless." |
 > | **Adaptation** | deviations are **adjusted immediately** to minimise further deviation | "Adaptation to change is essential in agile methods." |
+>
 > Each enables the next: transparency → inspection → adaptation. If the pillars are not lived, the value of the product decreases.
+
+^def-the-3-pillars-every-important-decision-i
 
 > [!definition] The 5 Scrum values
 > **Commitment · Focus · Openness · Respect · Courage**
 > Scrum Teams support and respect each other, see themselves as proficient and independent members, have the courage to do the right thing and tackle complex problems, and commit to one common goal. The values are learned through Scrum, **solidify the pillars** and **build trust**.
 > Memory aid: **"C-FORC"** (Commitment, Focus, Openness, Respect, Courage).
+
+^def-the-5-scrum-values
 
 ---
 
@@ -77,6 +102,8 @@ tags: [se, note]
 > - Accountable for all product-related activities: stakeholder collaboration, verification, maintenance, operation, experimentation, research and development (empowered by the organisation).
 > - Accountable for creating a **valuable, useful Increment every Sprint**.
 > - Three accountabilities: **Product Owner, Scrum Master, Developers**.
+
+^def-scrum-team
 
 | | **Developers** | **Product Owner (PO)** | **Scrum Master (SM)** |
 |---|---|---|---|
@@ -90,12 +117,16 @@ tags: [se, note]
 > - **the organisation**: planning and advising the Scrum implementation; leading, training and coaching the adoption; removing barriers between stakeholders and Scrum Teams.
 > Roles of an SM: **servant leader, impediment remover, shield, coach, mediator, moderator, process authority**. The SM is **not** a project manager and does not assign tasks.
 
+^def-the-scrum-master-serves
+
 ---
 
 ## 4. Scrum events
 
 > [!definition] Events in general
 > Formal opportunities to **inspect and adapt** the artifacts; designed to enable **transparency**. Called *events* because "meeting" has a negative connotation. They create **regularity** and minimise the need for other meetings. Every event is **time-boxed** (maximum length).
+
+^def-events-in-general
 
 > [!definition] Timeboxes (for a 4-week Sprint; shorter Sprints → usually shorter)
 > | Event | Timebox | Who | Question / purpose |
@@ -106,6 +137,8 @@ tags: [se, note]
 > | **Sprint Review** | **4 h** | Scrum Team + **key stakeholders** | **what** was achieved? inspect the Increment, adapt the Product Backlog |
 > | **Sprint Retrospective** | **3 h** | Scrum Team | **how** was it achieved? improve quality and effectiveness |
 > | Product Backlog **Refinement** | ongoing, rule of thumb **≤ 10 % of the Sprint** | Scrum Team | not an event, an activity |
+
+^def-timeboxes-for-a-4-week-sprint-shorter-sp
 
 ### 4.1 The Sprint
 - The **container** for all events and the **heartbeat** of Scrum, where ideas turn into value. All events happen **inside** a Sprint. Maximum **4 weeks**; a new Sprint starts right after the previous one ends.
@@ -134,7 +167,7 @@ Result: the **Sprint Backlog** = Sprint Goal + selected items + the plan.
 - "**How** was it achieved?" The Scrum Team inspects how the last Sprint went regarding **individuals, interactions, processes, tools and the Definition of Done**, to increase quality and effectiveness.
 - It **concludes** the Sprint (it is the last event).
 
-> [!example] Retrospective methods
+> [!example]- Retrospective methods
 > | Method | Columns |
 > |---|---|
 > | **KALM** | Keep · Add · Less · More |
@@ -153,6 +186,8 @@ Result: the **Sprint Backlog** = Sprint Goal + selected items + the plan.
 > | **Sprint Backlog** | Sprint Goal (**why**) + selected Product Backlog items (**what**) + actionable plan (**how**); a highly visible, **real-time** picture of the Developers' work, updated during the Sprint; often tracked with a **burndown chart** | Developers ("a plan **by and for** the Developers") | **Sprint Goal**: the single objective of the Sprint, set in Sprint Planning; gives coherence and focus |
 > | **Increment** | a concrete stepping stone toward the Product Goal; **several can be created** in one Sprint; their sum is presented at the Review | Scrum Team | **Definition of Done (DoD)** |
 
+^def-3-artifacts-each-with-a-commitment
+
 > [!definition] Definition of Done (DoD)
 > - A **formal description of the quality standard** an Increment must meet.
 > - Creates **transparency**: everyone shares the same understanding of "done".
@@ -160,18 +195,26 @@ Result: the **Sprint Backlog** = Sprint Goal + selected items + the plan.
 > - If the organisation provides a DoD, the team **must** adhere to it; otherwise the team creates its own.
 > - DoD (applies to **every** item: "reviewed, tested, documented, UML-2.5-conform") ≠ **acceptance criteria** (specific to **one** item / user story).
 
+^def-definition-of-done-dod
+
 > [!definition] Product Backlog Refinement
 > Breaking items down and adding detail (description, order, size) so they become **ready** to be picked in Sprint Planning. Items that can be done within one Sprint are "predestined" for selection. Done **during the Sprint** (backlog refinement) and **at Sprint Planning** (item refinement). Rule of thumb: **about 10 % of the Sprint**.
 
+^def-product-backlog-refinement
+
 > [!definition] Stacey matrix (why Scrum fits complex work)
 > Two axes: **What (requirements)**: clear / unambiguous → unclear / ambiguous; **How (procedure, technology)**: clear / known → unclear / new.
+>
 > | Zone | Requirements and technology | Approach |
 > |---|---|---|
 > | **Simple** | both clear | plan and follow best practice (waterfall works) |
 > | **Complicated** | one somewhat unclear | experts analyse, then plan |
 > | **Complex** | both fairly unclear | **empirical, iterative**: Scrum's home |
 > | **Chaotic** | both completely unclear | act first, stabilise |
+>
 > **Refinement** moves items from the complex area toward the simple area (they become clearer). Your smart glasses app (new device, new market) is **complex**.
+
+^def-stacey-matrix-why-scrum-fits-complex-wor
 
 ---
 
@@ -188,7 +231,7 @@ Result: the **Sprint Backlog** = Sprint Goal + selected items + the plan.
 - Sum of story points finished per Sprint = **velocity**, used for "what can be done" in the next Sprint Planning.
 
 ### 6.2 Meeting protocol (template from the course)
-> [!example] Structure of the example protocol
+> [!example]- Structure of the example protocol
 > **Meeting Protocol #N** · date · **type of event** (e.g. Sprint Planning Meeting)
 > **Attendants / Roles**: Name (Product Owner), Name (Scrum Master), Name (Developer), …
 > **Discussion points and decisions**
@@ -256,4 +299,4 @@ Result: the **Sprint Backlog** = Sprint Goal + selected items + the plan.
 - [ ] run planning poker and write a meeting protocol for the project
 
 ## 🔗 Sources
-Slides: `WS2627/SWA-E/SWEA_2026_6.pdf` (guest lecture David Merkl) · `Templates/Example Meeting protocol.pdf` · `Templates/AgilePlanningPoker_FRA-UAS.pdf` · Previous: [[SE 05 Software Process Models]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]
+Slides: [SWEA_2026_6.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/SWEA_2026_6.pdf) (guest lecture David Merkl) · [Example Meeting protocol.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/Templates/Example%20Meeting%20protocol.pdf) · [AgilePlanningPoker_FRA-UAS.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/Templates/AgilePlanningPoker_FRA-UAS.pdf) · Previous: [[SE 05 Software Process Models]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]

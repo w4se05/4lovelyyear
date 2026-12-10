@@ -1,8 +1,18 @@
 ---
+title: UML Class Diagrams and Object-Oriented Analysis (explained from zero)
+aliases:
+  - SE 03 Clueless
 course: SWE-A (Software Engineering – Analysis)
+code: SE 03
+type: clueless
 companion-to: "[[SE 03 UML Class Diagrams and Object-Oriented Analysis]]"
-assumes: "SE 01–02, original and Clueless versions"
-tags: [se, clueless]
+assumes: SE 01–02, original and Clueless versions
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 02 Requirements Engineering - Clueless]]"
+next: "[[SE 04 UML Behaviour Diagrams - Clueless]]"
+tags:
+  - se
+  - clueless
 ---
 
 # SE 03 — UML Class Diagrams and Object-Oriented Analysis, explained from zero
@@ -11,7 +21,7 @@ tags: [se, clueless]
 > **Companion to:** [[SE 03 UML Class Diagrams and Object-Oriented Analysis]]
 > **Assumes you know:** SE 01–02 (requirements, analysis vs. design, UML as standard diagrams, use case diagrams with their generalisation triangle).
 >
-> 1. Read **§0** first. It explains objects and classes in plain words, data types, operations, naming styles, and how to read the few lines of Java in the original.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first. It explains objects and classes in plain words, data types, operations, naming styles, and how to read the few lines of Java in the original.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -27,7 +37,7 @@ tags: [se, clueless]
 - **Attributes** are the fields of the form: the data each object stores.
 - **Operations** (also called **methods**) are what the objects of that class can do, or what you can ask them to do: "drive 10 km", "tell me your mileage".
 - **Inheritance:** a **subclass** (Cleaner) takes over everything from its **superclass** (Staff) and adds its own extras. "Every cleaner is a member of staff."
-- An **abstract class** never has objects of its own, only through its subclasses. In the hotel model (§9), every Person is either a Guest or a member of Staff.
+- An **abstract class** never has objects of its own, only through its subclasses. In the hotel model ([[#9. Exercise 4, task 2 the hotel management system, decoded|§9]]), every Person is either a Guest or a member of Staff.
 - An **interface** is a named list of operations that a class promises to provide (a contract), with no data of its own. "Billable" = can create, update and delete a bill.
 - A **reference**: one object can store a pointer to another object, and so "know" it. An order knows its customer.
 - **OOP** (object-oriented programming) = programming in terms of such classes and objects (in Java, C++, Python).
@@ -82,12 +92,12 @@ The original shows tiny bits of **Java** (a programming language) to make the re
   - A **class diagram** is a **static structure** diagram. "Static" means it shows what exists and how it's connected, not what happens over time (that's SE 04's behaviour diagrams).
   - It shows the classes, their **attributes**, their **operations**, and the **relationships** between them.
   - In this course it's an **analysis / domain model**: the concepts of the problem domain (Hotel, Room, Guest), not the program code.
-  - You build it with **OOA** in 6 steps (§5). To find candidates in a text you use **Abbott's heuristics** (rules of thumb based on grammar), then you think and correct.
-  - The core skill is **choosing the right relationship** (§4): dependency < association < aggregation < composition ("using < knowing < grouping < owning"), plus generalisation ("is a").
+  - You build it with **OOA** in 6 steps ([[#5. Object-oriented analysis building the model|§5]]). To find candidates in a text you use **Abbott's heuristics** (rules of thumb based on grammar), then you think and correct.
+  - The core skill is **choosing the right relationship** ([[#4. Relationships between classes|§4]]): dependency < association < aggregation < composition ("using < knowing < grouping < owning"), plus generalisation ("is a").
 - **Project and exercise focus:**
   - For the report, each person draws at least 4 UML diagrams, and one of them must be a class diagram. Draw it in a UML tool, in **light mode** (white background), with visibility, types, return types and multiplicities (all explained below).
-  - Exercise 4: find the mistakes in a given class diagram (§8), and model a **hotel management system** (§9).
-  - The lecturer's **8 most popular mistakes** (§7) are the checklist your tutor uses. Check every diagram against it before you submit.
+  - Exercise 4: find the mistakes in a given class diagram ([[#8. Exercise 4, task 1 the mistakes in the hospital class diagram, decoded|§8]]), and model a **hotel management system** ([[#9. Exercise 4, task 2 the hotel management system, decoded|§9]]).
+  - The lecturer's **8 most popular mistakes** ([[#7. The lecturer's 8 most popular mistakes, decoded|§7]]) are the checklist your tutor uses. Check every diagram against it before you submit.
 
 ---
 
@@ -168,7 +178,7 @@ The symbol in front of a member's name says **who may use it**:
 
 - **Rule of thumb:** attributes private (`-`), operations public (`+`), unless you have a reason.
 - Why: an object's data should only change through its own operations, which can check every change.
-- Leaving visibility out is mistake **E** (§7).
+- Leaving visibility out is mistake **E** ([[#7. The lecturer's 8 most popular mistakes, decoded|§7]]).
 
 ---
 
@@ -230,7 +240,7 @@ classDiagram
 
 - Rooms disappear with their hotel and belong to one hotel → composition.
 - Students still exist when a course is deleted, and can attend many courses → aggregation, or a plain association.
-- When unsure, a **plain association is never wrong**. Over-using diamonds is mistake **C** (§7).
+- When unsure, a **plain association is never wrong**. Over-using diamonds is mistake **C** ([[#7. The lecturer's 8 most popular mistakes, decoded|§7]]).
 
 ### Multiplicity (cardinality), decoded
 The numbers at the ends of a line say **how many** objects take part:
@@ -341,13 +351,13 @@ In 1983, Russell Abbott suggested reading the requirements text **grammatically*
   - no technical classes.
   - **This is what SWE-A expects.**
 - **Design model:**
-  - adds technical classes (controllers, repositories, interfaces; SE 01 §3), full operation signatures and navigability;
+  - adds technical classes (controllers, repositories, interfaces; [[SE 01 Introduction and Motivation#3. Phases, analysis and design|SE 01 §3]]), full operation signatures and navigability;
   - it maps **one-to-one onto code**: each class box ↔ a Java class, attributes ↔ **fields** (Java's word for attributes), operations ↔ methods, generalisation ↔ `extends`.
 - **Tools:**
   - drawing programs: Visio, Dia;
   - professional **CASE tools** (computer-aided software engineering: tools that understand UML's rules): **MagicDraw** is recommended in the exercise, with the licence available on **CampUAS** (the university's online portal); also StarUML, Visual Paradigm, Enterprise Architect, Astah;
   - online tools: Lucidchart, **draw.io**, Creately, Miro;
-  - text-based tools: **PlantUML** and **Mermaid** turn typed text into diagrams (§9 uses Mermaid).
+  - text-based tools: **PlantUML** and **Mermaid** turn typed text into diagrams ([[#9. Exercise 4, task 2 the hotel management system, decoded|§9]] uses Mermaid).
 - ⚠️ draw.io starts in **dark mode**: switch to **light mode** for the submission.
 
 ---
@@ -511,20 +521,20 @@ The original lists 24 mistakes (its own solution; there's no official one). Each
 8. **Your own app:** e.g. for a museum-guide app, the classes Visitor, Exhibit, Tour, Annotation and Language. Two relationships:
    - `Tour "1" o-- "1..*" Exhibit`: aggregation, because exhibits exist outside a tour;
    - `Exhibit "1" *-- "0..*" Annotation`: composition, because an annotation belongs to one exhibit.
-   - Then check the model against §7.
+   - Then check the model against [[#7. The lecturer's 8 most popular mistakes, decoded|§7]].
 
 ## ✅ The "Can I…?" list, decoded
 
 | Item | Section |
 |---|---|
-| draw a class box with correct syntax, visibility and types | §3 |
-| the visibility table (+ # ~ -) | §3 |
-| the 4 relationship strengths, plus generalisation and realisation | §4 |
-| read and write multiplicities; spot invalid ones | §4 |
-| the 6 OOA steps; Abbott, with its traps | §5 |
-| the naming rules | §5 |
-| check a diagram against mistakes A–H | §7 |
-| model the hotel and justify each relationship | §9 |
+| draw a class box with correct syntax, visibility and types | [[#3. The class symbol\|§3]] |
+| the visibility table (+ # ~ -) | [[#3. The class symbol\|§3]] |
+| the 4 relationship strengths, plus generalisation and realisation | [[#4. Relationships between classes\|§4]] |
+| read and write multiplicities; spot invalid ones | [[#4. Relationships between classes\|§4]] |
+| the 6 OOA steps; Abbott, with its traps | [[#5. Object-oriented analysis building the model\|§5]] |
+| the naming rules | [[#5. Object-oriented analysis building the model\|§5]] |
+| check a diagram against mistakes A–H | [[#7. The lecturer's 8 most popular mistakes, decoded\|§7]] |
+| model the hotel and justify each relationship | [[#9. Exercise 4, task 2 the hotel management system, decoded\|§9]] |
 
 ---
 

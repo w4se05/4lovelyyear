@@ -1,13 +1,26 @@
 ---
-course: Operating Systems
-lecture: 9
 title: Critical Sections, Race Conditions, Signaling, Locking, Deadlocks, IPC (Shared Memory, Message Queues, Pipes, Sockets), Semaphores, Mutexes
+aliases:
+  - OS 09
+course: Operating Systems
+code: OS 09
+type: note
+lecture: 9
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_09_en.pdf
 sheet: 9
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 08 Scheduling]]"
+next: "[[OS 10 Virtualization]]"
+clueless: "[[OS 09 Synchronization, Deadlocks and IPC - Clueless]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 09 — Synchronization, Deadlocks, Communication and Cooperation
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 08 Scheduling|OS 08]] · → [[OS 10 Virtualization|OS 10]] · 🐣 [[OS 09 Synchronization, Deadlocks and IPC - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > Processes must **interact**: call each other, wait for each other, coordinate. Interprocess communication (IPC) has two aspects:
@@ -24,9 +37,9 @@ tags: [os, note]
 > **Cooperation:** **semaphores** (Dijkstra's counter lock with **P** and **V**) and **mutexes** (= binary semaphores).
 
 > [!info] Exam focus
-> - **Deadlock detection with matrices**: compute the **available vector**, then repeatedly find a process whose request fits, free its allocation, and so on. Practise until it is mechanical.
-> - **Producer/consumer with semaphores** (empty / filled / mutex, initial values, the order of P and V), and the **warehouse** semaphore task.
-> - The **IPC comparison table** (bidirectional? related? across systems? persistent? automatic sync?), memory- vs. message-based.
+> - ==Deadlock detection with matrices==: compute the ==available vector==, then repeatedly find a process whose request fits, free its allocation, and so on. Practise until it is mechanical.
+> - ==Producer/consumer with semaphores== (empty / filled / mutex, initial values, the order of P and V), and the ==warehouse== semaphore task.
+> - The ==IPC comparison table== (bidirectional? related? across systems? persistent? automatic sync?), memory- vs. message-based.
 > - Definitions: critical section, race condition (why hard to find), busy waiting vs. signal/wait, signaling vs. blocking, starvation, the 4 deadlock conditions, semaphore vs. lock, binary semaphore, mutex; `ipcs` / `ipcrm`.
 
 ---
@@ -39,7 +52,9 @@ tags: [os, note]
 > - **Critical section:** **read and write** operations on **shared data**. **Critical sections must not be processed by several processes at the same time.**
 > - → For shared memory the OS must provide **mutual exclusion**.
 
-> [!example] Print spooler (shared variable `in` = next free slot)
+^def-critical-vs-uncritical-section
+
+> [!example]- Print spooler (shared variable `in` = next free slot)
 > | Process X | Process Y |
 > |---|---|
 > | `next_free_slot = in;` → 16 | |
@@ -50,6 +65,7 @@ tags: [os, note]
 > | | *process switch* |
 > | store record in slot **16** (overwrites Y!) | |
 > | `in = 17` | |
+>
 > The spooler directory is **consistent**, but **Y's entry was overwritten by X and is lost**. This is a **race condition**.
 
 > [!definition] Race condition
@@ -57,6 +73,8 @@ tags: [os, note]
 > - **Why hard to locate and fix:** the symptoms depend on different events. They can **differ or disappear with each test run**.
 > - **How to avoid:** the **semaphore concept** (§6).
 > - Real case, **Therac-25** (mid-1980s, a radiation therapy device): a race between the control process and the UI process. It happened only with a **fast input correction within an 8-second window**, which testers weren't fast enough to trigger. Patients received **up to 100× the radiation dose**.
+
+^def-race-condition
 
 ---
 
@@ -90,6 +108,8 @@ tags: [os, note]
 > - **Starvation:** a process **never removes its lock**, so the others **wait infinitely long**.
 > - **Deadlock:** several processes **wait for resources locked by each other**. Since all of them wait forever, **no one can trigger the event that would resolve it**.
 
+^def-starvation-and-deadlock
+
 > [!definition] The 4 conditions (Coffman et al., 1971): a deadlock can only arise if all hold
 > 1. **Mutual exclusion:** at least one resource is **non-sharable**; it is either held by exactly 1 process or free.
 > 2. **Hold and wait:** a process holding at least 1 resource **requests additional resources** held by others.
@@ -98,6 +118,8 @@ tags: [os, note]
 >
 > **If one condition is not fulfilled, no deadlock can occur.**
 > Distractors on the sheet (all wrong): recursive calls, more than 128 blocked processes, frequent calls, iterative programming, nested loops, queues.
+
+^def-the-4-conditions-coffman-et-al-1971-a-de
 
 ### 3.1 Resource graphs
 - **Processes = circles**, **resources = rectangles**.
@@ -117,7 +139,9 @@ tags: [os, note]
 > 2. Find a process whose **request row $\leq A$ in every column**. That process **is not blocked**: it runs, finishes and **releases its allocation**, so **$A = A + \text{its row of } C$**. Cross it out.
 > 3. Repeat. If **all processes** can be crossed out → **no deadlock**. If at some point **no remaining process fits** → **those remaining processes are deadlocked**.
 
-> [!example] Slide example (Tanenbaum)
+^def-algorithm
+
+> [!example]- Slide example (Tanenbaum)
 > $E = (4\ 2\ 3\ 1)$, $C = \begin{pmatrix} 0 & 0 & 1 & 0 \\ 2 & 0 & 0 & 1 \\ 0 & 1 & 2 & 0 \end{pmatrix}$, $R = \begin{pmatrix} 2 & 0 & 0 & 1 \\ 1 & 0 & 1 & 0 \\ 2 & 1 & 0 & 0 \end{pmatrix}$.
 > - $\sum C = (2\ 1\ 3\ 1)$ → **$A = (2\ 1\ 0\ 0)$**.
 > - P1 needs class 4 (0 free) → blocked. P2 needs class 3 (0 free) → blocked. **P3 (2 1 0 0) fits** → runs.
@@ -217,6 +241,8 @@ tags: [os, note]
 > - a **waiting room** of blocked processes, which the OS moves to ready when they may pass.
 >
 > **Initialization:** create a new semaphore (or open an existing one) and set **a non-negative initial value**.
+
+^def-semaphore
 
 > [!warning] Semaphore vs. lock
 > A semaphore **may allow several processes** into the critical section, up to the counter value. **A lock lets only one process** in at a time.
@@ -394,4 +420,4 @@ void producer(void) {               void consumer(void) {
 - [ ] write **producer/consumer** and the **warehouse** solution with correct initial values and P/V order
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_09_en.pdf` · Sheet 9 + solution · Previous: [[OS 08 Scheduling]] · Next: [[OS 10 Virtualization]] · [[OS Calculations]] · [[OS Shell Reference]] · [[OS A4 Sheet Draft]]
+Slides: [bts_WS2627_slideset_09_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_09_en.pdf) · Sheet 9 + solution · Previous: [[OS 08 Scheduling]] · Next: [[OS 10 Virtualization]] · [[OS Calculations]] · [[OS Shell Reference]] · [[OS A4 Sheet Draft]]

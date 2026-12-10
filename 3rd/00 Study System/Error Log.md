@@ -1,5 +1,10 @@
 ---
-tags: [study-system, error-log]
+title: Error Log
+type: study-system
+up: "[[00 Start Here]]"
+tags:
+  - study-system
+  - error-log
 ---
 
 # 🧯 Error Log

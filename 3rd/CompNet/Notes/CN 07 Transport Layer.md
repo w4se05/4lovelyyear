@@ -1,13 +1,28 @@
 ---
+title: Transport Layer (tasks, ports and port ranges, sockets, TCP segment structure, sequence and ACK numbers, MSS, three-way handshake, data transfer, termination, TCP state machine, flow control, stop-and-wait, sliding window, silly window syndrome, congestion control, slow start, congestion avoidance, AIMD, fast retransmit, fast recovery, SACK, SYN flood, UDP, socket API, SCTP, DCCP, QUIC)
+aliases:
+  - CN 07
 course: Computer Networks
+code: CN 07
+type: note
 lecture: 8
-title: "Transport Layer (tasks, ports and port ranges, sockets, TCP segment structure, sequence and ACK numbers, MSS, three-way handshake, data transfer, termination, TCP state machine, flow control, stop-and-wait, sliding window, silly window syndrome, congestion control, slow start, congestion avoidance, AIMD, fast retransmit, fast recovery, SACK, SYN flood, UDP, socket API, SCTP, DCCP, QUIC)"
 source: WS2627/CompNet/WS25 reference/Lect/compnet-ws25-08.pdf (WS25 edition; WS26 script 08 not out yet)
 sheet: WS25 sheet 6, exercises 1–6 (ex. 7–8 → CN 08; official answers in WS25 exercise session 11)
-tags: [cn, note]
+status:
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 06 Network Layer Routing]]"
+next: "[[CN 08 Application Layer]]"
+clueless: "[[CN 07 Transport Layer - Clueless]]"
+cards:
+  - "[[CN-07 Transport Layer]]"
+tags:
+  - cn
+  - note
 ---
 
 # CN 07 — Transport Layer: TCP and UDP
+
+> [!nav] ↑ [[00 CompNet Plan|Plan]] · ← [[CN 06 Network Layer Routing|CN 06]] · → [[CN 08 Application Layer|CN 08]] · 🐣 [[CN 07 Transport Layer - Clueless|Clueless version]] · 🃏 [[CN-07 Transport Layer|Cards CN-07]]
 
 > [!warning] Source: WS25 edition
 > Built from the **WS25 script 08** and **WS25 sheet 6** with the **official answers from WS25 exercise session 11**, because WS26 hasn't reached this chapter yet. Check against the WS26 script when it appears.
@@ -20,13 +35,13 @@ tags: [cn, note]
 > - Newer protocols fix TCP's limits: **SCTP**, **DCCP**, **QUIC** (the base of HTTP/3).
 
 > [!info] Exam focus
-> - **TCP table fill-in**: ACK/SYN/FIN flags, payload length, **Seq** and **ACK numbers** for handshake, data transfer and termination (mock exam Q6, **14 of 90 points**; sheet 6 ex. 3). The most likely task from this chapter.
-> - **TCP vs. UDP**: differences, and **which protocol for which application** with a reason (mock Q8a, sheet 6 ex. 1–2).
-> - Definitions in exam wording: **Seq number**, **ACK number**, **socket**, **silly window syndrome** and its **avoidance** (25 % / MSS), **why two windows** (mock Q8, sheet 6 ex. 2).
-> - **Congestion control**: slow start, congestion avoidance, threshold, timeout reaction, **fast retransmit**, **fast recovery**, **AIMD** reasoning; mark phases in a cwnd plot (sheet 6 ex. 6).
-> - **Calculations**: slow-start ramp-up time, window after timeout, **throughput = window / RTT** and channel efficiency, **header overhead** (sheet 6 ex. 4–5).
-> - Port ranges and well-known ports, **MSS = MTU − 40**, header sizes (TCP 20, IPv4 20, IPv6 40, UDP 8), protocol IDs **6** and **17**.
-> - **SYN flood** attack. **Skip:** the Python socket code line by line (know the call sequence), URG/PSH/RST, urgent pointer, options.
+> - ==TCP table fill-in==: ACK/SYN/FIN flags, payload length, ==Seq== and ==ACK numbers== for handshake, data transfer and termination (mock exam Q6, ==14 of 90 points==; sheet 6 ex. 3). The most likely task from this chapter.
+> - ==TCP vs. UDP==: differences, and ==which protocol for which application== with a reason (mock Q8a, sheet 6 ex. 1–2).
+> - Definitions in exam wording: ==Seq number==, ==ACK number==, ==socket==, ==silly window syndrome== and its ==avoidance== (25 % / MSS), ==why two windows== (mock Q8, sheet 6 ex. 2).
+> - ==Congestion control==: slow start, congestion avoidance, threshold, timeout reaction, ==fast retransmit==, ==fast recovery==, ==AIMD== reasoning; mark phases in a cwnd plot (sheet 6 ex. 6).
+> - ==Calculations==: slow-start ramp-up time, window after timeout, ==throughput = window / RTT== and channel efficiency, ==header overhead== (sheet 6 ex. 4–5).
+> - Port ranges and well-known ports, ==MSS = MTU − 40==, header sizes (TCP 20, IPv4 20, IPv6 40, UDP 8), protocol IDs ==6== and ==17==.
+> - ==SYN flood== attack. ==Skip:== the Python socket code line by line (know the call sequence), URG/PSH/RST, urgent pointer, options.
 
 ---
 
@@ -37,6 +52,8 @@ tags: [cn, note]
 > - Processes are addressed by **port numbers**.
 > - Application data is split into smaller parts: **segments** (TCP) / **datagrams** (UDP).
 > - **Devices:** gateway. **Protocols:** **TCP, UDP, QUIC** (and SCTP, DCCP).
+
+^def-transport-layer-layer-4
 
 ### 1.1 Why we need it: IP's weaknesses
 
@@ -57,12 +74,16 @@ Reasons: large networks are **not static** (infrastructure changes, routes chang
 >
 > TCP provides **all** of them. UDP provides only **multiplexing** (ports) and a checksum.
 
+^def-desired-properties-of-a-transport-protoc
+
 ---
 
 ## 2. Addressing: ports and sockets
 
 > [!definition] Port number
 > Every application that uses a transport service gets a **port number**; the port says **which service/process** is meant. TCP and UDP ports are **16 bit** → **0 to 65,535**.
+
+^def-port-number
 
 | Range | Name | Meaning |
 |---|---|---|
@@ -88,6 +109,8 @@ Well-known and registered ports are assigned by **IANA**. Local list: `/etc/serv
 >
 > Tools to see open ports/sockets: `ss`, `netstat`, `lsof`, `nmap` (Linux), `netstat` (Windows).
 
+^def-socket
+
 > [!tip] One connection = 4 numbers
 > A TCP connection is identified by **(source IP, source port, destination IP, destination port)** (+ protocol). That's why a web server can serve thousands of clients on the **same** port 443: each client has a different IP/port pair.
 
@@ -100,19 +123,27 @@ Well-known and registered ports are assigned by **IANA**. Local list: `/etc/serv
 > - Guarantees that segments reach the destination **completely** and **in the correct order**. Lost or unacknowledged segments are **requested again** / **retransmitted**.
 > - Connections are **opened and closed like files**, and like in a file, the **position** in the data stream is exactly known.
 
+^def-tcp-transmission-control-protocol-rfc-79
+
 ### 3.1 Sequence numbers
 
 > [!definition] Sequence number (Seq)
 > TCP treats the payload as an **unstructured but ordered byte stream** and numbers the **bytes**. The **sequence number of a segment** is the **position of its first byte** in the data stream.
 
+^def-sequence-number-seq
+
 > [!definition] ACK number
 > The **sequence number of the next expected byte/segment**, i.e. "I have received everything **before** this number." (Cumulative acknowledgement.)
+
+^def-ack-number
 
 > [!definition] MTU vs. MSS
 > - **MTU** (Maximum Transmission Unit): maximum size of an **IP packet** on a link. Ethernet **1,500 bytes**, PPPoE (DSL) **1,492 bytes**.
 > - **MSS** (Maximum Segment Size): maximum **payload** of a TCP segment.
 > $$\text{MSS} = \text{MTU} - 40\ \text{bytes} \quad (20\ \text{IPv4 header} + 20\ \text{TCP header})$$
 > Ethernet: $1500 - 40 = 1460$ bytes.
+
+^def-mtu-vs-mss
 
 > [!example]- Script example: 5,000 bytes with MSS 1,460
 > | Segment | Bytes | Seq number |
@@ -165,12 +196,16 @@ Well-known and registered ports are assigned by **IANA**. Local list: `/etc/serv
 > - **FIN**: request to **terminate**; "I will send **no more payload**".
 > - URG, PSH, RST: not discussed.
 
+^def-control-bits-used-in-this-course
+
 > [!definition] Pseudo-header
 > A header that is **built but not transmitted**: **source and destination IP address**, a zero byte, the **protocol ID** (TCP = **6**) and the segment length. It's included in the **checksum** calculation, so a segment delivered to the **wrong IP address** is detected.
 > Consequence: a **NAT** router that changes IP addresses must **recalculate the TCP (and UDP) checksum** too.
 
+^def-pseudo-header
+
 > [!info] Overhead
-> TCP header **20 bytes**, IPv4 header **20 bytes**, IPv6 header **40 bytes** (without options/extensions). A TCP segment can carry up to **64 kB** payload, but is usually ≤ 1,500 bytes on Ethernet. For packets of several kB the overhead is small; for tiny payloads it's huge (§6.2, sheet 6 ex. 5).
+> TCP header **20 bytes**, IPv4 header **20 bytes**, IPv6 header **40 bytes** (without options/extensions). A TCP segment can carry up to **64 kB** payload, but is usually ≤ 1,500 bytes on Ethernet. For packets of several kB the overhead is small; for tiny payloads it's huge ([[#6.2 Slow start|§6.2]], sheet 6 ex. 5).
 
 ---
 
@@ -203,6 +238,8 @@ sequenceDiagram
 > - A **SYN counts as one byte**: the answer acknowledges $x + 1$, and the first data byte has sequence number $x + 1$.
 > - Purpose: make sure the partner **exists** and **accepts** the connection, and agree on both starting sequence numbers.
 
+^def-rules-for-the-handshake
+
 ### 4.2 Data transfer: the Seq/ACK rules
 
 > [!tip] The two rules you need for every table
@@ -212,6 +249,7 @@ sequenceDiagram
 
 > [!example]- Script example: x = 100, y = 500
 > After the handshake: client Seq = 101, server Seq = 501.
+>
 > | # | From | Flags | Payload | Seq | Ack | Why |
 > |---|---|---|---|---|---|---|
 > | 1 | client | ACK | 1,000 | **101** | 501 | first data byte of the client |
@@ -269,6 +307,8 @@ Server path: CLOSED → LISTEN → SYN-RECEIVED → ESTABLISHED → CLOSE-WAIT �
 > Problem: a receiver must not be flooded with data **faster than it can process** it. Solution: the **receiver controls the sending rate** of the sender **dynamically**. This also helps to make the transfer **complete** (no data lost to buffer overflow).
 > Basic tools: **acknowledgements** (feedback) and **timeouts**. Concepts: **stop-and-wait** and **sliding window**.
 
+^def-flow-control
+
 ### 5.1 Stop-and-wait
 
 After every segment the sender **waits for the ACK**. No ACK within the timeout → **send again**.
@@ -283,6 +323,8 @@ After every segment the sender **waits for the ACK**. No ACK within the timeout 
 > - The receiver can acknowledge several segments at once → **cumulative acknowledgements**.
 > - On a **timeout** the sender retransmits **all segments from the last unacknowledged sequence number** on (go-back-N behaviour).
 
+^def-sliding-window
+
 | Buffer | Contains |
 |---|---|
 | **Transmit buffer** (sender) | data **sent but not yet acknowledged** + data **ready to send but not sent yet** |
@@ -295,8 +337,12 @@ The receiver tells the sender the size of its **receive window** (free buffer sp
 > [!definition] Silly window syndrome
 > A receiver's buffer is **full**. The application reads only a **few bytes** (e.g. 1 byte); the receiver immediately announces "1 byte free"; the sender sends a segment with **1 byte payload**. Result: **many tiny segments**, each with **≥ 40 bytes** TCP/IP headers (plus the ACK, plus another window update) → huge **protocol overhead**, wasted capacity.
 
+^def-silly-window-syndrome
+
 > [!definition] Silly window syndrome avoidance
 > The receiver announces free space in the receive window **only when at least 25 % of the receive buffer is free, or a full segment of size MSS can be received**.
+
+^def-silly-window-syndrome-avoidance
 
 ---
 
@@ -318,6 +364,8 @@ Two possible reasons for congestion:
 > The sender may send at most
 > $$\text{window} = \min(\text{receive window},\ \text{congestion window})$$
 > Example: receiver has 20 kB free, but congestion starts above 12 kB → send only **12 kB**.
+
+^def-why-the-sender-keeps-two-windows
 
 The sender **never knows** the network capacity for sure, and it **changes** (load, failures). So it must **probe** for it step by step.
 
@@ -341,6 +389,8 @@ The sender **never knows** the network capacity for sure, and it **changes** (lo
 >
 > The **linear** phase is called **congestion avoidance**.
 
+^def-reaction-to-a-timeout-tcp-tahoe-1988
+
 > [!example]- Script figure: cwnd over time (MSS = 1 kB)
 > - Slow start: 1, 2, 4, 8, 16, 32, **64 kB**. There it stays flat for a few rounds (the 64 kB receive window/threshold is reached) → **timeout**.
 > - threshold := 32 kB, cwnd := 1 → slow start 1, 2, 4, 8, 16, **32** (threshold reached) → **congestion avoidance**: 33, 34, … up to **48** → **timeout**.
@@ -360,6 +410,8 @@ A timeout can mean **congestion** (delay), **loss of a segment**, or **loss of a
 > - window too **large** → segments get **lost** and must be **retransmitted**, which **increases the congestion even more**.
 > So the congestion state must be left **as quickly as possible** → cut the window significantly.
 
+^def-aimd-additive-increase-multiplicative-de
+
 ### 6.5 TCP enhancements
 
 > [!info] Robustness principle (Jon Postel, RFC 793)
@@ -368,13 +420,19 @@ A timeout can mean **congestion** (delay), **loss of a segment**, or **loss of a
 > [!definition] Fast retransmit (TCP Reno, 1990)
 > A lost segment leaves a **gap**. For every further segment that arrives, the receiver sends an ACK for the segment **before the gap** again → **duplicate ACKs**. Loss is not always caused by congestion, so a drop to 1 MSS isn't necessary. After **3 duplicate ACKs** the sender **retransmits the lost segment immediately**, without waiting for the timeout.
 
+^def-fast-retransmit-tcp-reno-1990
+
 > [!definition] Fast recovery (TCP Reno)
 > After **3 duplicate ACKs**, **skip slow start**: set cwnd **directly to the threshold** (half the old window) and continue with **linear** growth (until the receive window is reached or a timeout occurs).
+
+^def-fast-recovery-tcp-reno
 
 > [!definition] Selective acknowledgement (SACK, RFC 2018)
 > Plain TCP only acknowledges **continuous** data, so one lost segment inside the window can cause retransmission of the **whole window**. SACK lets the receiver acknowledge **non-continuous ranges** inside the window, so the sender retransmits **only the missing** segments.
 > - On a timeout the sender falls back to resending everything since the last cumulative ACK; when a cumulative ACK arrives, it stops retransmitting.
 > - **Backward compatible**: negotiated during **connection setup**, carried in the **TCP options**; the sender keeps a separate **SACK table**.
+
+^def-selective-acknowledgement-sack-rfc-2018
 
 ### 6.6 Summary: flow control vs. congestion control
 
@@ -425,6 +483,8 @@ A timeout can mean **congestion** (delay), **loss of a segment**, or **loss of a
 > - The table of connections fills up → the server **can't accept new connections**. Memory use can grow until the server becomes **unresponsive** (crashes).
 > - Countermeasure (script): **real-time analysis** of traffic by **intelligent firewalls**. (Also: SYN cookies, shorter timeouts.)
 
+^def-syn-flood
+
 ---
 
 ## 9. UDP
@@ -435,6 +495,8 @@ A timeout can mean **congestion** (delay), **loss of a segment**, or **loss of a
 > - **Less delay** than TCP (no handshake, no retransmission waits).
 > - Supports **multicast and broadcast** (TCP can't: it's one-to-one).
 > - Max datagram size **65,535 bytes** (16-bit length field); large datagrams are **fragmented by IP**.
+
+^def-udp-user-datagram-protocol-rfc-768-1980
 
 | Header field (4 × 16 bit = **8 bytes**) | Meaning |
 |---|---|
@@ -477,6 +539,8 @@ Like TCP: NAT routers must recalculate the UDP checksum.
 
 > [!definition] Head-of-line blocking (why QUIC exists)
 > Modern web pages consist of **many individual downloads**. Over one TCP connection, a single lost segment **stops the whole stream** until it's retransmitted, so every object behind it waits. QUIC: **UDP + its own connection management**, with independent streams, so a loss only delays **its own** stream.
+
+^def-head-of-line-blocking-why-quic-exists
 
 ---
 
@@ -547,6 +611,7 @@ Like TCP: NAT routers must recalculate the UDP checksum.
 > | 5 | 1 | 0 | 0 | 0 | **1001** | **551** |
 > | 6 | 0 | 0 | 0 | 100 | **551** | **1001** |
 > | 7 | 1 | 0 | 0 | 0 | **1001** | **651** |
+>
 > $501 + 50 = 551$; $551 + 100 = 651$. The server sends no payload, so its Seq stays **1001**.
 
 > [!question]- Ex. 3.3: Termination. Message 8: FIN, Seq 2000, Ack 3000. Fill in 9–11.
@@ -556,6 +621,7 @@ Like TCP: NAT routers must recalculate the UDP checksum.
 > | 9 | **1** | 0 | 0 | 0 | **3000** | **2001** |
 > | 10 | 0 | 0 | **1** | 0 | **3000** | **2001** |
 > | 11 | **1** | 0 | 0 | 0 | **2001** | **3001** |
+>
 > The FIN counts as one byte: $2000 + 1 = 2001$, $3000 + 1 = 3001$.
 
 > [!question]- Ex. 4.1: Slow start, RTT 10 ms, MSS 2 kB, receive window 24 kB. How long until the first full window can be sent (no congestion)?
@@ -604,6 +670,7 @@ Like TCP: NAT routers must recalculate the UDP checksum.
 > | 5 | 1 | 0 | 0 | 200 | 500 | 180 |
 > | 6 | **1** | 0 | 0 | 130 | **180** | **700** |
 > | 7 | **1** | 0 | 0 | 20 | **700** | **310** |
+>
 > $50 + 130 = 180$; $500 + 200 = 700$; $180 + 130 = 310$.
 
 > [!question]- Drill C: Ethernet MTU 1,500, IPv6 instead of IPv4. MSS?
@@ -635,4 +702,4 @@ Like TCP: NAT routers must recalculate the UDP checksum.
 - [ ] say what **SCTP**, **DCCP**, **QUIC** add, and what head-of-line blocking is
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/WS25 reference/Lect/compnet-ws25-08.pdf` (Transport Layer, WS25, 6 Jan 2026) · Sheet: `WS25 reference/Ex/compnet-ws25-exercise-sheet-06.pdf` ex. 1–6 · Official answers: `WS25 reference/Sessions/compnet-ws25-exercise-11.pdf` · Mock exam Q1b, Q6, Q8: [[CN Mock Exam]] · Ex. 7–8 → [[CN 08 Application Layer]] · Previous: [[CN 06 Network Layer Routing]] · [[CN Formula Sheet]] · Cards: [[CN-07 Transport Layer]] · Plan: [[00 CompNet Plan]]
+Script: [compnet-ws25-08.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Lect/compnet-ws25-08.pdf) (Transport Layer, WS25, 6 Jan 2026) · Sheet: [compnet-ws25-exercise-sheet-06.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-06.pdf) ex. 1–6 · Official answers: [compnet-ws25-exercise-11.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-11.pdf) · Mock exam Q1b, Q6, Q8: [[CN Mock Exam]] · Ex. 7–8 → [[CN 08 Application Layer]] · Previous: [[CN 06 Network Layer Routing]] · [[CN Formula Sheet]] · Cards: [[CN-07 Transport Layer]] · Plan: [[00 CompNet Plan]]

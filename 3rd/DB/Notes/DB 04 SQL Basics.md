@@ -1,13 +1,28 @@
 ---
+title: 'SQL Basics: Parts of SQL, select-from-where, Duplicates, Predicates, NULL and Three-Valued Logic, Joins, Set Operations, Sorting, DDL and Data Types'
+aliases:
+  - DB 04
 course: Databases
+code: DB 04
+type: note
 lecture: 7–9
-title: SQL Basics: Parts of SQL, select-from-where, Duplicates, Predicates, NULL and Three-Valued Logic, Joins, Set Operations, Sorting, DDL and Data Types
 source: WS2627/Databases/Lect/db2627_sql.pdf (complete SQL slides), first part
 sheet: 3 (ex. 3), 4 (ex. 3–4)
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev: "[[DB 03 Relational Tuple Calculus]]"
+next: "[[DB 05 SQL Subqueries, Aggregation and Grouping]]"
+clueless: "[[DB 04 SQL Basics - Clueless]]"
+cards:
+  - "[[DB-2 SQL]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 04 — SQL Basics
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · ← [[DB 03 Relational Tuple Calculus|DB 03]] · → [[DB 05 SQL Subqueries, Aggregation and Grouping|DB 05]] · 🐣 [[DB 04 SQL Basics - Clueless|Clueless version]] · 🃏 [[DB-2 SQL|Cards DB-2]]
 
 > [!abstract] The big picture
 > **SQL** (Structured Query Language, formerly **SEQUEL**) is the standardized, **declarative** query language of relational DBMSs (SQL-89, SQL-92, SQL-99, SQL-2011/2016/2019…).
@@ -18,11 +33,11 @@ tags: [db, note]
 > This note covers single-block queries, joins, set operations, sorting, and creating and filling tables. Subqueries and grouping are in [[DB 05 SQL Subqueries, Aggregation and Grouping]].
 
 > [!info] Exam focus
-> - Writing correct **select-from-where** queries on paper with **joins on all keys** (n relations → n − 1 join conditions).
+> - Writing correct ==select-from-where== queries on paper with ==joins on all keys== (n relations → n − 1 join conditions).
 > - **When is `distinct` needed?** (joins produce duplicates; `in`-subqueries do not).
-> - **NULL**: `is null`, arithmetic with NULL, the **three-valued truth tables**; only rows where the condition is **true** are returned.
+> - ==NULL==: `is null`, arithmetic with NULL, the ==three-valued truth tables==; only rows where the condition is ==true== are returned.
 > - `between` (inclusive), `like` with `%` and `_`, string and date constants in `'…'`.
-> - Set operations **eliminate duplicates** by default (`union all` keeps them), opposite to `select`.
+> - Set operations ==eliminate duplicates== by default (`union all` keeps them), opposite to `select`.
 
 ---
 
@@ -83,6 +98,8 @@ where  <condition>              -- like σ (selection), optional
 >   select PName from Professor where PName like '%t%'  -- contains a t (case-sensitive!)
 >   ```
 
+^def-between-and-like
+
 ---
 
 ## 3. NULL and three-valued logic
@@ -95,6 +112,8 @@ where  <condition>              -- like σ (selection), optional
 >   ```
 > - **Arithmetic:** if at least one operand is NULL, the result is **NULL** ($5 + \text{NULL} = \text{NULL}$).
 > - **Comparisons** with NULL (`=, <, >…`) give **unknown (u)**.
+
+^def-null
 
 > [!definition] Three-valued logic (t = true, u = unknown, f = false)
 > | not | |
@@ -118,6 +137,8 @@ where  <condition>              -- like σ (selection), optional
 > Memory hook: **f wins in `and`, t wins in `or`**, otherwise unknown spreads.
 >
 > **A query returns only the rows whose `where` condition is TRUE.** Rows with **unknown** are dropped, just like false.
+
+^def-three-valued-logic-t-true-u-unknown-f-fa
 
 > [!example]- NULL in action
 > Student 3 has Birthday NULL.
@@ -164,7 +185,7 @@ select s.SName, count(a.LectNr)
 from   Student s left outer join attends a on s.MatrNr = a.MatrNr -- keeps students with no lecture (LectNr = NULL)
 group by s.MatrNr, s.SName
 ```
-Also `right outer join` and `full outer join` (meaning as in [[DB 02 Relational Model and Relational Algebra]] §3.6).
+Also `right outer join` and `full outer join` (meaning as in [[DB 02 Relational Model and Relational Algebra#3.6 Outer joins|DB 02 §3.6]]).
 
 ---
 
@@ -326,4 +347,4 @@ More on modification: [[DB 06 SQL Quantifiers, Recursion, Modification and Views
 - [ ] write `create table` with suitable types and all three forms of `insert`
 
 ## 🔗 Sources
-Slides: `WS2627/Databases/Lect/db2627_sql.pdf` · Sheets 3, 4 · Previous: [[DB 03 Relational Tuple Calculus]] · Next: [[DB 05 SQL Subqueries, Aggregation and Grouping]] · Patterns: [[DB Query Patterns]] · Test data: [[DB Test Database]] · Plan: [[00 DB Plan]]
+Slides: [db2627_sql.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_sql.pdf) · Sheets 3, 4 · Previous: [[DB 03 Relational Tuple Calculus]] · Next: [[DB 05 SQL Subqueries, Aggregation and Grouping]] · Patterns: [[DB Query Patterns]] · Test data: [[DB Test Database]] · Plan: [[00 DB Plan]]

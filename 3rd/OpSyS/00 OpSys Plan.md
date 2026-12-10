@@ -1,7 +1,15 @@
 ---
-tags: [study-plan, operating-systems]
-course: "Operating Systems (WS2627) — Prof. Baun"
-updated: 2026-11-27 (notes rewritten)
+title: Operating Systems study plan
+course: Operating Systems
+type: plan
+lecturer: Prof. Baun
+semester: WS2627
+updated: 2026-11-27
+update-note: notes rewritten
+up: "[[00 Start Here]]"
+tags:
+  - study-plan
+  - operating-systems
 ---
 
 # 🖥️ Operating Systems — Study Plan (target 1.0)
@@ -17,6 +25,11 @@ updated: 2026-11-27 (notes rewritten)
 > [!info] What the exam really looks like (WS24/25, 11 tasks)
 > Basics 6 · kernel architectures 6 · firmware/boot 10 · boot, processes, scheduling 10 · architecture and I/O 16 · storage 7 · file systems 9 · extents 6 · **deadlock detection with matrices** 5 · **semaphores** 7 · `ps` output 8.
 > → About **75 % is "name / describe / explain"** = pure recall → your flashcards are the main weapon. The rest is procedures (matrices, semaphores, calculations) → practised on paper.
+
+## 📊 Dashboard
+Every note, practice page and card deck of this course. Set `status` in a note's properties (to-learn, learning, review, solid) and it shows here.
+
+![[Study Dashboard.base#OpSys]]
 
 ## 🗺️ Course mind map
 ```mermaid
@@ -127,25 +140,26 @@ Solutions: `WS2627/OpSys/Ex/Solution/`. Slides: `WS2627/OpSys/Slides/`.
 | [WS16/17](https://www.christianbaun.de/BTS16/Skript/BTS_Exam_en_WS1617.pdf) | [solution](https://www.christianbaun.de/BTS16/Skript/BTS_Exam_en_solution_WS1617.pdf) | E−12 | |
 | [SS16](https://www.christianbaun.de/BTS16/Skript/BTS_Exam_en_SS2016.pdf) | [solution](https://www.christianbaun.de/BTS16/Skript/BTS_Exam_en_solution_SS2016.pdf) | E−10 | |
 | [WS14/15](https://www.christianbaun.de/BTS14/Skript/BTS_Exam_en_WS1415.pdf) | [solution](https://www.christianbaun.de/BTS14/Skript/BTS_Exam_en_solution_WS1415.pdf) | E−7 | |
+
 Target trend: ≥ 75 by the end of January → ≥ 86 in the last three exams. Older exams may contain topics no longer in the course — skip those tasks, don't panic.
 
 ## ⭐ Gold examples — master these closed-book
 Each has a worked example in the note and a fresh drill in [[OS Calculations]].
-1. **Buddy allocation trace** → [[OS 05 Memory Management]] §1.3 · sheet 5 ex. 2–3
-2. **Page replacement table** FIFO / LRU / LFU / OPT + Belady → [[OS 05 Memory Management]] §5 · sheet 5 ex. 6
-3. **Paging translation, page-table size, 10/10/12 split** → [[OS 05 Memory Management]] §4
-4. **Real mode** segment × 16 + offset → [[OS 05 Memory Management]] §2
-5. **RAID** net capacity, failures, XOR recovery → [[OS 04 HDD, SSD and RAID]] §4
-6. **CHS capacity** and **access time** = seek + 30 000/RPM → [[OS 04 HDD, SSD and RAID]] §1
-7. **Bus widths** → [[OS 03 Computer Architecture, IO and Storage]] §3
+1. **Buddy allocation trace** → [[OS 05 Memory Management#1.3 Buddy memory allocation (Donald Knuth)|OS 05 §1.3]] · sheet 5 ex. 2–3
+2. **Page replacement table** FIFO / LRU / LFU / OPT + Belady → [[OS 05 Memory Management#5. Hit, miss and page replacement|OS 05 §5]] · sheet 5 ex. 6
+3. **Paging translation, page-table size, 10/10/12 split** → [[OS 05 Memory Management#4. Paging|OS 05 §4]]
+4. **Real mode** segment × 16 + offset → [[OS 05 Memory Management#2. Accessing memory real mode|OS 05 §2]]
+5. **RAID** net capacity, failures, XOR recovery → [[OS 04 HDD, SSD and RAID#4. RAID (Redundant Array of Independent Disks)|OS 04 §4]]
+6. **CHS capacity** and **access time** = seek + 30 000/RPM → [[OS 04 HDD, SSD and RAID#1. Hard disk drives (HDD)|OS 04 §1]]
+7. **Bus widths** → [[OS 03 Computer Architecture, IO and Storage#3. Bus systems|OS 03 §3]]
 8. **Write-back vs. write-through** with dirty bits → [[OS 03 Computer Architecture, IO and Storage]]
 9. **chmod** octal ↔ symbolic → [[OS 02 Classifications, Kernels and Booting]] · [[OS Shell Reference]]
 10. **Boot sequence** + initramfs/getty → [[OS 02 Classifications, Kernels and Booting]]
 11. **Directory record (little-endian), FAT limits, journaling variants, extents** → [[OS 06 File Systems]]
 12. **fork table, state models, process memory layout, `ps -eFw` columns, read() steps** → [[OS 07 Processes and Process Management]]
-13. **Scheduling Gantt charts with runtime / waiting time** → [[OS 08 Scheduling]] §4
-14. **Deadlock detection with matrices** → [[OS 09 Synchronization, Deadlocks and IPC]] §3.2
-15. **Semaphores: producer/consumer, warehouse** → [[OS 09 Synchronization, Deadlocks and IPC]] §5
+13. **Scheduling Gantt charts with runtime / waiting time** → [[OS 08 Scheduling#4. Gantt-chart method (do it the same way every time)|OS 08 §4]]
+14. **Deadlock detection with matrices** → [[OS 09 Synchronization, Deadlocks and IPC#3.2 Deadlock detection with matrices|OS 09 §3.2]]
+15. **Semaphores: producer/consumer, warehouse** → [[OS 09 Synchronization, Deadlocks and IPC#5. Cooperation semaphores and mutexes|OS 09 §5]]
 
 ## ✍️ Your A4 sheet (one side) — what earns its place
 The full draft is in [[OS A4 Sheet Draft]]. The rule in short:

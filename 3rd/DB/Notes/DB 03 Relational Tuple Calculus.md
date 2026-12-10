@@ -1,13 +1,26 @@
 ---
+title: 'Relational Tuple Calculus: Atoms, Formulas, Quantifiers, Transformation Rules, Safety, Expressive Power'
+aliases:
+  - DB 03
 course: Databases
+code: DB 03
+type: note
 lecture: 5–6
-title: Relational Tuple Calculus: Atoms, Formulas, Quantifiers, Transformation Rules, Safety, Expressive Power
 source: WS2627/Databases/Lect/db2627_rel.pdf (last part)
 sheet: 4 (ex. 2), 5 (ex. 1)
-tags: [db, note]
+status:
+up: "[[00 DB Plan]]"
+prev: "[[DB 02 Relational Model and Relational Algebra]]"
+next: "[[DB 04 SQL Basics]]"
+clueless: "[[DB 03 Relational Tuple Calculus - Clueless]]"
+tags:
+  - db
+  - note
 ---
 
 # DB 03 — Relational Tuple Calculus
+
+> [!nav] ↑ [[00 DB Plan|Plan]] · ← [[DB 02 Relational Model and Relational Algebra|DB 02]] · → [[DB 04 SQL Basics|DB 04]] · 🐣 [[DB 03 Relational Tuple Calculus - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > **Relational calculus** is **declarative**: you describe the **result tuples** by a condition in **first-order predicate logic**, not the operators to compute them. It is the **basis of SQL**.
@@ -16,10 +29,10 @@ tags: [db, note]
 > The key skills: write queries with **$\exists$** (joins) and **$\forall$** (division), and **transform $\forall$ into $\lnot\exists\lnot$**, because SQL only has `exists` ([[DB 06 SQL Quantifiers, Recursion, Modification and Views]]).
 
 > [!info] Exam focus
-> - Write tuple-calculus queries for the exercise schema (sheets 4 and 5): **nested $\exists$** for "at least one", **$\forall$** for "all".
-> - The **transformation rules**: $\forall \leftrightarrow \lnot\exists\lnot$, De Morgan, $P \Rightarrow Q = \lnot P \lor Q$. Use them to turn a $\forall$-query into SQL.
-> - **Safety**: why $\{n \mid \lnot (n \in \text{Professor})\}$ is not allowed.
-> - **Expressive power**: RA = safe tuple calculus = safe domain calculus.
+> - Write tuple-calculus queries for the exercise schema (sheets 4 and 5): **nested $\exists$== for "at least one", ==$\forall$** for "all".
+> - The ==transformation rules==: $\forall \leftrightarrow \lnot\exists\lnot$, De Morgan, $P \Rightarrow Q = \lnot P \lor Q$. Use them to turn a $\forall$-query into SQL.
+> - ==Safety==: why $\{n \mid \lnot (n \in \text{Professor})\}$ is not allowed.
+> - ==Expressive power==: RA = safe tuple calculus = safe domain calculus.
 
 ---
 
@@ -45,7 +58,7 @@ tags: [db, note]
 
 **Quantifiers:** $\exists$ "there exists", $\forall$ "for all". Quantifiers **bind** variables; a variable not bound by a quantifier is **free**. In $\{ t \mid P(t) \}$ the result variable $t$ is the **only free** variable.
 
-> [!example] Two slide examples
+> [!example]- Two slide examples
 > - **All professors in room 201:** $\{ p \mid p \in \text{Professor} \land p.\text{RoomNr} = 201 \}$
 > - **Students who attend at least one lecture of Prof. Schmitt:**
 > $$\begin{aligned}
@@ -74,6 +87,8 @@ tags: [db, note]
 > - $P \Rightarrow Q \equiv \lnot P \lor Q$
 >
 > $P$ and $Q$ can be arbitrary formulas.
+
+^def-the-rules-you-must-know-by-heart
 
 > [!example]- Eliminate $\forall$: "students who attend all lectures"
 > 1. With $\forall$:
@@ -106,6 +121,8 @@ tags: [db, note]
 > - **We allow only safe expressions.**
 > - In practice: every result variable must be **bound to a relation** ($t \in R$) by a positive condition.
 
+^def-safety
+
 > [!definition] Expressive power
 > These three languages are **equally powerful**:
 > - relational algebra;
@@ -113,6 +130,8 @@ tags: [db, note]
 > - relational **domain** calculus, restricted to **safe** expressions (not part of this course).
 >
 > Every query in one can be translated into the others. (A language this powerful is called **relationally complete**; SQL is too.)
+
+^def-expressive-power
 
 ---
 
@@ -192,4 +211,4 @@ Schema: Student(MatrNr, SName, Birthday, Semester) · Lecture(LectNr, Title, Cre
 - [ ] explain safety with the professor example, and the expressive power result
 
 ## 🔗 Sources
-Slides: `WS2627/Databases/Lect/db2627_rel.pdf` (tuple calculus part) and `db2627_sql.pdf` (quantifier slides) · Sheets 4, 5 · Previous: [[DB 02 Relational Model and Relational Algebra]] · Next: [[DB 04 SQL Basics]] · Patterns: [[DB Query Patterns]] · Plan: [[00 DB Plan]]
+Slides: [db2627_rel.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_rel.pdf) (tuple calculus part) and [db2627_sql.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_sql.pdf) (quantifier slides) · Sheets 4, 5 · Previous: [[DB 02 Relational Model and Relational Algebra]] · Next: [[DB 04 SQL Basics]] · Patterns: [[DB Query Patterns]] · Plan: [[00 DB Plan]]

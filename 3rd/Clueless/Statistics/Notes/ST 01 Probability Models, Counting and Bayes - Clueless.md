@@ -1,15 +1,25 @@
 ---
+title: Probability Models, Counting and Bayes (explained from zero)
+aliases:
+  - ST 01 Clueless
 course: Statistics
+code: ST 01
+type: clueless
 companion-to: "[[ST 01 Probability Models, Counting and Bayes]]"
 assumes: nothing (first note of the course)
-tags: [st, clueless]
+up: "[[00 Statistics Plan]]"
+prev:
+next: "[[ST 02 Random Variables and Distributions - Clueless]]"
+tags:
+  - st
+  - clueless
 ---
 
 # ST 01 — Probability Models, Counting and Bayes, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[ST 01 Probability Models, Counting and Bayes]] · **Assumes:** nothing at all. This is where the Statistics course starts.
-> 1. Read **§0** first. It covers: what probability means, the maths symbols the original uses, and how to read **R** code (the programming language every example is written in).
+> 1. Read **[[#0. Before you start|§0]]** first. It covers: what probability means, the maths symbols the original uses, and how to read **R** code (the programming language every example is written in).
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown symbol or R command? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -80,12 +90,12 @@ tags: [st, clueless]
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** a **probability model** describes a random experiment with three ingredients (§1): **$\Omega$** (Greek capital **omega**) = the set of **all outcomes**; **$\mathcal{F}$** (a curly F) = the **events** you may ask about; **$P$** = the rule giving each event a probability between 0 and 1.
+- **Big picture:** a **probability model** describes a random experiment with three ingredients ([[#1. Probability models|§1]]): **$\Omega$** (Greek capital **omega**) = the set of **all outcomes**; **$\mathcal{F}$** (a curly F) = the **events** you may ask about; **$P$** = the rule giving each event a probability between 0 and 1.
   Almost every exam question in Part 1 is solved by one of four moves:
-  1. **count** outcomes when all are equally likely (§2);
-  2. **use the rules** to turn a hard event into easier ones (§1.1);
-  3. **condition** on information, with total probability and Bayes (§3);
-  4. **simulate** in R and compare with the exact answer (§5).
+  1. **count** outcomes when all are equally likely ([[#2. Uniform probability and counting|§2]]);
+  2. **use the rules** to turn a hard event into easier ones ([[#1.1 The everyday rules|§1.1]]);
+  3. **condition** on information, with total probability and Bayes ([[#3. Conditional probability, total probability and Bayes|§3]]);
+  4. **simulate** in R and compare with the exact answer ([[#5. The simulation recipe, decoded|§5]]).
   The course always wants **both**: the exact answer with pen and paper, **and** an R check.
 - **Exam focus:** a 90-minute computer exam in R Markdown, notes allowed. Recognise the structure (ordered? with replacement? stages? independent?), write the formula and the R line (a simulated probability is always `mean(<TRUE/FALSE vector>)`), build a tree or table for Bayes, and explain each result **in one sentence**. You don't need to memorise formulas (your notes are on the PC), but you must know **which** one to use, fast.
 
@@ -192,7 +202,7 @@ $$P(B_j \mid A) = \frac{P(A \mid B_j) \cdot P(B_j)}{\sum_i P(A \mid B_i) \cdot P
 **The worked examples, decoded:**
 - **Three coins, first is heads given exactly two heads:** the condition leaves HHT, HTH, THH (equally likely); the first is H in two of them → $2/3$.
   - **R:** `X` is a matrix of N rows × 3 coin flips. `E <- rowSums(X == "H") == 2` marks the rows with exactly two heads. `mean(X[E, 1] == "H")` = among **only those rows**, the share where coin 1 is H.
-  - **The key simulation idea: conditioning = keep only the rows where the condition holds**, then average there. Equivalent: `mean(A & B) / mean(B)` (the definition of §3.1).
+  - **The key simulation idea: conditioning = keep only the rows where the condition holds**, then average there. Equivalent: `mean(A & B) / mean(B)` (the definition of [[#3.1 Conditional probability|§3.1]]).
 - **Two urns:** urn 1 has 3 red and 2 blue balls, urn 2 has 4 red and 7 blue; pick an urn by coin flip, draw a ball.
   - Total: $P(\text{blue}) = ½ \cdot ⅖ + ½ \cdot \tfrac{7}{11} \approx 0.518$.
   - Bayes: $P(\text{urn 2} \mid \text{blue}) = (½ \cdot \tfrac{7}{11}) / 0.518 \approx 0.614$. Seeing blue makes urn 2 (the bluer one) more likely.
@@ -249,19 +259,19 @@ $$\frac{\binom{8}{k}\binom{12}{5-k}}{\binom{20}{5}}$$
 ---
 
 ## ✍️ The practice questions, decoded
-1. **The three axioms and σ-algebra rules** → §1.
+1. **The three axioms and σ-algebra rules** → [[#1. Probability models|§1]].
 2. **Uniform on 1–8:** $P(\{1, 2\}) = 2/8$; events with probability ½ = all sets of 4 outcomes = $\binom{8}{4} = 70$ of them.
 3. **$P(\{1\}) = 0.1$:** the rest has $1 - 0.1$; the smallest possible $P(\{1, 2, 3\})$ is 0.1 (give 2 and 3 probability 0).
 4. **At least one six in four rolls:** complement "no six" = $(5/6)^4$ → $1 - (5/6)^4$. Simulation: roll 4 dice, `any(… == 6)`, repeat, `mean`.
 5. **All four aces in one bridge hand** (four hands of 13): wherever the ace of spades lands, the other 3 aces must land in **the same** hand: 12 of the remaining 51 places, then 11 of 50, then 10 of 49.
 6. **Defective item from M2?** → Bayes, like the urn: total defective rate 0.032; $0.4 \times 0.05 / 0.032 = 0.625$.
-7. **Disjoint and independent?** → No (§4).
-8. **Two R expressions for $P(A \mid B)$** → `mean(A[B])` and `mean(A & B) / mean(B)` (§3.2).
-9. **The `sample` bug** → the ⚠️ trap in §3.2 (Monty Hall).
+7. **Disjoint and independent?** → No ([[#4. Independence|§4]]).
+8. **Two R expressions for $P(A \mid B)$** → `mean(A[B])` and `mean(A & B) / mean(B)` ([[#3.2 Total probability and Bayes|§3.2]]).
+9. **The `sample` bug** → the ⚠️ trap in [[#3.2 Total probability and Bayes|§3.2]] (Monty Hall).
 10. **Die, then that many coins:** total probability over the die's value (each ⅙), with `dbinom(3, d, 0.5)` = the probability of exactly 3 heads among d coins (ST 02 explains `dbinom`); then Bayes for "die = 5 given 3 heads".
 
 ## ✅ The "Can I…?" list, decoded
-(Ω, F, P) → §1 · rules → §1.1 · counting → §2.1 · birthday → §2.1 · conditioning → §3.1 · trees, Bayes → §3.2 · independence → §4 · Monty Hall → §3.2.
+(Ω, F, P) → [[#1. Probability models|§1]] · rules → [[#1.1 The everyday rules|§1.1]] · counting → [[#2.1 The counting table, with everyday examples|§2.1]] · birthday → [[#2.1 The counting table, with everyday examples|§2.1]] · conditioning → [[#3.1 Conditional probability|§3.1]] · trees, Bayes → [[#3.2 Total probability and Bayes|§3.2]] · independence → [[#4. Independence|§4]] · Monty Hall → [[#3.2 Total probability and Bayes|§3.2]].
 
 ---
 

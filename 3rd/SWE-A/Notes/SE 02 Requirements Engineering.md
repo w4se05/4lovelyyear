@@ -1,13 +1,26 @@
 ---
+title: 'Requirements Engineering: Elicitation, Snowcards, Functional and Non-Functional Requirements, Use Cases and Use Case Diagrams, User Stories, Specification Documents, Quality of Requirements'
+aliases:
+  - SE 02
 course: SWE-A (Software Engineering – Analysis)
+code: SE 02
+type: note
 lecture: 2
-title: Requirements Engineering: Elicitation, Snowcards, Functional and Non-Functional Requirements, Use Cases and Use Case Diagrams, User Stories, Specification Documents, Quality of Requirements
 source: WS2627/SWA-E/SWEA_2026_2.pdf
 sheet: Exercise 2, Exercise 3
-tags: [se, note]
+status:
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 01 Introduction and Motivation]]"
+next: "[[SE 03 UML Class Diagrams and Object-Oriented Analysis]]"
+clueless: "[[SE 02 Requirements Engineering - Clueless]]"
+tags:
+  - se
+  - note
 ---
 
 # SE 02 — Requirements Engineering
+
+> [!nav] ↑ [[00 SWE-A Plan|Plan]] · ← [[SE 01 Introduction and Motivation|SE 01]] · → [[SE 03 UML Class Diagrams and Object-Oriented Analysis|SE 03]] · 🐣 [[SE 02 Requirements Engineering - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > A **requirement** says what the system must do (functional) or how well / under which constraints (non-functional). **Requirements engineering (RE)** finds, writes down, checks and manages them, so that customer and developers agree **before** building.
@@ -19,7 +32,7 @@ tags: [se, note]
 > Mistakes in requirements are the most expensive mistakes of all: found after release they cost 10–100 times more to fix.
 
 > [!info] Project and exercise focus
-> - Report chapter **"Requirements specification"**: functional + non-functional requirements, written to the quality criteria in §7, with IDs.
+> - Report chapter **"Requirements specification"**: functional + non-functional requirements, written to the quality criteria in [[#7. When is a requirement well-defined?|§7]], with IDs.
 > - Exercise 2: Snowcards and user story mapping; Exercise 3: **textual use case descriptions** (template with 9 fields) and **use case diagrams**.
 > - `«include»` vs. `«extend»` (arrow direction!) and the system boundary are the classic use-case-diagram mistakes.
 
@@ -32,6 +45,8 @@ tags: [se, note]
 > - gives an **agreed understanding** between stakeholders (acquirers, users, customers, operators, suppliers),
 > - is **validated** against real-world needs and can be implemented,
 > - is the **basis for verifying** designs and accepting solutions.
+
+^def-requirements-engineering-iso-iec-ieee-29
 
 **Challenges**
 - Customers struggle to understand and express their needs → unclear or wrong requirements.
@@ -63,6 +78,8 @@ tags: [se, note]
 > - **Functional requirement**: describes a **function** of the system, what it does. "The user can register a personalised account on the website."
 > - **Non-functional requirement (NFR)**: **constrains the solution**; describes quality and performance. "The website handles 100 users in parallel."
 
+^def-functional-vs-non-functional
+
 **Taxonomy of NFRs (Sommerville)**
 - **Product requirements**: efficiency (**performance**, **space**), **usability**, **dependability**, **security**.
 - **Organisational requirements**: environmental, operational, development.
@@ -80,6 +97,7 @@ tags: [se, note]
 > | Availability | 24/7 with at most 3 hours downtime per year |
 > | Interoperability | import / export in XML or JSON |
 > | Compliance | GDPR; delete user data on request completely within 30 days |
+>
 > For smart glasses think of: battery use, latency of the AR overlay, readability in sunlight (ambient light), privacy of bystanders (camera), offline use, hands-free operation.
 
 ---
@@ -112,7 +130,10 @@ tags: [se, note]
 > [!definition] Use case
 > A **textual or graphical (UML) description of the interaction between a user and the software system** to reach a goal.
 
+^def-use-case
+
 Template (the course's Excel template asks for these fields, Exercise 3):
+
 | Field | Content |
 |---|---|
 | Name | clear description of what the use case is about (verb + object: "Navigate to destination") |
@@ -139,6 +160,8 @@ Template (the course's Excel template asks for these fields, Exercise 3):
 > 4. **Relationships**: associations (solid lines) between actors and use cases. Start with the primary actor.
 > ⚠️ **Lines show relations only, never a sequence of actions.** Order belongs in the textual use case or an activity diagram.
 
+^def-building-a-use-case-diagram-4-steps
+
 | Relationship | Meaning | Notation |
 |---|---|---|
 | **«include»** | the base use case **always** needs the included one to do its job (reuse of common steps) | dashed arrow **from the base to the included** use case, label `«include»` |
@@ -156,6 +179,8 @@ Template (the course's Excel template asks for these fields, Exercise 3):
 > **"As a [user], I want to [goal / action] so that [benefit / reason]."**
 > e.g. "As a bank customer, I want to transfer money between my accounts in the app so that I can manage my finances more easily."
 
+^def-user-story
+
 **User story mapping:** arrange the user's journey as **columns of process steps** (from starting an action to completing the task), put the concrete actions / stories as cards **under** each step, **order each column by priority**; a horizontal line across the top cards marks the **Minimum Viable Product (MVP)** or first release. (Exercise 2 uses Trello: one list per step, cards per action, a colour or custom field for "first prototype".)
 
 ### 4.6 Specification documents
@@ -169,11 +194,13 @@ Template (the course's Excel template asks for these fields, Exercise 3):
 ## 5. Errors in requirements are costly
 
 Average relative cost to fix a defect, by when it was **introduced** and when it is **detected**:
+
 | Introduced \ detected | Requirements | Architecture | Construction | System test | Post-release |
 |---|---|---|---|---|---|
 | **Requirements** | 1 | 3 | 5–10 | 10 | **10–100** |
 | Architecture | — | 1 | 10 | 15 | 25–100 |
 | Construction | — | — | 1 | 10 | 10–25 |
+
 Costs grow **exponentially** with each phase, because everything built on the wrong requirement (design, code, tests, documentation, deployed data) must be redone.
 
 ---
@@ -197,6 +224,8 @@ Atlassian Confluence + Jira, Azure DevOps, Balsamiq Wireframes, Jama Connect, mo
 > | **Unambiguous** | concise, no jargon, objective, only one interpretation; avoid vague words, negative and compound statements |
 > | **Verifiable** | can be checked by inspection, analysis, demonstration or test |
 > | **Feasible** | can be implemented within the project's constraints |
+
+^def-the-requirements-for-requirements-dick-h
 
 > [!example]- The bad requirements from the slides, and fixes
 > | Bad | Problem | Better |
@@ -266,4 +295,4 @@ Atlassian Confluence + Jira, Azure DevOps, Balsamiq Wireframes, Jama Connect, mo
 - [ ] check requirements against the 9 quality criteria and for completeness (CRUD, RTM)
 
 ## 🔗 Sources
-Slides: `WS2627/SWA-E/SWEA_2026_2.pdf` · Exercises 2 and 3 · Templates: `Snowcard Template 2026.pptx`, `Use Case Template.xlsx` · Previous: [[SE 01 Introduction and Motivation]] · Next: [[SE 03 UML Class Diagrams and Object-Oriented Analysis]] · Notation: [[SE UML Notation and Mistakes]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]
+Slides: [SWEA_2026_2.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/SWEA_2026_2.pdf) · Exercises 2 and 3 · Templates: `Snowcard Template 2026.pptx`, `Use Case Template.xlsx` · Previous: [[SE 01 Introduction and Motivation]] · Next: [[SE 03 UML Class Diagrams and Object-Oriented Analysis]] · Notation: [[SE UML Notation and Mistakes]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]

@@ -1,0 +1,19 @@
+/* Study vault callouts. Copy to <vault>/.obsidian/snippets/ and switch on in
+   Settings → Appearance → CSS snippets. */
+
+/* [!definition]: terms to define in exam wording */
+.callout[data-callout="definition"] {
+  --callout-color: 124, 77, 255;
+  --callout-icon: lucide-book-open;
+}
+
+/* [!nav]: the navigation strip under each lecture note's title */
+.callout[data-callout="nav"] {
+  --callout-color: 120, 120, 120;
+  --callout-icon: lucide-compass;
+  padding: 4px 12px;
+  margin: 0 0 1em 0;
+  font-size: 0.9em;
+}
+.callout[data-callout="nav"] .callout-title { gap: 6px; }
+.callout[data-callout="nav"] .callout-title-inner { font-weight: 400; }

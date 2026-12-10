@@ -1,8 +1,18 @@
 ---
+title: Two Variables, Contingency Tables and Data Workflow (explained from zero)
+aliases:
+  - ST 05 Clueless
 course: Statistics
+code: ST 05
+type: clueless
 companion-to: "[[ST 05 Two Variables, Contingency Tables and Data Workflow]]"
-assumes: "ST 01–04, original and Clueless versions"
-tags: [st, clueless]
+assumes: ST 01–04, original and Clueless versions
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 04 Describing One Variable - Clueless]]"
+next:
+tags:
+  - st
+  - clueless
 ---
 
 # ST 05 — Two Variables, Contingency Tables and Data Workflow, explained from zero
@@ -11,9 +21,9 @@ tags: [st, clueless]
 > **Companion to:** [[ST 05 Two Variables, Contingency Tables and Data Workflow]]
 > **Assumes you know:** ST 01–04, especially:
 > - ST 04: the datasets, `ggplot`, `dplyr` pipes, NA handling, mean, sd, quantiles;
-> - ST 03 §2: covariance and correlation for random variables.
+> - [[ST 03 Expectation, Limit Theorems and Monte Carlo#2. Variance, covariance, correlation|ST 03 §2]]: covariance and correlation for random variables.
 >
-> 1. Read **§0** first: new notation (dots in subscripts, ranks, odds), new R table commands, and what the "tidyverse" is.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: new notation (dots in subscripts, ranks, odds), new R table commands, and what the "tidyverse" is.
 > 2. Then go section by section; the numbers match the original. (The exercise boxes say "section 10", "section 11", …: those are the **lecture PDF's** section numbers.)
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -31,17 +41,17 @@ tags: [st, clueless]
 
 | Symbol | Read it as | Meaning |
 |---|---|---|
-| $s_{xy}$ | "s x y" | the sample covariance of x and y (§2) |
-| $s_x$, $s_y$ | | the standard deviations of x and of y (ST 04 §5) |
-| $r_{xy}$ | "r" | Pearson's correlation (§2) |
-| $\rho$ | rho | Spearman's rank correlation (§2) |
-| $f_{ij}$ | "f i j" | the count in row $i$, column $j$ of a table (§3) |
+| $s_{xy}$ | "s x y" | the sample covariance of x and y ([[#2. Covariance and correlation\|§2]]) |
+| $s_x$, $s_y$ | | the standard deviations of x and of y ([[ST 04 Describing One Variable#5. Measures of variability (spread)\|ST 04 §5]]) |
+| $r_{xy}$ | "r" | Pearson's correlation ([[#2. Covariance and correlation\|§2]]) |
+| $\rho$ | rho | Spearman's rank correlation ([[#2. Covariance and correlation\|§2]]) |
+| $f_{ij}$ | "f i j" | the count in row $i$, column $j$ of a table ([[#3. Contingency tables\|§3]]) |
 | $f_{i\cdot}$ | "f i dot" | the **total of row** $i$. A dot means "added up over this position" |
 | $f_{\cdot j}$ | "f dot j" | the **total of column** $j$ |
 | $f_{\cdot\cdot}$ | "f dot dot" | the grand total, $n$ |
-| $e_{ij}$ | | the **expected** count in cell $(i, j)$ (§3) |
-| $\chi^2$ | chi-squared | a distance from "no association" (§3) |
-| RR, OR | | relative risk, odds ratio (§4) |
+| $e_{ij}$ | | the **expected** count in cell $(i, j)$ ([[#3. Contingency tables\|§3]]) |
+| $\chi^2$ | chi-squared | a distance from "no association" ([[#3. Contingency tables\|§3]]) |
+| RR, OR | | relative risk, odds ratio ([[#4. Relative risk and odds ratio (2 × 2 tables)\|§4]]) |
 
 ### 0.3 Ranks
 - The **rank** of a value is its position when the data are sorted: the smallest gets rank 1, the next rank 2, and so on.
@@ -70,7 +80,7 @@ tags: [st, clueless]
 | `addmargins(tab)` | add row and column totals |
 | `outer(a, b)` | the table of all products $a_i \cdot b_j$ |
 | `chisq.test(tab)` | the $\chi^2$ calculation: `$expected` = the expected counts, `$statistic` = the $\chi^2$ value |
-| `fisher.test(tab)$estimate` | an odds ratio computed by Fisher's method (§4) |
+| `fisher.test(tab)$estimate` | an odds ratio computed by Fisher's method ([[#4. Relative risk and odds ratio (2 × 2 tables)\|§4]]) |
 | `matrix(c(…), nrow = 2, byrow = TRUE)` | a 2-row table, filled row by row |
 | `f[1, 2]`, `f[1, ]` | the cell in row 1, column 2; all of row 1 |
 | `as.data.frame(tab)` | a table turned into a dataset with one row per cell and a `Freq` (count) column |
@@ -84,21 +94,21 @@ tags: [st, clueless]
   - `ggplot2`: plots;
   - `readr`: reading files (`read_csv`);
   - `lubridate`: dates.
-- §6 lists the main functions.
+- [[#6. Tidy data and the tidyverse|§6]] lists the main functions.
 - A **tibble** is the tidyverse's version of a data frame (a dataset table).
 
 ---
 
 ## The opening boxes, decoded
 - **Big picture:** with two variables, the question is: **are they related, and how strongly?**
-  - Two **numerical** variables → a **scatterplot**, then a number (§1–2):
+  - Two **numerical** variables → a **scatterplot**, then a number ([[#1. Scatterplots|§1–2]]):
     - **covariance / Pearson's r** for straight-line association;
     - **Spearman's ρ** for monotone association.
-  - Two **categorical** variables (§3–4):
+  - Two **categorical** variables ([[#3. Contingency tables|§3–4]]):
     - a **contingency table** (counts for every combination) and its **row proportions**;
     - observed vs. **expected** counts ($\chi^2$);
     - for a 2 × 2 table, the **relative risk** and **odds ratio**.
-  - Real data must first be **obtained, understood, cleaned and reshaped** (§5–6). Doing that in code makes it **reproducible**: anyone can rerun the chain obtain → understand → clean → visualise → interpret and get the same result.
+  - Real data must first be **obtained, understood, cleaned and reshaped** ([[#5. The DWD data workflow (Ex05)|§5–6]]). Doing that in code makes it **reproducible**: anyone can rerun the chain obtain → understand → clean → visualise → interpret and get the same result.
 - **Exam focus:**
   - scatterplot + r + **one interpretation sentence** (direction, strength, straight or curved, outliers);
   - when to use Pearson vs. Spearman, and the fact that $r = 0$ does **not** mean "no relationship";
@@ -124,7 +134,7 @@ tags: [st, clueless]
 ---
 
 ## 2. Covariance and correlation
-These are the **data versions** of ST 03 §2's covariance and correlation.
+These are the **data versions** of [[ST 03 Expectation, Limit Theorems and Monte Carlo#2. Variance, covariance, correlation|ST 03 §2]]'s covariance and correlation.
 
 ### Covariance
 $$s_{xy} = \frac{1}{n - 1}\sum (x_i - \bar x)(y_i - \bar y)$$
@@ -145,7 +155,7 @@ $$r_{xy} = \frac{s_{xy}}{s_x\,s_y}$$
 - mtcars: $r = -0.868$, a **strong negative linear** association. The model sentence: "There is a strong negative linear association between weight and fuel economy (r = −0.87): heavier cars tend to have lower mpg."
 
 ### Spearman's rank correlation
-- $\rho$ is Pearson's $r$ computed on the **ranks** (§0.3) instead of the values.
+- $\rho$ is Pearson's $r$ computed on the **ranks** ([[#0.3 Ranks|§0.3]]) instead of the values.
 - Use it for:
   - **ordinal** data (grades);
   - **monotone but curved** relationships;
@@ -168,7 +178,7 @@ $$r_{xy} = \frac{s_{xy}}{s_x\,s_y}$$
 
 ## 3. Contingency tables
 - A **contingency table** counts the observations for **every combination** of two categorical variables. $f_{ij}$ = how many are in category $i$ of variable 1 **and** category $j$ of variable 2.
-- **Margins** are the totals written at the edges: row totals $f_{i\cdot}$, column totals $f_{\cdot j}$, and the grand total $f_{\cdot\cdot} = n$ (§0.2).
+- **Margins** are the totals written at the edges: row totals $f_{i\cdot}$, column totals $f_{\cdot j}$, and the grand total $f_{\cdot\cdot} = n$ ([[#0.2 Notation|§0.2]]).
 - **To compare groups, use row proportions** $f_{ij}/f_{i\cdot}$, not raw counts. There were far more men than women aboard, so raw counts mislead.
 - `Titanic` has four dimensions, numbered 1 Class, 2 Sex, 3 Age, 4 Survived. `margin.table(Titanic, c(2, 4))` keeps Sex × Survived and adds up over class and age.
 
@@ -197,7 +207,7 @@ $$\chi^2 = \sum \frac{(f_{ij} - e_{ij})^2}{e_{ij}}$$
 - Survival by class: 1st 62.5 %, 2nd 41.4 %, 3rd 25.2 %, crew 24.0 %.
 - Expected counts under independence: for example, 1st class "Yes" expects $\frac{325 \times 711}{2201} \approx 105.0$, but 203 survived.
 - $\chi^2 = 190.40$ with **df** $= (4 - 1)(2 - 1) = 3$.
-  - That's (rows − 1) × (columns − 1): the number of cells you can fill freely once the totals are fixed (the degrees of freedom of ST 03 §8).
+  - That's (rows − 1) × (columns − 1): the number of cells you can fill freely once the totals are fixed (the degrees of freedom of [[ST 03 Expectation, Limit Theorems and Monte Carlo#8. Normal distribution theory (basis for Part 3)|ST 03 §8]]).
   - There's no Yates correction here, because the table is bigger than 2 × 2.
 - Interpretation: first class survived far more often than independence predicts; third class and crew less.
 
@@ -213,14 +223,14 @@ Put the **group of interest in row 1** and the **event in column 1**:
 
 - **Relative risk** = how many times as **likely** the event is in group 1:
 $$\text{RR} = \frac{f_{11}/f_{1\cdot}}{f_{21}/f_{2\cdot}} = \frac{\text{risk in group 1}}{\text{risk in group 2}}$$
-- **Odds ratio** = how many times as large the **odds** (§0.4) are in group 1:
+- **Odds ratio** = how many times as large the **odds** ([[#0.4 Probability vs. odds|§0.4]]) are in group 1:
 $$\text{OR} = \frac{f_{11}/f_{12}}{f_{21}/f_{22}} = \frac{f_{11}\,f_{22}}{f_{12}\,f_{21}}$$
   The second form is the "**cross-product**": multiply the two diagonal cells, then divide by the product of the other two.
 - **Reading them:** 1 = no association; above 1 = the event is more likely in group 1; below 1 = less likely ("protective").
 - **Orientation matters:**
   - swapping the two rows **or** the two columns turns OR into $\frac{1}{\text{OR}}$; swapping **both** leaves it unchanged;
   - RR changes when you swap the columns: the risk of the event and the risk of the non-event are different questions.
-- OR ≈ RR **only when the event is rare** in both groups (§0.4: for rare events, odds ≈ probability).
+- OR ≈ RR **only when the event is rare** in both groups ([[#0.4 Probability vs. odds|§0.4]]: for rare events, odds ≈ probability).
 
 **The examples, decoded:**
 - **The notes' matrix** (34, 66 / 22, 118):
@@ -230,7 +240,7 @@ $$\text{OR} = \frac{f_{11}/f_{12}}{f_{21}/f_{22}} = \frac{f_{11}\,f_{22}}{f_{12}
   - OR $= \frac{1364 \times 344}{367 \times 126} \approx 10.15$. The sentence: "**The odds of dying for a man were about 10 times the odds of dying for a woman.**" Equivalently (swapping both rows and columns): a woman's odds of surviving were 10 times a man's.
   - RR of dying, men vs. women $= \frac{0.788}{0.268} \approx 2.94$: men were almost 3 times as likely to die.
   - RR of surviving, women vs. men $= \frac{0.732}{0.212} \approx 3.45$.
-  - OR (10.1) is far bigger than RR (2.9) because dying was **not rare** (§0.4).
+  - OR (10.1) is far bigger than RR (2.9) because dying was **not rare** ([[#0.4 Probability vs. odds|§0.4]]).
   - The R code reads the four cells with `f[1,1]` and so on, and applies the formulas. `sum(f[1, ])` is row 1's total.
 
 ---
@@ -301,7 +311,7 @@ $$\text{OR} = \frac{f_{11}/f_{12}}{f_{21}/f_{22}} = \frac{f_{11}\,f_{22}}{f_{12}
 
 **Typical findings, decoded:**
 - temperature follows a clear **annual cycle**: up in summer, down in winter;
-- precipitation is **right-skewed**: many 0-mm days and a few extreme ones (ST 04 §7);
+- precipitation is **right-skewed**: many 0-mm days and a few extreme ones ([[ST 04 Describing One Variable#7. Mean, median, mode and skewness|ST 04 §7]]);
 - sunshine can't go below 0, and depends on the season;
 - sunshine and temperature correlate positively, but mostly **through the season**: summer brings both. A third variable that drives both like this is a **confounder**.
 
@@ -351,12 +361,12 @@ $$\text{OR} = \frac{f_{11}/f_{12}}{f_{21}/f_{22}} = \frac{f_{11}\,f_{22}}{f_{12}
 ## ✍️ The practice questions, decoded
 1. $y = x^2$ with $x$ symmetric around 0 gives $r \approx 0$, yet y is **completely** determined by x. It's a perfect **curved** relationship that Pearson can't see. Look at the scatterplot.
 2. °C → °F is $F = 1.8C + 32$. The covariance is multiplied by 1.8 (it has units); $r$ is unchanged (it doesn't).
-3. Spearman wins for ordinal data, for monotone-but-curved relationships, and when there are strong outliers (§2).
+3. Spearman wins for ordinal data, for monotone-but-curved relationships, and when there are strong outliers ([[#2. Covariance and correlation|§2]]).
 4. Smokers: risk $\frac{30}{100} = 0.30$ and odds $\frac{30}{70}$. Non-smokers: risk $\frac{10}{200} = 0.05$ and odds $\frac{10}{190}$.
    - RR $= \frac{0.30}{0.05} = 6$, and OR $= \frac{30/70}{10/190} \approx 8.14$.
    - Smokers were 6 times as likely to have the disease, and their odds were about 8 times as high.
 5. The expected count is $\frac{40 \times 25}{100} = 10$.
-6. Yates' correction is on by default for 2 × 2 tables (§3); `correct = FALSE` gives the plain formula.
+6. Yates' correction is on by default for 2 × 2 tables ([[#3. Contingency tables|§3]]); `correct = FALSE` gives the plain formula.
 7. `margin.table(Titanic, c(1, 4))` = class × survival; `prop.table(…, margin = 1)` = the shares within each class; `100 *` = percentages; `round(…, 1)` = one decimal.
 8. Probably a nearly-always-empty column (snow depth) made almost every row "incomplete", so `drop_na()` deleted them. Check `colSums(is.na(df))`, then drop only for the variables you analyse.
 9. Take `mpg`, group by vehicle `class`, average the highway mileage, then sort from best to worst (`desc`).
@@ -365,14 +375,14 @@ $$\text{OR} = \frac{f_{11}/f_{12}}{f_{21}/f_{22}} = \frac{f_{11}\,f_{22}}{f_{12}
 
 | Item | Section |
 |---|---|
-| describe a scatterplot | §1 |
-| covariance, Pearson, Spearman, when $r$ misleads | §2 |
-| Simpson's paradox | §2 (penguins) |
-| contingency tables with `margin.table`, margins, row proportions | §3 |
-| expected counts, $\chi^2$, Yates | §3 |
-| RR and OR, orientation, the sentence | §4 |
-| the DWD workflow | §5 |
-| tidy data, pivots, `separate`, the dplyr verbs, joins | §6 |
+| describe a scatterplot | [[#1. Scatterplots\|§1]] |
+| covariance, Pearson, Spearman, when $r$ misleads | [[#2. Covariance and correlation\|§2]] |
+| Simpson's paradox | [[#2. Covariance and correlation\|§2]] (penguins) |
+| contingency tables with `margin.table`, margins, row proportions | [[#3. Contingency tables\|§3]] |
+| expected counts, $\chi^2$, Yates | [[#3. Contingency tables\|§3]] |
+| RR and OR, orientation, the sentence | [[#4. Relative risk and odds ratio (2 × 2 tables)\|§4]] |
+| the DWD workflow | [[#5. The DWD data workflow (Ex05)\|§5]] |
+| tidy data, pivots, `separate`, the dplyr verbs, joins | [[#6. Tidy data and the tidyverse\|§6]] |
 
 ---
 

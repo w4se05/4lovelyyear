@@ -1,13 +1,28 @@
 ---
+title: 'Application Layer (role of application protocols, DNS: namespace, FQDN, label rules, root servers, zones, resource records, TTL caching, iterative/recursive resolution, dig, DNSSEC; Telnet and SSH; HTTP: stateless, methods, status codes, request/response, vhosts, HTTP/1.0–3; e-mail: MUA/MTA, SMTP, POP, IMAP, MIME, SPF/DKIM/DMARC, S/MIME/PGP; MQTT, Signal, CoAP; course summary and exam info)'
+aliases:
+  - CN 08
 course: Computer Networks
+code: CN 08
+type: note
 lecture: 9
-title: "Application Layer (role of application protocols, DNS: namespace, FQDN, label rules, root servers, zones, resource records, TTL caching, iterative/recursive resolution, dig, DNSSEC; Telnet and SSH; HTTP: stateless, methods, status codes, request/response, vhosts, HTTP/1.0–3; e-mail: MUA/MTA, SMTP, POP, IMAP, MIME, SPF/DKIM/DMARC, S/MIME/PGP; MQTT, Signal, CoAP; course summary and exam info)"
 source: WS2627/CompNet/WS25 reference/Lect/compnet-ws25-09.pdf + compnet-ws25-10.pdf (WS25 edition; WS26 scripts not out yet)
 sheet: WS25 sheet 6, exercises 7–8 (ex. 1–6 → CN 07; official answers in WS25 exercise session 11)
-tags: [cn, note]
+status:
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 07 Transport Layer]]"
+next:
+clueless: "[[CN 08 Application Layer - Clueless]]"
+cards:
+  - "[[CN-08 Application Layer]]"
+tags:
+  - cn
+  - note
 ---
 
 # CN 08 — Application Layer: DNS, HTTP, E-Mail
+
+> [!nav] ↑ [[00 CompNet Plan|Plan]] · ← [[CN 07 Transport Layer|CN 07]] · 🐣 [[CN 08 Application Layer - Clueless|Clueless version]] · 🃏 [[CN-08 Application Layer|Cards CN-08]]
 
 > [!warning] Source: WS25 edition
 > Built from the **WS25 scripts 09 (Application Layer) and 10 (Summary)** and **WS25 sheet 6 ex. 7–8** with the **official answers from WS25 exercise session 11**. Check against the WS26 scripts when they appear.
@@ -19,12 +34,12 @@ tags: [cn, note]
 > - **E-mail**: user agents (**MUA**) and transfer agents (**MTA**); **SMTP** sends, **POP/IMAP** retrieve.
 
 > [!info] Exam focus
-> - **DNS**: why **UDP** (4 reasons), FQDN, **label rules** (which names are valid?), **resource record** types (A, AAAA, NS, MX, CNAME, PTR, SOA), the **resolution path** root → TLD → authoritative, TTL trade-off (sheet 6 ex. 7, mock Q1h).
-> - **What happens when you open a web page / send a webmail?** List the protocols per layer and their purpose (sheet 6 ex. 8, script summary). DHCP → DNS → TCP handshake → HTTP(S) → IMAP/SMTP.
-> - **HTTP** methods, status code classes and common codes (200, 301, 404, …), **vhosts** (why the IP gives 404 and the name gives 200).
-> - **E-mail**: MUA/MTA, SMTP vs. POP vs. IMAP with ports, envelope/header/body.
+> - ==DNS==: why ==UDP== (4 reasons), FQDN, ==label rules== (which names are valid?), ==resource record== types (A, AAAA, NS, MX, CNAME, PTR, SOA), the ==resolution path== root → TLD → authoritative, TTL trade-off (sheet 6 ex. 7, mock Q1h).
+> - ==What happens when you open a web page / send a webmail?== List the protocols per layer and their purpose (sheet 6 ex. 8, script summary). DHCP → DNS → TCP handshake → HTTP(S) → IMAP/SMTP.
+> - ==HTTP== methods, status code classes and common codes (200, 301, 404, …), ==vhosts== (why the IP gives 404 and the name gives 200).
+> - ==E-mail==: MUA/MTA, SMTP vs. POP vs. IMAP with ports, envelope/header/body.
 > - Port numbers: DNS 53, SSH 22, Telnet 23, HTTP 80, HTTPS 443, SMTP 25 (587/465), POP3 110, IMAP 143, CoAP 5683.
-> - Summary script (§8): the exam's key-term list. **Skip:** the root server table, the full `dig` output, SSH cipher list, MTA product names.
+> - Summary script ([[#8. Course summary (script 10) and exam information|§8]]): the exam's key-term list. ==Skip:== the root server table, the full `dig` output, SSH cipher list, MTA product names.
 
 ---
 
@@ -34,6 +49,8 @@ tags: [cn, note]
 > - Contains the protocols that **interact with applications** (web browser, e-mail client) and the **messages** of users and applications (HTML pages, e-mails) in the format of the protocol.
 > - Messages can be **binary** or **human readable** (ASCII text, e.g. HTTP/1.1, SMTP).
 > - **Devices:** none. **Protocols:** DNS, DHCP, NTP, Telnet, SSH, HTTP, SMTP, FTP, …
+
+^def-application-layer-layer-7-osi-layer-4-tc
 
 The socket interface is "everything you need" to build a network application, but **standardised** protocols let **different implementations** work together (any browser with any web server). Some auxiliary protocols like **DHCP** and **DNS** are almost essential for every host.
 
@@ -48,6 +65,8 @@ The socket interface is "everything you need" to build a network application, bu
 > Protocol for **resolving** human-readable **domain names** into numeric **IP addresses** (RFC 1034, 1035; Paul Mockapetris). Like directory assistance: name → number.
 > Based on a **hierarchical namespace**; the records are split up and **distributed** to name servers all over the Internet.
 
+^def-dns
+
 > [!definition] Why DNS uses UDP (port 53)
 > - UDP introduces **less latency** (no handshake),
 > - UDP requires **no state** on the server,
@@ -55,6 +74,8 @@ The socket interface is "everything you need" to build a network application, bu
 > - DNS queries are **idempotent** (asking twice does no harm) → a **timeout** in the application is enough: no answer → just ask again.
 >
 > For large answers (e.g. zone transfers, big DNSSEC answers) DNS falls back to **TCP**, also port 53.
+
+^def-why-dns-uses-udp-port-53
 
 > [!info] /etc/hosts
 > Before DNS, name ↔ address mappings were kept in a local file, `/etc/hosts`. It still exists and **overrides** DNS results (e.g. `127.0.0.1 localhost`).
@@ -67,12 +88,16 @@ The socket interface is "everything you need" to build a network application, bu
 > - The level directly below the root is the **top-level domain (TLD)**: `de`, `org`, `com`, `berlin`, …
 > - Formally every label ends with a period, so a **Fully Qualified Domain Name (FQDN)** **ends with a period** (the empty root label): `teaching.dahahm.de.`, `www.riot-os.org.`. In daily use the last period is omitted.
 
+^def-domain-namespace-labels-fqdn
+
 > [!definition] Label rules
 > - only **letters, digits** and the **hyphen** `-`,
 > - length **1 to 63** characters,
 > - must **not start or end with a hyphen**,
 > - must **not be all numeric**.
 > (Whole name: at most 253/255 characters, so every name fits into one minimal UDP packet.)
+
+^def-label-rules
 
 > [!tip] Why "not all numeric"
 > That's how a browser tells `176.9.70.110` (all labels numeric → an **IP address**) from `teaching.dahahm.de` (a **name**). (Sheet 6 ex. 8.4.)
@@ -84,6 +109,8 @@ The socket interface is "everything you need" to build a network application, bu
 
 > [!definition] Resource record
 > A **name/value binding** with five elements: **⟨Name, Value, Type, Class, TTL⟩** (class is almost always `IN` = Internet). Name servers may **cache** records for **TTL** seconds.
+
+^def-resource-record
 
 | Type | Meaning |
 |---|---|
@@ -111,11 +138,15 @@ The socket interface is "everything you need" to build a network application, bu
 > - **Iterative:** the asked server answers with a **referral** ("ask these servers next"), and the **asker** sends the next query itself, as in the `dig +trace` example (root → `de.` → domain).
 > Typical: host → local resolver is **recursive**; resolver → root/TLD/authoritative servers is **iterative**.
 
+^def-iterative-vs-recursive-resolution
+
 > [!definition] DNSSEC
 > Adds **authenticity and integrity** (not confidentiality) to DNS data with signatures:
 > - **RRSIG**: digital signature of an RR set,
 > - **NSEC3**: hashed "next secure" entry, proves a name **doesn't** exist,
 > - **DS** (Delegation Signer): links a signed child zone to its parent → **chain of trust** that can be validated with a single public key (the root's).
+
+^def-dnssec
 
 > [!warning] TTL trade-off (sheet 6 ex. 7.3)
 > **Long TTL** → changes (new IP) take hours or days to reach everyone. **Very short TTL** → entries are cached only briefly → **many more queries**, **more load** on the network and the name servers, and slower lookups. Choose short TTLs only temporarily (e.g. before a planned move).
@@ -141,6 +172,8 @@ The socket interface is "everything you need" to build a network application, bu
 > - Roy Fielding, Tim Berners-Lee and others at **CERN**, from 1989. RFC 1945, 2068, 7540, 9114, …
 > - Together with **URL** (Uniform Resource Locator) and **HTML** (HyperText Markup Language) the basis of the **World Wide Web**.
 > - Each message = **header** (encoding, language, browser, content type, …) + **body** (payload, e.g. the HTML source).
+
+^def-http
 
 > [!tip] State despite statelessness
 > Applications that need state (log-in, shopping cart) put **cookies** in the HTTP header: the server gives the client an ID, the client sends it with every request.
@@ -207,6 +240,8 @@ The socket interface is "everything you need" to build a network application, bu
 > [!definition] Virtual hosts (vhosts)
 > One web server usually serves **several domains** under the **same IP address**. It picks the right site from the **`Host:` header** of the request. Request by **IP** only → no (or a default) host name → possibly the default site or **404** (sheet 6 ex. 8.5).
 
+^def-virtual-hosts-vhosts
+
 ### 4.4 HTTP versions
 
 | Version | RFC | What's new |
@@ -225,6 +260,8 @@ The socket interface is "everything you need" to build a network application, bu
 > - **MTA** (Message Transfer Agent) = **mail server** (Postfix, Exim, qmail, Exchange; historically Sendmail).
 > - An e-mail consists of **envelope** (sender/recipients used by SMTP for delivery), **header** (From, To, Subject, Date, Received, …) and **body**.
 > - Body: ASCII text or other content encoded with **MIME** (Multipurpose Internet Mail Extensions); plain ASCII is good practice.
+
+^def-e-mail-architecture
 
 | Protocol | Purpose | Port |
 |---|---|---|
@@ -316,6 +353,8 @@ The sender's MTA finds the recipient's MTA with a **DNS MX** lookup of the recip
 > [!definition] "What does it mean to be online?" (summary storyline)
 > Watching a video or a web page: **HTTP** over **TCP** over **IP**; IP datagrams are **routed** hop by hop; the last hop is **WLAN or Ethernet** to the local **gateway**. Streaming and gaming prefer **UDP** (low latency). E-mail is confidential **in transit** with **TLS**, and **end to end** only with **PGP/GPG** or **S/MIME**. Wireless: data as **radio waves**, medium access with **CSMA/CA**.
 
+^def-what-does-it-mean-to-be-online-summary-s
+
 **Key terms the summary lists (= the exam's scope):**
 - **Basics:** host, client, server, peer · network service, protocol · transmission media · PAN/BAN, LAN, MAN, WAN · synchronous/asynchronous · unicast, broadcast, multicast, anycast · connection-oriented/connectionless · simplex, half-/full-duplex · topologies · bandwidth, throughput, goodput, latency · reference models, layers → [[CN 01 Basics]]
 - **Physical layer:** analog/digital signals, quantisation, sampling, frequency, period, amplitude, phase, bandwidth, symbol rate, data rate, line encoding, baseline wander, clock recovery, modulation, coax, twisted pair, fibre → [[CN 02 Physical Layer]]
@@ -373,7 +412,7 @@ The sender's MTA finds the recipient's MTA with a **DNS MX** lookup of the recip
 > - myhost.local.domain. → **valid** syntax, but **won't resolve** in the Internet (no such TLD)
 
 > [!question]- Ex. 8.1–8.3: Boot, open https://webmail.frankfurt-university.de, log in, send a mail: which protocols, what purpose, which are application layer?
-> See the table in §7. Boot: **DHCP** (UDP, IPv4, Ethernet/WLAN) or **SLAAC**. Webmail page: **HTTP** over TCP/IP (and DNS for the name, TLS for https). Log-in: **HTTP POST** + **IMAP**. Sending: **HTTP POST** (maybe PUT) + **SMTP**. Purposes: DHCP address autoconfig, HTTP web front end, IMAP read mail, SMTP send mail, UDP transport for DHCP, TCP reliable transport for the rest, IP addressing and path finding, Ethernet/WLAN connection to the gateway. Application layer: **DHCP, HTTP, SMTP, IMAP** (+ DNS).
+> See the table in [[#7. Putting it all together being online|§7]]. Boot: **DHCP** (UDP, IPv4, Ethernet/WLAN) or **SLAAC**. Webmail page: **HTTP** over TCP/IP (and DNS for the name, TLS for https). Log-in: **HTTP POST** + **IMAP**. Sending: **HTTP POST** (maybe PUT) + **SMTP**. Purposes: DHCP address autoconfig, HTTP web front end, IMAP read mail, SMTP send mail, UDP transport for DHCP, TCP reliable transport for the rest, IP addressing and path finding, Ethernet/WLAN connection to the gateway. Application layer: **DHCP, HTTP, SMTP, IMAP** (+ DNS).
 
 > [!question]- Ex. 8.4: teaching.dahahm.de has A record 176.9.70.110. How does the browser know whether you typed a DNS name or an IP address?
 > A DNS label may **not be all numeric**. `176.9.70.110` consists only of numeric labels → it must be an **IP address**; anything with a non-numeric label is a **name** and gets resolved.
@@ -415,4 +454,4 @@ The sender's MTA finds the recipient's MTA with a **DNS MX** lookup of the recip
 - [ ] list all protocols involved in "boot → webmail → send mail" with layer and purpose
 
 ## 🔗 Sources
-Scripts: `WS2627/CompNet/WS25 reference/Lect/compnet-ws25-09.pdf` (Application Layer, WS25, 20 Jan 2026) and `compnet-ws25-10.pdf` (Summary, 27 Jan 2026) · Sheet: `WS25 reference/Ex/compnet-ws25-exercise-sheet-06.pdf` ex. 7–8 · Official answers: `WS25 reference/Sessions/compnet-ws25-exercise-11.pdf` · Glossary: `WS25 reference/WS25 glossary.html` · Mock exam: [[CN Mock Exam]] · Previous: [[CN 07 Transport Layer]] · Ex. 1–6 → [[CN 07 Transport Layer]] · Cards: [[CN-08 Application Layer]] · Plan: [[00 CompNet Plan]]
+Scripts: [compnet-ws25-09.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Lect/compnet-ws25-09.pdf) (Application Layer, WS25, 20 Jan 2026) and [compnet-ws25-10.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Lect/compnet-ws25-10.pdf) (Summary, 27 Jan 2026) · Sheet: [compnet-ws25-exercise-sheet-06.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-06.pdf) ex. 7–8 · Official answers: [compnet-ws25-exercise-11.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-11.pdf) · Glossary: `WS25 reference/WS25 glossary.html` · Mock exam: [[CN Mock Exam]] · Previous: [[CN 07 Transport Layer]] · Ex. 1–6 → [[CN 07 Transport Layer]] · Cards: [[CN-08 Application Layer]] · Plan: [[00 CompNet Plan]]

@@ -1,7 +1,16 @@
 ---
+title: Fundamentals (flashcards)
+aliases:
+  - OS-01 cards
 course: Operating Systems
+type: cards
 source: "[[OS 01 Fundamentals and Generations]]"
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - cards
 ---
+
 #flashcards/os/01-fundamentals
 
 # OS-01 Fundamentals and Generations — Cards

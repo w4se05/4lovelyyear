@@ -1,8 +1,18 @@
 ---
+title: Expectation, Limit Theorems and Monte Carlo (explained from zero)
+aliases:
+  - ST 03 Clueless
 course: Statistics
+code: ST 03
+type: clueless
 companion-to: "[[ST 03 Expectation, Limit Theorems and Monte Carlo]]"
-assumes: "ST 01–02, original and Clueless versions"
-tags: [st, clueless]
+assumes: ST 01–02, original and Clueless versions
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 02 Random Variables and Distributions - Clueless]]"
+next: "[[ST 04 Describing One Variable - Clueless]]"
+tags:
+  - st
+  - clueless
 ---
 
 # ST 03 — Expectation, Limit Theorems and Monte Carlo, explained from zero
@@ -13,7 +23,7 @@ tags: [st, clueless]
 > - ST 01: probability, conditioning, independence, simulation basics.
 > - ST 02: random variables, pmf/density/cdf, the named distributions, `d`/`p`/`q`/`r`, standardising.
 >
-> 1. Read **§0** first: new symbols ($E$, $\bar X_n$, $\propto$, $\varepsilon$, …), one rule for areas, and new R commands.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: new symbols ($E$, $\bar X_n$, $\propto$, $\varepsilon$, …), one rule for areas, and new R commands.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -27,12 +37,12 @@ tags: [st, clueless]
 
 | Symbol | Read it as | Meaning |
 |---|---|---|
-| $E[X]$ | "E of X", the **expectation** | the long-run average of $X$ (§1) |
-| $\text{Var}(X)$, $\text{Sd}(X)$ | variance, standard deviation | spread (§2) |
-| $\text{Cov}(X, Y)$, $\text{Corr}(X, Y)$ | covariance, correlation | how two variables move together (§2) |
+| $E[X]$ | "E of X", the **expectation** | the long-run average of $X$ ([[#1. Expectation\|§1]]) |
+| $\text{Var}(X)$, $\text{Sd}(X)$ | variance, standard deviation | spread ([[#2. Variance, covariance, correlation\|§2]]) |
+| $\text{Cov}(X, Y)$, $\text{Corr}(X, Y)$ | covariance, correlation | how two variables move together ([[#2. Variance, covariance, correlation\|§2]]) |
 | $X_1, \dots, X_n$ | | $n$ repeated observations (usually i.i.d., ST 02 §0.5) |
 | $\bar X_n$ | "X bar n" | their **average** $\frac{1}{n}(X_1 + \dots + X_n)$ |
-| $S_n$ | | their **sum** $X_1 + \dots + X_n$ (but see the ⚠️ in §6) |
+| $S_n$ | | their **sum** $X_1 + \dots + X_n$ (but see the ⚠️ in [[#6. The Central Limit Theorem\|§6]]) |
 | $\hat p$, $\hat\mu$ | "p hat", "mu hat" | an **estimate** of $p$ or $\mu$ from data or simulation |
 | $X \perp Y$ | | $X$ and $Y$ are independent |
 | $\propto$ | "proportional to" | equal up to a constant factor: $f \propto x^2$ means $f = c\,x^2$ for some number $c$ |
@@ -42,7 +52,7 @@ tags: [st, clueless]
 | $\iff$ | "if and only if" | the statement works in both directions |
 
 ### 0.2 One rule for areas
-ST 02 §0.2 introduced the area under a curve. Most areas in this lecture come from one rule: for any power $k \neq -1$,
+ST 02 [[#0.2 One rule for areas|§0.2]] introduced the area under a curve. Most areas in this lecture come from one rule: for any power $k \neq -1$,
 $$\int_a^b x^k\,dx = \frac{b^{k+1} - a^{k+1}}{k + 1}$$
 - Example: $\int_1^6 x\,dx = \frac{6^2 - 1^2}{2} = \frac{35}{2}$.
 - A constant factor comes out front ($\int c\,f = c \int f$), and the area of a sum is the sum of the areas.
@@ -63,21 +73,21 @@ $$\int_a^b x^k\,dx = \frac{b^{k+1} - a^{k+1}}{k + 1}$$
 | `data.frame(a = …, b = …)` | a table with named columns |
 | `plot(y, type = "l", log = "x")` | a line plot with a **logarithmic** x-axis (1, 10, 100, 1000 equally spaced) |
 | `abline(h = v, lty = 2)` | a horizontal line at height v (`lty = 2`: dashed) |
-| `rexp`, `rbinom`, `pgamma` | random exponential / binomial numbers; the gamma cdf (ST 02 §3.2) |
+| `rexp`, `rbinom`, `pgamma` | random exponential / binomial numbers; the gamma cdf ([[ST 02 Random Variables and Distributions#3.2 The four R functions\|ST 02 §3.2]]) |
 
 ---
 
 ## The two opening boxes, decoded
 - **Big picture:** the **expectation** $E[X]$ is $X$'s long-run average. The **variance** says how far $X$ typically lands from it. Two famous theorems connect these to data:
-  - the **Law of Large Numbers (LLN)**: the average of many observations, $\bar X_n$, gets close to $E[X]$. That's **why simulation works** (ST 01 §5 relied on it);
+  - the **Law of Large Numbers (LLN)**: the average of many observations, $\bar X_n$, gets close to $E[X]$. That's **why simulation works** ([[ST 01 Probability Models, Counting and Bayes#5. Probabilities by simulation the recipe|ST 01 §5]] relied on it);
   - the **Central Limit Theorem (CLT)**: that average is approximately **normal** around $E[X]$, with a spread shrinking like $1/\sqrt{n}$, **whatever** the shape of $X$. This tells you **how big the error is**, and explains why bell curves are everywhere.
-  The course's **mock exam** (a practice exam) Question 1 is this whole chapter in one problem (§6).
+  The course's **mock exam** (a practice exam) Question 1 is this whole chapter in one problem ([[#6. The Central Limit Theorem|§6]]).
 - **Exam focus:**
-  - averages of sums always split up; variances of sums only if the variables are **uncorrelated** (§2);
-  - approximating a sum or a binomial with the normal: mean, sd, `pnorm`, the rule of thumb, the continuity correction (§6);
-  - explaining **why** the exact answer and the normal approximation differ (§6, part d);
-  - Monte Carlo: estimate, standard error, 95 % interval, how many runs (§7);
-  - the Chebyshev bound vs. the true probability (§4).
+  - averages of sums always split up; variances of sums only if the variables are **uncorrelated** ([[#2. Variance, covariance, correlation|§2]]);
+  - approximating a sum or a binomial with the normal: mean, sd, `pnorm`, the rule of thumb, the continuity correction ([[#6. The Central Limit Theorem|§6]]);
+  - explaining **why** the exact answer and the normal approximation differ ([[#6. The Central Limit Theorem|§6]], part d);
+  - Monte Carlo: estimate, standard error, 95 % interval, how many runs ([[#7. Monte Carlo approximations|§7]]);
+  - the Chebyshev bound vs. the true probability ([[#4. Inequalities (guaranteed bounds)|§4]]).
 
 ---
 
@@ -96,9 +106,9 @@ $$\int_a^b x^k\,dx = \frac{b^{k+1} - a^{k+1}}{k + 1}$$
 - **Monotonicity:** if $X \leq Y$ always, their averages are in the same order.
 
 **The exercises, decoded:**
-- **3.1.8:** a Bernoulli($p$) has mean $p$ and a Binomial($n$, $q$) mean $nq$ (ST 02 §3.1). Linearity gives $4p + 3nq$.
+- **3.1.8:** a Bernoulli($p$) has mean $p$ and a Binomial($n$, $q$) mean $nq$ ([[ST 02 Random Variables and Distributions#3.1 Which distribution when?|ST 02 §3.1]]). Linearity gives $4p + 3nq$.
 - **3.1.9:** the sum of two dice has mean $3.5 + 3.5 = 7$ (linearity). The product has mean $3.5 \cdot 3.5 = 12.25$ (allowed because the dice are independent).
-- **3.2.3 (find the constant, then the mean):** first make the total area 1 (ST 02 §2), then compute $E = \int x\,f(x)\,dx$ with the rule of §0.2.
+- **3.2.3 (find the constant, then the mean):** first make the total area 1 ([[ST 02 Random Variables and Distributions#2. pmf, density and cdf|ST 02 §2]]), then compute $E = \int x\,f(x)\,dx$ with the rule of [[#0.2 One rule for areas|§0.2]].
   - (i) $f = C$ on $[5, 9]$: area $4C = 1 \Rightarrow C = \frac14$. The mean is the midpoint, 7.
   - (ii) $f = Cx$ on $[1, 6]$: area $C \cdot \frac{35}{2} = 1 \Rightarrow C = \frac{2}{35}$. Then $E = C \int_1^6 x^2\,dx = \frac{2}{35} \cdot \frac{6^3 - 1^3}{3} = \frac{2}{35} \cdot \frac{215}{3} \approx 4.095$.
   - (iii) $f = Cx^4$ on $[-5, 2]$: area $C \cdot \frac{2^5 - (-5)^5}{5} = C \cdot \frac{3157}{5} \Rightarrow C = \frac{5}{3157}$. Then $E = C \cdot \frac{2^6 - (-5)^6}{6} = C \cdot \frac{-15561}{6} \approx -4.108$. It's negative because $x^4$ is huge near −5, so most of the area sits on the negative side.
@@ -140,7 +150,7 @@ $$\text{Cov}(X, Y) = E\big[(X - EX)(Y - EY)\big] = E[XY] - E[X]\,E[Y]$$
 ---
 
 ## 3. Conditional expectation (advanced)
-- $E[X \mid Y = y]$ = the average of $X$ **among only the cases where $Y = y$** (using the conditional distribution of ST 02 §5).
+- $E[X \mid Y = y]$ = the average of $X$ **among only the cases where $Y = y$** (using the conditional distribution of [[ST 02 Random Variables and Distributions#5. Joint distributions, conditioning, independence|ST 02 §5]]).
 - $E[X \mid Y]$ = "the conditional average, for whatever value $Y$ turns out to have". It's itself a random variable.
 - **Tower rule:** $E\big[E[X \mid Y]\big] = E[X]$. Averaging the group averages, weighted by how likely each group is, gives the overall average. It's like getting a school's mean grade from each class's mean, weighted by class size.
 - **Pull out what's known:** once $Y$ is known, $g(Y)$ is just a number, so $E[g(Y)\,X \mid Y] = g(Y)\,E[X \mid Y]$.
@@ -165,7 +175,7 @@ $$\text{Cov}(X, Y) = E\big[(X - EX)(Y - EY)\big] = E[XY] - E[X]\,E[Y]$$
 - They need only a mean or a variance, **no distribution**. So they always hold, but they're usually far from the true value.
 
 **The exercises, decoded:**
-- **3.5.6:** Exp(1) with $a = 3$. Markov says at most $\frac13$; the truth is $e^{-3} \approx 0.0498$ (ST 02 §3: $P(X > x) = e^{-\lambda x}$).
+- **3.5.6:** Exp(1) with $a = 3$. Markov says at most $\frac13$; the truth is $e^{-3} \approx 0.0498$ ([[ST 02 Random Variables and Distributions#3. The standard distributions|ST 02 §3]]: $P(X > x) = e^{-\lambda x}$).
 - **3.5.7:** $N(5, 9)$ has sd 3, so "at least 3 away from 5" = "at least 1 sd away".
   - Chebyshev: at most $\frac99 = 1$, which says nothing.
   - Truth (both tails): $2\Phi(-1) \approx 0.317$.
@@ -215,7 +225,7 @@ a.s. ⇒ in probability ⇒ in distribution. Never automatically the other way.
 ---
 
 ## 6. The Central Limit Theorem
-- **In words:** take $n$ i.i.d. values with mean $\mu$ and (finite) variance $\sigma^2$, and standardise their average (ST 02 §4): $Z_n = \dfrac{\sqrt{n}\,(\bar X_n - \mu)}{\sigma}$. As $n$ grows, $Z_n$ behaves more and more like a **standard normal**, whatever the shape of the original distribution (dice, waiting times, yes/no answers).
+- **In words:** take $n$ i.i.d. values with mean $\mu$ and (finite) variance $\sigma^2$, and standardise their average ([[ST 02 Random Variables and Distributions#4. Transformations (change of variable)|ST 02 §4]]): $Z_n = \dfrac{\sqrt{n}\,(\bar X_n - \mu)}{\sigma}$. As $n$ grows, $Z_n$ behaves more and more like a **standard normal**, whatever the shape of the original distribution (dice, waiting times, yes/no answers).
 - **The practical forms:** $\bar X_n \approx N\!\left(\mu, \frac{\sigma^2}{n}\right)$, and the sum $S_n \approx N(n\mu, n\sigma^2)$.
 - $\dfrac{\sigma}{\sqrt n}$ is the **standard error**: the typical error of an average of $n$ values.
 - ⚠️ When $\sigma$ is unknown, you plug in the spread computed from the data (ST 04). The original writes that as $S_n$, **the same letter** as the sum just above, so read it from context.
@@ -225,10 +235,10 @@ a.s. ⇒ in probability ⇒ in distribution. Never automatically the other way.
   - **Continuity correction:** a binomial lives on whole numbers. Drawn as a bar chart, the bar for $k$ covers $k - 0.5$ to $k + 0.5$. To include the whole bar at $k$ in $P(X \geq k)$, start the normal area at $k - 0.5$.
 
 **Ex04 = 4.4.4, decoded** ($P(\text{sum of 1600 Exp(3)} \leq 540)$):
-- Each Exp(3) has mean $\frac13$ and variance $\frac19$ (ST 02 §3.1).
+- Each Exp(3) has mean $\frac13$ and variance $\frac19$ ([[ST 02 Random Variables and Distributions#3.1 Which distribution when?|ST 02 §3.1]]).
 - The sum has mean $\frac{1600}{3} \approx 533.33$, variance $\frac{1600}{9}$, and sd $\frac{40}{3} \approx 13.33$.
 - Standardise: $\frac{540 - 533.33}{13.33} = 0.5$, so the answer is $\Phi(0.5) \approx 0.6915$.
-- Exact check: a sum of exponentials is a gamma (ST 02 §3.1), and `pgamma(540, shape = 1600, rate = 3)` ≈ 0.6937. That's very close, because $n$ is large.
+- Exact check: a sum of exponentials is a gamma ([[ST 02 Random Variables and Distributions#3.1 Which distribution when?|ST 02 §3.1]]), and `pgamma(540, shape = 1600, rate = 3)` ≈ 0.6937. That's very close, because $n$ is large.
 - R: `replicate(20000, sum(rexp(1600, 3)))` simulates 20 000 such sums.
 
 **Mock exam Question 1 (Titanic), decoded step by step:**
@@ -278,7 +288,7 @@ a.s. ⇒ in probability ⇒ in distribution. Never automatically the other way.
 
 **Hash collisions (4.5.4, 4.5.5), decoded:**
 - A **hash table** stores items in numbered **buckets**. A **hash function** gives each item (a **key**) a bucket. A **collision** is two keys in the same bucket.
-- 23 keys and 365 equally likely buckets is exactly the birthday problem (ST 01 §2.1): $p \approx 0.507297$.
+- 23 keys and 365 equally likely buckets is exactly the birthday problem ([[ST 01 Probability Models, Counting and Bayes#2.1 The counting table|ST 01 §2.1]]): $p \approx 0.507297$.
 - One table = one Bernoulli trial (collision yes/no). With $N = 5000$ tables: $\text{SE} = \sqrt{p(1 - p)/5000} \approx 0.00707$, and the half-width is $1.96 \times 0.00707 \approx 0.0139$.
 - The R code:
   - `sample.int(m, n, replace = TRUE)` gives 23 random buckets;
@@ -312,7 +322,7 @@ a.s. ⇒ in probability ⇒ in distribution. Never automatically the other way.
 ---
 
 ## 8. Normal distribution theory (groundwork for Part 3)
-- **Weighted sums of independent normals are normal:** $\sum a_i X_i + b \sim N\!\left(\sum a_i \mu_i + b,\ \sum a_i^2 \sigma_i^2\right)$. This is ST 02 §4's rule, for many variables.
+- **Weighted sums of independent normals are normal:** $\sum a_i X_i + b \sim N\!\left(\sum a_i \mu_i + b,\ \sum a_i^2 \sigma_i^2\right)$. This is [[ST 02 Random Variables and Distributions#4. Transformations (change of variable)|ST 02 §4]]'s rule, for many variables.
 - **Jointly normal** variables follow, together, a multi-dimensional bell curve (like ST 02's bivariate normal). For these, and only these, $\text{Cov} = 0$ means independent.
 - Three distributions are **built from standard normals** $Z_i$ and used for tests in Part 3. The number attached to each is its **degrees of freedom** ("**df**"):
   - **$\chi^2_n$** ("chi-squared"; chi rhymes with "sky") $= Z_1^2 + \dots + Z_n^2$. Its mean is $n$; it's a gamma with shape $\frac n2$ and rate $\frac12$.
@@ -333,29 +343,29 @@ a.s. ⇒ in probability ⇒ in distribution. Never automatically the other way.
 
 ## ✍️ The practice questions, decoded
 1. $\text{Cov} = \text{Corr} \times \text{Sd}\,X \times \text{Sd}\,Y = 0.5 \times 2 \times 3 = 3$. Then use the sum formula, and for $2X - Y$ use bilinearity: $\text{Var}(2X - Y) = 4\,\text{Var}\,X + \text{Var}\,Y - 2 \cdot 2\,\text{Cov}$.
-2. Uncorrelated but dependent → $Y = X^2$ (§2).
+2. Uncorrelated but dependent → $Y = X^2$ ([[#2. Variance, covariance, correlation|§2]]).
 3. 100 Exp(1) times, each with mean 1 and variance 1 → the sum is ≈ $N(100, 100)$ with sd 10 → $1 - \Phi(1)$. The exact value comes from `pgamma`.
 4. 400 fair flips: mean 200, sd $\sqrt{400 \cdot \frac12 \cdot \frac12} = 10$. $z = 2$ without the correction; $\frac{219.5 - 200}{10} = 1.95$ with it. The corrected answer lands almost exactly on the exact value.
 5. SE and CI as in 4.5.3. Then solve $1.96\sqrt{\frac{0.31 \cdot 0.69}{N}} = 0.005$ for $N$: $N = \frac{1.96^2 \cdot 0.31 \cdot 0.69}{0.005^2}$.
-6. A bound above 1 → true but useless (§4).
+6. A bound above 1 → true but useless ([[#4. Inequalities (guaranteed bounds)|§4]]).
 7. LLN: **where** the average goes. CLT: **how far off** it typically is (the SE).
-8. a.s. ⇒ in probability ⇒ in distribution. Example: the Bernoulli($\frac1n$) bonus of §5.
+8. a.s. ⇒ in probability ⇒ in distribution. Example: the Bernoulli($\frac1n$) bonus of [[#5. Convergence and the laws of large numbers|§5]].
 9. With replacement → independent draws with constant $p$ → binomial. Without → dependent draws → hypergeometric (`phyper`, ST 02). 200 is small compared with 1667, so the two hardly differ.
-10. The max of 3 uniforms has cdf $x^3$ (ST 02 §5), so density $3x^2$ (its slope) and mean $\int_0^1 x \cdot 3x^2\,dx = \frac34$. In R, `apply(…, 1, max)` takes each row's maximum.
+10. The max of 3 uniforms has cdf $x^3$ ([[ST 02 Random Variables and Distributions#5. Joint distributions, conditioning, independence|ST 02 §5]]), so density $3x^2$ (its slope) and mean $\int_0^1 x \cdot 3x^2\,dx = \frac34$. In R, `apply(…, 1, max)` takes each row's maximum.
 
 ## ✅ The "Can I…?" list, decoded
 
 | Item | Section |
 |---|---|
-| E, Var, Cov, Corr, linearity | §1–2 |
-| $\text{Var}(aX + b)$, $\text{Var}(X \pm Y)$ | §2 |
-| Markov / Chebyshev vs. the exact probability | §4 |
-| the three kinds of convergence | §5 |
-| LLN, CLT, continuity correction | §5–6 |
-| mock Question 1 | §6 |
-| Monte Carlo SE, CI, choosing $N$ | §7 |
-| zero estimate for a rare event | §7 (4.5.7) |
-| $\chi^2$, $t$, $F$ | §8 |
+| E, Var, Cov, Corr, linearity | [[#1. Expectation\|§1–2]] |
+| $\text{Var}(aX + b)$, $\text{Var}(X \pm Y)$ | [[#2. Variance, covariance, correlation\|§2]] |
+| Markov / Chebyshev vs. the exact probability | [[#4. Inequalities (guaranteed bounds)\|§4]] |
+| the three kinds of convergence | [[#5. Convergence and the laws of large numbers\|§5]] |
+| LLN, CLT, continuity correction | [[#5. Convergence and the laws of large numbers\|§5–6]] |
+| mock Question 1 | [[#6. The Central Limit Theorem\|§6]] |
+| Monte Carlo SE, CI, choosing $N$ | [[#7. Monte Carlo approximations\|§7]] |
+| zero estimate for a rare event | [[#7. Monte Carlo approximations\|§7]] (4.5.7) |
+| $\chi^2$, $t$, $F$ | [[#8. Normal distribution theory (groundwork for Part 3)\|§8]] |
 
 ---
 

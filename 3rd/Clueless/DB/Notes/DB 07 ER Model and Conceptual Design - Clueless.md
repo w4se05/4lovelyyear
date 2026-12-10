@@ -1,15 +1,25 @@
 ---
+title: ER Model and Conceptual Design (explained from zero)
+aliases:
+  - DB 07 Clueless
 course: Databases
+code: DB 07
+type: clueless
 companion-to: "[[DB 07 ER Model and Conceptual Design]]"
-assumes: "DB 01–06, original and Clueless versions"
-tags: [db, clueless]
+assumes: DB 01–06, original and Clueless versions
+up: "[[00 DB Plan]]"
+prev: "[[DB 06 SQL Quantifiers, Recursion, Modification and Views - Clueless]]"
+next:
+tags:
+  - db
+  - clueless
 ---
 
 # DB 07 — ER Model and Conceptual Design, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 07 ER Model and Conceptual Design]] · **Assumes you know:** DB 01–06 (tables, keys, foreign keys, Cartesian product, the university schema, the prerequisite table, supertypes/subtypes from DB 06 §0.4).
-> 1. Read **§0** first: how to read the diagrams in the original, and what a "function" is.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: how to read the diagrams in the original, and what a "function" is.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -28,11 +38,11 @@ The original draws its diagrams with **mermaid** (a text-based drawing tool Obsi
 | rounded "pill" shape | an **attribute** (a property: Name, Birthday) |
 | **underlined** text in a pill | a **key** attribute |
 | diamond | a **relationship** (a connection: attends) |
-| rectangle with double side bars (from `[[…]]`) | a **weak** entity (§7.1) |
-| hexagon (from `{{…}}`) | an **identifying** relationship (§7.1) or the **is_a** symbol (§7.2) |
-| thick line (from `===`) | the "double line" of a weak entity (§7.1) |
-| text on a line (1, N, M, (1,*), "predecessor") | a **cardinality** (§3, §5) or a **role** (§6) |
-| flowchart with slanted boxes (§1) | slanted boxes = **results/documents**, plain boxes = **activities** |
+| rectangle with double side bars (from `[[…]]`) | a **weak** entity ([[#7.1 Weak entities\|§7.1]]) |
+| hexagon (from `{{…}}`) | an **identifying** relationship ([[#7.1 Weak entities\|§7.1]]) or the **is_a** symbol ([[#7.2 Generalization (is_a)\|§7.2]]) |
+| thick line (from `===`) | the "double line" of a weak entity ([[#7.1 Weak entities\|§7.1]]) |
+| text on a line (1, N, M, (1,*), "predecessor") | a **cardinality** ([[#3. Cardinalities, simple form (1 1, 1 N, N M)\|§3]], [[#5. Cardinalities in (min, max) notation\|§5]]) or a **role** ([[#6. Roles and recursive relationships\|§6]]) |
+| flowchart with slanted boxes ([[#1. Phases of database design\|§1]]) | slanted boxes = **results/documents**, plain boxes = **activities** |
 
 ### 0.2 Functions: "this input determines that output"
 - A **function** assigns to each input **exactly one** output. "Each person → their date of birth" is a function: one person, one birthday.
@@ -46,8 +56,8 @@ The original draws its diagrams with **mermaid** (a text-based drawing tool Obsi
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** until now the tables were handed to you. This lecture asks **how to come up with good tables** in the first place. Design happens in **phases** (§1). For the planning phase you use the **Entity-Relationship (ER) model**: you draw the **things** of the domain (**entities**), their **properties** (**attributes**, **keys**), and how they're **connected** (**relationships**, labelled with **cardinalities** = "how many?"). Because it's a picture, you can discuss it with non-experts, and it can be turned into tables almost mechanically (next lecture). Special pieces: **roles**, **weak entities**, **generalization** (is_a), **aggregation** (part-of). Modelling has no single right answer, so the lecture ends with **design decisions** (§9).
-- **Exam focus:** drawing an ER diagram from a text (like the restaurant example, §8); reading cardinalities in both notations without mixing up their sides (§5.3); three-way relationships (§4); weak entities (§7.1); is_a vs. part-of (§7); design decisions (§9). Turning ER into tables and "normalization" come later.
+- **Big picture:** until now the tables were handed to you. This lecture asks **how to come up with good tables** in the first place. Design happens in **phases** ([[#1. Phases of database design|§1]]). For the planning phase you use the **Entity-Relationship (ER) model**: you draw the **things** of the domain (**entities**), their **properties** (**attributes**, **keys**), and how they're **connected** (**relationships**, labelled with **cardinalities** = "how many?"). Because it's a picture, you can discuss it with non-experts, and it can be turned into tables almost mechanically (next lecture). Special pieces: **roles**, **weak entities**, **generalization** (is_a), **aggregation** (part-of). Modelling has no single right answer, so the lecture ends with **design decisions** ([[#9. Design decisions|§9]]).
+- **Exam focus:** drawing an ER diagram from a text (like the restaurant example, [[#8. The restaurant example, decoded|§8]]); reading cardinalities in both notations without mixing up their sides ([[#5.3 The big trap the numbers sit on opposite sides|§5.3]]); three-way relationships (§4); weak entities ([[#7.1 Weak entities|§7.1]]); is_a vs. part-of ([[#7. Special constructs|§7]]); design decisions ([[#9. Design decisions|§9]]). Turning ER into tables and "normalization" come later.
 
 ---
 
@@ -58,8 +68,8 @@ The original draws its diagrams with **mermaid** (a text-based drawing tool Obsi
 |---|---|---|
 | **Requirements analysis** | what data is needed, and what will people do with it? | a **specification**: a text describing the requirements |
 | **Conceptual design** | which things and connections exist? Independent of any software | the **conceptual schema**: an **ER diagram** |
-| **Logical design** | how does that look in the DBMS's model (here: tables)? | the **logical schema**: tables, keys, foreign keys (DB 06 §0.2) |
-| **Physical design** | how is it stored efficiently? | the physical schema: indexes, storage structures (DB 01 §3) |
+| **Logical design** | how does that look in the DBMS's model (here: tables)? | the **logical schema**: tables, keys, foreign keys (DB 06 [[#0.2 Functions "this input determines that output"\|§0.2]]) |
+| **Physical design** | how is it stored efficiently? | the physical schema: indexes, storage structures ([[DB 01 Introduction#3. Data independence and the three-level architecture\|DB 01 §3]]) |
 
 **Why a conceptual step at all?** The ER diagram holds **all the ideas** the database must contain; **non-experts** understand boxes and lines, so you can check it with the future users; it **translates easily** into tables. And a mistake found on paper costs minutes, while a mistake found in a running database costs weeks.
 
@@ -73,15 +83,15 @@ Five pieces: **entity type, attribute, key, relationship, role**.
 - An **entity type** (or **entity set**) = the collection of all **similar** entities: all students → `Student`. In a diagram: a **rectangle**. (Later each entity type usually becomes a table, and each entity a row.)
 
 ### 2.2 Attribute and key
-- **Attributes** describe an entity: name, birthday… Each has a **domain** (its type: integer, text, date; DB 02 §1.1). Drawn as an **oval** connected to its rectangle.
-- A **key** identifies each entity uniquely (DB 02 §1.2). If no single attribute suffices, the key is **composite** (several attributes together). Key attributes are **underlined**.
+- **Attributes** describe an entity: name, birthday… Each has a **domain** (its type: integer, text, date; [[DB 02 Relational Model and Relational Algebra#1.1 Terms|DB 02 §1.1]]). Drawn as an **oval** connected to its rectangle.
+- A **key** identifies each entity uniquely ([[DB 02 Relational Model and Relational Algebra#1.2 Keys|DB 02 §1.2]]). If no single attribute suffices, the key is **composite** (several attributes together). Key attributes are **underlined**.
 - The Student diagram: a rectangle Student with four ovals; MatrNr is underlined (the key).
 
 ### 2.3 Relationship
 - A **relationship** connects **two or more** entity types: "students **attend** lectures". Drawn as a **diamond** with lines to each entity type.
 - A relationship can have **its own attributes**: a **Grade** belongs neither to the student alone nor to the lecture alone, but to the **exam connecting them**.
-- **Formally:** $R \subseteq E_1 \times E_2 \times \dots \times E_n$: the relationship is a subset of all possible combinations (the Cartesian product, DB 02 §0.3) of its entity types. Each element is **one concrete connection**: (Smith, Databases) ∈ attends = "Smith attends Databases".
-- In the attends diagram, the N and M on the lines are cardinalities (§3).
+- **Formally:** $R \subseteq E_1 \times E_2 \times \dots \times E_n$: the relationship is a subset of all possible combinations (the Cartesian product, DB 02 [[#0.3 Optional vs. mandatory|§0.3]]) of its entity types. Each element is **one concrete connection**: (Smith, Databases) ∈ attends = "Smith attends Databases".
+- In the attends diagram, the N and M on the lines are cardinalities ([[#3. Cardinalities, simple form (1 1, 1 N, N M)|§3]]).
 
 ---
 
@@ -97,14 +107,14 @@ A **cardinality** says **how many** partners an entity can have in a relationshi
 
 **How to read the letters:** read the letter on the **far side**. In "Student —N— attends —M— Lecture": "one student attends **M** (many) lectures" (the M stands at Lecture); "one lecture is attended by **N** (many) students" (the N stands at Student). A **1** next to an entity type means "for one fixed partner on the other side, there is **at most one** of these".
 
-**The warning:** this simple form says nothing about the **minimum**. "1:N" doesn't tell you whether every room **must** belong to a building, or whether a building may have **zero** rooms. The (min, max) notation of §5 adds that.
+**The warning:** this simple form says nothing about the **minimum**. "1:N" doesn't tell you whether every room **must** belong to a building, or whether a building may have **zero** rooms. The (min, max) notation of [[#5. Cardinalities in (min, max) notation|§5]] adds that.
 
 ---
 
 ## 4. Three-way (ternary) relationships: `supervise`
 **The situation:** students write a seminar paper on a **topic**, **supervised** by a professor. One connection involves three things: (student, professor, topic). The diagram has N at Student, **1** at Professor, **1** at Topic, plus a Grade.
 
-**What a 1 means here:** "once **all the other** partners are fixed, **this one is determined**". So each 1 gives a function (§0.2):
+**What a 1 means here:** "once **all the other** partners are fixed, **this one is determined**". So each 1 gives a function ([[#0.2 Functions "this input determines that output"|§0.2]]):
 - 1 at Topic → **Professor × Student → Topic**: a given student with a given professor has **one** topic.
 - 1 at Professor → **Topic × Student → Professor**: a given student with a given topic has **one** professor.
 - Student has N, so there's no function giving a student.
@@ -118,7 +128,7 @@ A **cardinality** says **how many** partners an entity can have in a relationshi
 - same student + same professor, but **different topics** → illegal (breaks the first function);
 - same student + same topic, but **different professors** → illegal (breaks the second).
 
-**A ternary relationship ≠ three two-way ones.** If you replaced it with Student–Professor, Student–Topic and Professor–Topic, you'd know who knows whom, but no longer **which three belong together**, and you couldn't express "student + professor determine the topic". (§9.3 shows when splitting *is* fine.)
+**A ternary relationship ≠ three two-way ones.** If you replaced it with Student–Professor, Student–Topic and Professor–Topic, you'd know who knows whom, but no longer **which three belong together**, and you couldn't express "student + professor determine the topic". ([[#9.3 Binary vs. ternary relationship|§9.3]] shows when splitting *is* fine.)
 
 ---
 
@@ -127,7 +137,7 @@ A **cardinality** says **how many** partners an entity can have in a relationshi
 ### 5.1 Definition
 On the line between a relationship $R$ and an entity type $E_i$ you write $(\min_i, \max_i)$. It means: **each single entity of $E_i$ takes part in $R$ at least $\min_i$ and at most $\max_i$ times.**
 - $*$ = "any number" (no upper limit).
-- $\min = 0$ → participation is **optional**; $\min \geq 1$ → **mandatory** (§0.3).
+- $\min = 0$ → participation is **optional**; $\min \geq 1$ → **mandatory** ([[#0.3 Optional vs. mandatory|§0.3]]).
 
 ### 5.2 The polyhedron example
 - A **polyhedron** is a solid with flat **faces**, like a dice or a pyramid. Faces are bounded by **edges**; edges end in corner **points**. The smallest polyhedron, the **tetrahedron** (a triangular pyramid), has 4 faces.
@@ -154,7 +164,7 @@ Take **surface** (one polyhedron, many faces):
 ## 6. Roles and recursive relationships
 - A **role** names **how** an entity takes part in a relationship.
 - Roles are essential in **recursive** relationships, where the **same** entity type appears **twice**. **prerequisite** connects Lecture with Lecture: a pair (predecessor, successor). Without the role names "predecessor" and "successor" on the two lines, you couldn't tell which lecture comes **first**.
-- This is exactly the `prerequisite(predecessor, successor)` table you queried recursively in DB 06 §2.
+- This is exactly the `prerequisite(predecessor, successor)` table you queried recursively in [[DB 06 SQL Quantifiers, Recursion, Modification and Views#2. Self-joins and recursion|DB 06 §2]].
 
 ---
 
@@ -173,7 +183,7 @@ Take **surface** (one polyhedron, many faces):
 - Like in **object-oriented programming** (a way of programming where "kinds of things" can be built on more general kinds): **subtypes** and **supertypes** (DB 06 §0.4).
 - Subtypes **inherit** (automatically get) all attributes and the key of the supertype, and add their own. Drawn with an **is_a** symbol and arrows pointing **to the supertype**.
 - **Example:** Employee (Nr, Name). Assistant is_a Employee, adding Area and Boss. Professor is_a Employee, adding RoomNr. So every assistant has Nr, Name, Area, Boss. The subtypes' key is the supertype's key, **Nr**.
-- You've already stored this in SQL in two ways with views (DB 06 §4, sheet 8 ex. 4).
+- You've already stored this in SQL in two ways with views ([[DB 06 SQL Quantifiers, Recursion, Modification and Views#4. Views|DB 06 §4]], sheet 8 ex. 4).
 
 ### 7.3 Aggregation (part-of)
 - Models **"consists of"**: a **Car** is made of an **Engine**, a **Chassis** and **Wheels**, each linked by a **part-of** relationship.
@@ -195,9 +205,9 @@ Take **surface** (one polyhedron, many faces):
 **The steps, explained:**
 - **Entities:** City, Restaurant, Person, Dish (dish type). They're things with their own identity that take part in several connections.
 - **Keys:** City → CName; Person → PName; Dish → Type (the text says so).
-- **Restaurant is weak** (§7.1), owned by City: its name is only unique **within** a city, like room numbers in a building. Partial key RName (dashed); full key (CName, RName).
+- **Restaurant is weak** ([[#7.1 Weak entities|§7.1]]), owned by City: its name is only unique **within** a city, like room numbers in a building. Partial key RName (dashed); full key (CName, RName).
 - **Restaurant's other attributes:** Street, PCategory (one value each).
-- **Dish is an entity, not an attribute:** a restaurant serves **several** types (an attribute holds only one value, §9.1), and persons **like** types too: Dish takes part in two relationships.
+- **Dish is an entity, not an attribute:** a restaurant serves **several** types (an attribute holds only one value, [[#9.1 Entity vs. attribute|§9.1]]), and persons **like** types too: Dish takes part in two relationships.
 - **Relationships:** **in** (Restaurant–City; the identifying one), **livesIn** (Person–City), **offers** (Restaurant–Dish), **likes** (Person–Dish).
 
 **The eight (min, max) labels, explained** (each describes the entity it stands next to):
@@ -223,7 +233,7 @@ Take **surface** (one polyhedron, many faces):
 
 ### 9.2 Entity vs. relationship
 - A **relationship** is simpler; an **entity** is more flexible.
-- **Relationships have no identity of their own:** a relationship is a **set** of combinations (§2.3), so the same combination can exist **only once**.
+- **Relationships have no identity of their own:** a relationship is a **set** of combinations ([[#2.3 Relationship|§2.3]]), so the same combination can exist **only once**.
 - **Retake example:** if a student can take the exam for the same lecture with the same professor **twice**, the relationship exam(Student, Lecture, Professor) would need the same triple twice: impossible. **Fix:** make Examination an **entity** with its own key **ExamNr** (so each attempt is a separate thing) and attribute Grade, connected to Student, Lecture and Professor by three simple relationships.
 
 ### 9.3 Binary vs. ternary relationship
@@ -238,29 +248,29 @@ Take **surface** (one polyhedron, many faces):
 ---
 
 ## 10. The notation summary
-The original's table lists every symbol once; §0.1 explains how each looks in the rendered diagrams. The two "trap" rows: **1, N, M** describe the **partner**; **(min, max)** describes the entity it stands **next to** (§5.3).
+The original's table lists every symbol once; [[#0.1 Reading the diagrams in the original|§0.1]] explains how each looks in the rendered diagrams. The two "trap" rows: **1, N, M** describe the **partner**; **(min, max)** describes the entity it stands **next to** ([[#5.3 The big trap the numbers sit on opposite sides|§5.3]]).
 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **Phases and results** → §1.
-2. **Why ER first** → end of §1.
-3. **Definitions** → §2, §6.
-4. **1:1, 1:N, N:M examples** → §3.
+1. **Phases and results** → [[#1. Phases of database design|§1]].
+2. **Why ER first** → end of [[#1. Phases of database design|§1]].
+3. **Definitions** → [[#2. Basic building blocks|§2]], [[#6. Roles and recursive relationships|§6]].
+4. **1:1, 1:N, N:M examples** → [[#3. Cardinalities, simple form (1 1, 1 N, N M)|§3]].
 5. **supervise:** functions → §4. (a) same professor, same topic, different students → allowed. (b) same student, same topic, two professors → **forbidden** (topic + student determine the professor). (c) same student, same professor, two topics → **forbidden** (professor + student determine the topic).
-6. **(0, \*) at City, (1, 1) at Restaurant** → §8.
-7. **Department 1 — N Employee, departments may be empty** → Department (0, \*), Employee (1, 1). The Chen 1 stands next to Department, but (1, 1) stands next to **Employee** (§5.3).
-8. **Face (3, \*), Point (3, \*)** → §5.2.
-9. **Weak entity** → §7.1.
-10. **is_a vs. part-of** → §7.3 table.
-11. **Entity vs. attribute (address)** → §9.1.
-12. **Retake exams** → §9.2.
-13. **Thesis advisors** → §9.3.
+6. **(0, \*) at City, (1, 1) at Restaurant** → [[#8. The restaurant example, decoded|§8]].
+7. **Department 1 — N Employee, departments may be empty** → Department (0, \*), Employee (1, 1). The Chen 1 stands next to Department, but (1, 1) stands next to **Employee** ([[#5.3 The big trap the numbers sit on opposite sides|§5.3]]).
+8. **Face (3, \*), Point (3, \*)** → [[#5.2 The polyhedron example|§5.2]].
+9. **Weak entity** → [[#7.1 Weak entities|§7.1]].
+10. **is_a vs. part-of** → [[#7.3 Aggregation (part-of)|§7.3]] table.
+11. **Entity vs. attribute (address)** → [[#9.1 Entity vs. attribute|§9.1]].
+12. **Retake exams** → [[#9.2 Entity vs. relationship|§9.2]].
+13. **Thesis advisors** → [[#9.3 Binary vs. ternary relationship|§9.3]].
 14. **The library model:** a **copy** of a book is like a room in a building: "copy 2" only means something together with its book → **Copy** is **weak**, owned by **Book**, with partial key CopyNr; full key (ISBN, CopyNr). **Member** borrows copies: a member can have none or many → Member (0, \*); a copy is lent to at most one member at a time → Copy (0, 1). A due date fits as an attribute of the borrows relationship (it belongs to the loan, not to the member or the copy alone).
-15. **Restaurant from memory** → §8.
+15. **Restaurant from memory** → [[#8. The restaurant example, decoded|§8]].
 
 ## ✅ The "Can I…?" list, decoded
-Phases → §1 · drawing the basic pieces → §2 · Chen cardinalities → §3 · ternary relationships → §4 · (min, max) and conversion → §5 · roles → §6 · weak entities → §7.1 · is_a vs. part-of → §7.2–7.3 · restaurant → §8 · design decisions → §9.
+Phases → [[#1. Phases of database design|§1]] · drawing the basic pieces → [[#2. Basic building blocks|§2]] · Chen cardinalities → [[#3. Cardinalities, simple form (1 1, 1 N, N M)|§3]] · ternary relationships → §4 · (min, max) and conversion → [[#5. Cardinalities in (min, max) notation|§5]] · roles → [[#6. Roles and recursive relationships|§6]] · weak entities → [[#7.1 Weak entities|§7.1]] · is_a vs. part-of → [[#7.2 Generalization (is_a)|§7.2–7.3]] · restaurant → [[#8. The restaurant example, decoded|§8]] · design decisions → [[#9. Design decisions|§9]].
 
 ---
 

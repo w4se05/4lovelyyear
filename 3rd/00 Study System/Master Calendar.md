@@ -1,6 +1,11 @@
 ---
-tags: [study-system, calendar]
+title: Master Calendar
+type: study-system
+up: "[[00 Start Here]]"
 updated: 2026-11-27
+tags:
+  - study-system
+  - calendar
 ---
 
 # 🗓️ Master Calendar v2: 30 Nov 2026 to the exams (1–20 Feb 2027)
@@ -15,7 +20,7 @@ updated: 2026-11-27
 ## 🎯 One method per course
 | Course | How it's graded | Method | Cards? |
 |---|---|---|---|
-| **SWE-A** | Team report, **Mon 25 Jan**: ≥ 10 pages + 4 UML diagrams (use case, class, activity, sequence) per person | **Write as you learn:** one report section per topic, checked against `UMLNotationSummary.pdf` | no |
+| **SWE-A** | Team report, **Mon 25 Jan**: ≥ 10 pages + 4 UML diagrams (use case, class, activity, sequence) per person | **Write as you learn:** one report section per topic, checked against [UMLNotationSummary.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/UMLNotationSummary.pdf) | no |
 | **OS** | 90 min, ~75 % "name/explain", 1 A4 sheet (one side) | **Past exams drive it.** Notes are for lookup only. The A4 sheet is your summary | **yes, 10–15 min a day.** Keep only cards that match a past-exam or sheet question |
 | **CompNet** | 90 min, explain / choose / analyze, no past exams | **Exercise session every week** + answer the script's self-check questions **out loud** after each lecture. Small formula sheet | optional |
 | **DB** | 120 min on paper, query writing | **Paper drills:** sheet on paper → run in HSQLDB → fix. One-page **pattern list** | only NULL/duplicate traps |
@@ -61,6 +66,7 @@ SWE-A is done, so the freed time goes to the exams: **one 90–120 min block a d
 | **CN** | One chapter a day explained out loud ([[AI Prompts v2#Prompt B — Examiner quiz\|Prompt B]]) + a calculation drill. **Mock 2** at E−7 |
 | **DB** | 10 queries on paper in 25 min + 1 RA/tuple-calculus task. 120-min **mocks** at E−7 and E−4 |
 | **Statistics** | One test type a day (H0 → R → interpretation sentence). **Full mocks** at E−7 and E−4. Final cheat sheet |
+
 Two exams close together: the **earlier** one gets the deep blocks, the later one keeps one practice set a day. Last two days before any exam: Error Log + weakest points, sleep, nothing new.
 
 ## 📌 Fixed dates

@@ -1,6 +1,12 @@
 ---
-tags: [study-system, ai-prompts]
+title: AI Prompts v2
+type: study-system
+up: "[[00 Start Here]]"
+tags:
+  - study-system
+  - ai-prompts
 ---
+
 > [!warning] What changes compared to your old "Obsidian Prompt"
 > The old prompt asked the AI for *"every definition … nothing omitted"* and produced 6,000–9,000-word notes. That makes the AI do the part that creates memory (selecting, compressing, explaining), and leaves you with text that is too long to review. These prompts produce a **small study layer** and make **you** do the recall. Back to [[00 Start Here]].
 

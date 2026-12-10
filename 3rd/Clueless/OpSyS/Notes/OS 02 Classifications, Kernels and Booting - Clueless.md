@@ -1,15 +1,25 @@
 ---
+title: Classifications, Kernels and Booting (explained from zero)
+aliases:
+  - OS 02 Clueless
 course: Operating Systems
+code: OS 02
+type: clueless
 companion-to: "[[OS 02 Classifications, Kernels and Booting]]"
 assumes: "[[OS 01 Fundamentals and Generations - Clueless]] and [[OS 01 Fundamentals and Generations]]"
-tags: [os, clueless]
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 01 Fundamentals and Generations - Clueless]]"
+next: "[[OS 03 Computer Architecture, IO and Storage - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 02 — Classifications, Kernels and Booting, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 02 Classifications, Kernels and Booting]] · **Assumes you know:** OS 01 (CPU, main memory, disks, processes, kernel, system processes, multitasking, the shell).
-> 1. Read **§0** first: a few new basics (memory addresses, CPU cores, "modes", disks and partitions, files and folders in Linux).
+> 1. Read **[[#0. New basics for this lecture|§0]]** first: a few new basics (memory addresses, CPU cores, "modes", disks and partitions, files and folders in Linux).
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -48,17 +58,17 @@ tags: [os, clueless]
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** operating systems can be sorted by a few questions: one program or many at a time? one user or many? how long are its memory addresses (8/16/32/64 bit)? does it guarantee **time limits** (real-time)? does it span several computers (distributed)? Inside every OS is a **kernel**, and how it's built (**monolithic**, **micro**, **hybrid**) decides which functions run with full rights in **kernel mode** and which run as normal processes in **user mode** (§0.3). An OS is organised in **layers** and starts up in **seven fixed steps**.
+- **Big picture:** operating systems can be sorted by a few questions: one program or many at a time? one user or many? how long are its memory addresses (8/16/32/64 bit)? does it guarantee **time limits** (real-time)? does it span several computers (distributed)? Inside every OS is a **kernel**, and how it's built (**monolithic**, **micro**, **hybrid**) decides which functions run with full rights in **kernel mode** and which run as normal processes in **user mode** ([[#0.3 Kernel mode and user mode|§0.3]]). An OS is organised in **layers** and starts up in **seven fixed steps**.
 - **Exam focus:** this lecture is worth a lot of points: kernel architectures (~6), firmware and booting (~10), and booting again in a mixed task (~10). Typical: one advantage and drawback per kernel type; which OS uses which kernel; put the boot steps in order; what the firmware, boot loader, initramfs and getty do; "should server programs move into kernel mode?". Sheet 2 also tests basic **commands** and file **permissions**. You can skip the details of the distributed-OS research projects and the Mac boot chain.
 
 ---
 
 ## 1. Singletasking and multitasking
 - **Singletasking:** only **one program runs at a time**; several are run **one after another**.
-- **Multitasking:** several programs run **at the same time** (on several cores) or **quasi-parallel** (taking turns so fast it looks simultaneous; OS 01 §5.3). On **one** core without Hyper-Threading, only **one** process runs at any instant.
+- **Multitasking:** several programs run **at the same time** (on several cores) or **quasi-parallel** (taking turns so fast it looks simultaneous; [[OS 01 Fundamentals and Generations#5.3 Third generation (1965–1980) multitasking and time-sharing|OS 01 §5.3]]). On **one** core without Hyper-Threading, only **one** process runs at any instant.
 - *Task*, *process* and *job* all mean the same thing here.
 - **Why multitasking is worth it:** programs often **wait**: for you to type, for the disk, for a network message. While one waits, another can use the CPU.
-- **Drawback:** every switch costs a little time (**overhead**, §0.3), but far less than what's gained.
+- **Drawback:** every switch costs a little time (**overhead**, [[#0.3 Kernel mode and user mode|§0.3]]), but far less than what's gained.
 
 ---
 
@@ -77,7 +87,7 @@ tags: [os, clueless]
 ---
 
 ## 3. 8 / 16 / 32 / 64-bit operating systems
-- The **bit number** of an OS = the **length of the memory addresses** it uses internally (§0.1). An $n$-bit OS can number $2^n$ memory units.
+- The **bit number** of an OS = the **length of the memory addresses** it uses internally ([[#0.1 Memory addresses|§0.1]]). An $n$-bit OS can number $2^n$ memory units.
 - 8 bit → 256; 16 bit → 65 536; 32 bit → about 4.3 billion (= **4 GiB** if each address is one byte); 64 bit → $2^{64}$ (astronomically many).
 - That's why a 32-bit Windows can't use more than about 4 GB of RAM.
 - The **real** limit also depends on the **address bus** (the wires carrying addresses from the CPU to memory, OS 03): the computer can't use more addresses than its wires can carry.
@@ -85,7 +95,7 @@ tags: [os, clueless]
 ---
 
 ## 4. Real-time operating systems
-- A **real-time OS (RTOS)** is a multitasking OS that also **guarantees timing**: it **reacts quickly** (short latency) and **meets deadlines** (§0.5). It respects **priorities** so important processes always finish in time.
+- A **real-time OS (RTOS)** is a multitasking OS that also **guarantees timing**: it **reacts quickly** (short latency) and **meets deadlines** ([[#0.5 Priorities and deadlines|§0.5]]). It respects **priorities** so important processes always finish in time.
 
 **Hard vs. soft real-time:**
 
@@ -106,7 +116,7 @@ tags: [os, clueless]
 ---
 
 ## 5. Distributed operating systems
-- A **distributed OS** runs one system across **many computers of a cluster** (OS 01 §5.5) and **hides** that fact: users and programs see **one single big computer**.
+- A **distributed OS** runs one system across **many computers of a cluster** ([[OS 01 Fundamentals and Generations#5.5 Fifth generation (2000–2022)|OS 01 §5.5]]) and **hides** that fact: users and programs see **one single big computer**.
 - **Single System Image:** "users and their applications don't know that the services they use run on several computers".
 - Research systems: Amoeba (from Tanenbaum; the programming language Python was first developed for it), Inferno, Rainbow, Sprite.
 - **Reality:** the idea **never caught on**; distributed OSs **never left research**. Cluster programs instead use **message-passing libraries**: ready-made program code that lets processes on different computers send each other messages: **MPI** (*Message Passing Interface*, the standard) and the outdated **PVM**.
@@ -114,7 +124,7 @@ tags: [os, clueless]
 ---
 
 ## 6. Kernel architectures
-- The **kernel** holds the OS's essential functions and is **the interface to the hardware**. Kernel designs differ in **which functions sit inside the kernel** (kernel mode, full hardware access) and which run **outside as separate services** (also called **servers**) in **user mode**, limited to their own memory (§0.3; "virtual memory" is OS 05).
+- The **kernel** holds the OS's essential functions and is **the interface to the hardware**. Kernel designs differ in **which functions sit inside the kernel** (kernel mode, full hardware access) and which run **outside as separate services** (also called **servers**) in **user mode**, limited to their own memory ([[#0.3 Kernel mode and user mode|§0.3]]; "virtual memory" is OS 05).
 
 ### 6.1 Monolithic kernel ("one big block")
 - **Everything** important is inside: memory management, process management, **interprocess communication** (IPC: processes exchanging data), **drivers**, file systems. Outside: only user programs.
@@ -143,7 +153,7 @@ Linux → monolithic · GNU HURD → micro · macOS → hybrid · Windows NT/XP/
 - **GNU HURD:** the **GNU project** (started 1984 by **Richard Stallman**) aimed to build a completely **free** Unix-like system. By the early 1990s its tools were nearly done: **Emacs** (an editor), **GCC** (a compiler), **GDB** (a **debugger**, a tool for finding program errors), **Bash** (a shell). But the **microkernel**, HURD, turned out to be the hardest part, and it's **still not finished**.
 - **kHTTPd (1999):** a **web server** (the program that delivers web pages) placed **inside** the Linux kernel. **Pro:** **static** pages (fixed files, not generated on the fly) were delivered faster, with fewer mode switches. **Con:** a **security risk**: complex software in kernel mode means any bug can **crash** the system or let **attackers take full control**. It was removed from Linux 2.6 onwards.
 
-**The "How it's asked" box:** "your colleague wants to move server programs (**daemons**, OS 01 §3: web, e-mail, **SSH** = secure remote login, **FTP** = file transfer) into kernel mode." **Benefit:** speed (fewer context switches). **Drawback, the stronger one:** security: bugs can crash everything or hand attackers full control. That's exactly the kHTTPd story.
+**The "How it's asked" box:** "your colleague wants to move server programs (**daemons**, [[OS 01 Fundamentals and Generations#3. Basic structure of an operating system|OS 01 §3]]: web, e-mail, **SSH** = secure remote login, **FTP** = file transfer) into kernel mode." **Benefit:** speed (fewer context switches). **Drawback, the stronger one:** security: bugs can crash everything or hand attackers full control. That's exactly the kHTTPd story.
 
 ---
 
@@ -237,7 +247,7 @@ Linux → monolithic · GNU HURD → micro · macOS → hybrid · Windows NT/XP/
 ---
 
 ## ✍️ The practice questions, decoded
-**1–18** are the definitions and stories above: 1–3 → §1–2 · 4 → §3 · 5–7 → §4 · 8–11 → §6 · 12 → §6.5 · 13 → §5 · 14–18 → §8.
+**1–18** are the definitions and stories above: 1–3 → [[#1. Singletasking and multitasking|§1–2]] · 4 → [[#3. 8 / 16 / 32 / 64-bit operating systems|§3]] · 5–7 → [[#4. Real-time operating systems|§4]] · 8–11 → [[#6. Kernel architectures|§6]] · 12 → [[#6.5 The three stories, decoded|§6.5]] · 13 → [[#5. Distributed operating systems|§5]] · 14–18 → [[#8. Booting the operating system|§8]].
 
 **19–22: the command lists, each command in plain words:**
 - **19:** `man` show a command's manual · `pwd` show the current folder · `mkdir` make a folder · `cd` change folder · `ls` list the folder · `touch` create an empty file · `file` guess what kind of content a file has · `cat` print (and join) files · `tail` show the last lines · `head` show the first lines.
@@ -248,7 +258,7 @@ Linux → monolithic · GNU HURD → micro · macOS → hybrid · Windows NT/XP/
 **23–25: permissions** → §9. 444 = `r--r--r--` (read-only for all; the owner can still change it back). `chmod u-r` removes the owner's read right, so `cat` fails; `chmod u+r` fixes it. Conversions: `rwxr-x---` = 7, 5, 0 = 750; `rw-r-----` = 640; 751 = `rwxr-x--x`.
 
 ## ✅ The "Can I…?" list, decoded
-Task and user classes → §1–2 · bit number → §3 · real-time → §4 · thin/nano kernels, Single System Image → §4–5 · kernel types → §6 · kernel-mode daemons → §6.5 · layers → §7 · boot steps → §8 · permissions → §9.
+Task and user classes → [[#1. Singletasking and multitasking|§1–2]] · bit number → [[#3. 8 / 16 / 32 / 64-bit operating systems|§3]] · real-time → [[#4. Real-time operating systems|§4]] · thin/nano kernels, Single System Image → [[#4. Real-time operating systems|§4–5]] · kernel types → [[#6. Kernel architectures|§6]] · kernel-mode daemons → [[#6.5 The three stories, decoded|§6.5]] · layers → [[#7. Layers of an operating system|§7]] · boot steps → [[#8. Booting the operating system|§8]] · permissions → §9.
 
 ---
 

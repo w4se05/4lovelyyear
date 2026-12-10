@@ -1,8 +1,12 @@
 ---
+title: Draft of the handwritten A4 sheet (one side)
 course: Operating Systems
 type: summary
-title: Draft of the handwritten A4 sheet (one side)
-tags: [os, summary, exam]
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - summary
+  - exam
 ---
 
 # OS A4 Sheet Draft

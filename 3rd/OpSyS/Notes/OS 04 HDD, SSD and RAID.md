@@ -1,21 +1,36 @@
 ---
-course: Operating Systems
-lecture: 4
 title: Hard Disk Drives, Solid State Drives and RAID
+aliases:
+  - OS 04
+course: Operating Systems
+code: OS 04
+type: note
+lecture: 4
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_04_en.pdf
 sheet: 4
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 03 Computer Architecture, IO and Storage]]"
+next: "[[OS 05 Memory Management]]"
+clueless: "[[OS 04 HDD, SSD and RAID - Clueless]]"
+cards:
+  - "[[OS-04 HDD SSD RAID]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 04 — Hard Disk Drives, Solid State Drives and RAID
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 03 Computer Architecture, IO and Storage|OS 03]] · → [[OS 05 Memory Management|OS 05]] · 🐣 [[OS 04 HDD, SSD and RAID - Clueless|Clueless version]] · 🃏 [[OS-04 HDD SSD RAID|Cards OS-04]]
 
 > [!abstract] The big picture
 > Secondary storage comes in two technologies. **HDDs** are mechanical (rotating platters, moving heads): cheap and big, but slow, because the arm must **seek** and the disk must **rotate** to the right sector. **SSDs** store data as **charges in flash cells**: fast and robust, but cells survive only a limited number of **program/erase cycles**, and writes/erases work only on whole **pages/blocks**.
 > Single drives are limited in speed, capacity and reliability, so several drives are combined into a **RAID**, which looks like one big drive to the OS. The **RAID level** decides how data (and parity) is distributed.
 
 > [!info] Exam focus
-> - **Storage ≈ 7 points** in WS24/25. Typical: define sector / track / cylinder / cluster; **CHS capacity** calculations; **average rotational latency** from the RPM; why HDD latency can't be improved indefinitely; SSD advantages/drawbacks; **NOR vs. NAND**; SLC/MLC/TLC; wear levelling; **RAID 0/1/5** tick boxes, net capacity, drives allowed to fail, parity by **XOR**, "RAID replaces backup?", hardware vs. software RAID.
-> - Calculations: **CHS capacity** (sheet 4 ex. 2), **$30{,}000 / \text{RPM}$**, **RAID net capacity**, **XOR parity recovery**. All on the [[OS Calculations]] page too.
+> - ==Storage ≈ 7 points== in WS24/25. Typical: define sector / track / cylinder / cluster; ==CHS capacity== calculations; ==average rotational latency== from the RPM; why HDD latency can't be improved indefinitely; SSD advantages/drawbacks; ==NOR vs. NAND==; SLC/MLC/TLC; wear levelling; ==RAID 0/1/5== tick boxes, net capacity, drives allowed to fail, parity by ==XOR==, "RAID replaces backup?", hardware vs. software RAID.
+> - Calculations: ==CHS capacity== (sheet 4 ex. 2), **$30{,}000 / \text{RPM}$==, ==RAID net capacity==, ==XOR parity recovery**. All on the [[OS Calculations]] page too.
 > - You can skip: transistor voltages (but know the idea: floating gate, tunnelling, insulator wears out), RAID 2 details, latency history tables, `mdadm` syntax.
 
 ---
@@ -32,6 +47,8 @@ tags: [os, note]
 > - **Sector (= block):** tracks are divided into logical units (**segments of a circle**). Typically **512 bytes payload**. Sectors are **the smallest addressable units of HDDs**. To modify data, the **whole sector is read and rewritten**.
 > - **Cluster:** a **group of sectors with a fixed size**, e.g. 4 or 8 KB. In modern OSs' file systems, **clusters are the smallest addressable unit** (→ [[OS 06 File Systems|OS 06]]).
 
+^def-track-cylinder-sector-cluster
+
 > [!tip] Hierarchy to draw
 > platter → surface (one head each) → **track** (ring) → **sector** (piece of the ring) · same track number on all surfaces = **cylinder** · several sectors together = **cluster**.
 
@@ -44,14 +61,20 @@ tags: [os, note]
 > Maximum: **$1024 \times 255 \times 63 \times 512\,\text{B} = 8{,}422{,}686{,}720\,\text{B} = 7.844\,\text{GB}$** ($\div 1024^3$).
 > **No 2.5" or 3.5" HDD has more than 16 heads**, so these were **logical heads**: the geometry the drive reports is not the physical one.
 
+^def-cylinder-head-sector-chs-addressing
+
 > [!definition] Logical Block Addressing (LBA)
 > Used by HDDs **$>$ 7.844 GB**. **All sectors are numbered consecutively, starting at 0.**
 > Why it's better: with CHS **every track has the same number of sectors**, so capacity is **wasted**, because the outer tracks are longer and could hold more sectors. LBA doesn't have this drawback.
+
+^def-logical-block-addressing-lba
 
 ### 1.3 Access time
 > [!definition] Access time = average seek time + average rotational latency
 > - **Average seek time:** the time the **arm needs to reach the desired track**. Modern HDDs: **5–15 ms**.
 > - **Average rotational latency:** the delay until the **required sector rotates under the head**. Depends **only on the rotational speed**. Modern HDDs: **2–7.1 ms**.
+
+^def-access-time-average-seek-time-average-ro
 
 $$\text{Average rotational latency [ms]} = \frac{1000\,\tfrac{\text{ms}}{\text{s}} \cdot 60\,\tfrac{\text{s}}{\text{min}} \cdot 0.5}{\text{RPM}} = \frac{30{,}000}{\text{RPM}}$$
 
@@ -83,6 +106,7 @@ $$\text{Average rotational latency [ms]} = \frac{1000\,\tfrac{\text{ms}}{\text{s
 | **mechanical robustness** | |
 | **low weight** | |
 | **data location doesn't matter** → **defragmenting makes no sense** | |
+
 SSD latency $\leq$ 20–100 µs, about **100× better than HDDs**.
 
 ### 2.1 How a flash cell works
@@ -117,10 +141,13 @@ SSD latency $\leq$ 20–100 µs, about **100× better than HDDs**.
 | **MLC** (multi-level) | **2** | 10,000 |
 | **TLC** (triple-level) | **3** | 1,000 |
 | **QLC** (quad-level) | **4** | 1,000 |
+
 **SLC** is the **most expensive**, has the **best write speed** and survives the **most** P/E cycles.
 
 > [!definition] Wear levelling
 > Wear-levelling algorithms **distribute write operations evenly** across the cells so no cells wear out early. Flash file systems that minimise writes: **JFFS, JFFS2, YAFFS, LogFS** (JFFS has its own wear levelling; needed in embedded systems where flash is connected directly).
+
+^def-wear-levelling
 
 ## 3. The latency gap
 CPU, cache and RAM performance grows **much faster** than HDD latency (1973: 30 ms → 2025: ≈ 4 ms, while CPUs went from 740 kHz to 96 cores at 2.5 GHz). The gap keeps growing (interface limits, many cores). And drives can **fail** → risk of data loss. **Answer: RAID.**
@@ -128,6 +155,8 @@ CPU, cache and RAM performance grows **much faster** than HDD latency (1973: 30 
 ## 4. RAID (Redundant Array of Independent Disks)
 > [!definition] RAID
 > HDD performance can't be improved indefinitely (moving parts, physical limits). One way around the limits of **speed, capacity and reliability** is to **use several components in parallel**. A RAID consists of **several drives (HDDs or SSDs)** that **behave like one single large drive** for users and processes. Data is **distributed across the drives**; the **RAID level** specifies how. Most common: **RAID 0, 1 and 5**. (Patterson, Gibson, Katz 1988.)
+
+^def-raid
 
 ### 4.1 The levels
 - **RAID 0, striping:** **no redundancy**, **only increases the data rate**. Drives are split into equal blocks; large reads/writes ($>$ 4–8 KB) run **in parallel**. **If one drive fails, the data can't be fully reconstructed** (in theory only small files lying entirely on the remaining drives). Use only when **security doesn't matter** or **regular backups** exist.
@@ -142,6 +171,8 @@ CPU, cache and RAM performance grows **much faster** than HDD latency (1973: 30 
 > $$P(16\text{–}19) = \text{block } 16 \oplus \text{block } 17 \oplus \text{block } 18 \oplus \text{block } 19$$
 > XOR per bit: the parity bit is 1 if the number of 1s is odd, 0 if even.
 > **Recovery:** any one missing block = **XOR of all the others including the parity**.
+
+^def-parity-with-xor
 
 > [!example]- Worked example: XOR parity and recovery
 > Data blocks (4 bits each): $D_1 = 1010$, $D_2 = 0110$, $D_3 = 1100$.
@@ -161,6 +192,7 @@ CPU, cache and RAM performance grows **much faster** than HDD latency (1973: 30 
 | 4 | 3 | $n - 1$ | 1 | $(n-1) \cdot X$ | $(n-1) \cdot X$ |
 | **5** | **3** | **$n - 1$** | **1** | $(n-1) \cdot X$ | $(n-1) \cdot X$ |
 | **6** | **4** | **$n - 2$** | **2** | $(n-2) \cdot X$ | $(n-2) \cdot X$ |
+
 $X$ = performance of one drive. In practice the controller and CPU often limit the theoretical maximum.
 **Choose:** best performance, availability irrelevant → **RAID 0** · best availability, performance irrelevant → **RAID 1** · both → **RAID 5 or 6**.
 
@@ -177,6 +209,7 @@ At least two RAIDs combined into a bigger one; the **first digit is the inner le
 | Who computes | **RAID controller with its own processor** (parity, monitoring) | cheap controller or **mainboard firmware**, but the **CPU does the work** | the **OS** (Linux `mdadm`, Windows, macOS), no controller |
 | Benefit | **OS-independent**, **no extra CPU load** | **lower price** (≈ €50) | **no cost for extra hardware** |
 | Drawback | **high price** (≈ €200) | **OS-dependent** (drivers), **extra CPU load**, depends on rare hardware; usually only RAID 0/1 | **OS-dependent**, **extra CPU load** |
+
 Linux example: `mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sda1 /dev/sdb1`; status in `cat /proc/mdstat`.
 
 > [!warning] Common mistakes
@@ -283,4 +316,4 @@ Linux example: `mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sda1 /de
 - [ ] compare hardware, host and software RAID
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_04_en.pdf` · Sheet 4 + solution · Previous: [[OS 03 Computer Architecture, IO and Storage]] · Next: [[OS 05 Memory Management]] · [[OS Calculations]]
+Slides: [bts_WS2627_slideset_04_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_04_en.pdf) · Sheet 4 + solution · Previous: [[OS 03 Computer Architecture, IO and Storage]] · Next: [[OS 05 Memory Management]] · [[OS Calculations]]

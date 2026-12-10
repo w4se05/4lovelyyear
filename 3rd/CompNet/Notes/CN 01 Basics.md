@@ -1,13 +1,28 @@
-	---
+---
+title: 'Basics: Components, Terms, Cast Schemes, Duplex, Bandwidth and Latency, Topologies, Reference Models, History'
+aliases:
+  - CN 01
 course: Computer Networks
+code: CN 01
+type: note
 lecture: 2
-title: Basics: Components, Terms, Cast Schemes, Duplex, Bandwidth and Latency, Topologies, Reference Models, History
 source: WS2627/CompNet/Lect/compnet-ws26-02.pdf
 sheet: 1 (solutions in exercise session 02)
-tags: [cn, note]
+status:
+up: "[[00 CompNet Plan]]"
+prev:
+next: "[[CN 02 Physical Layer]]"
+clueless: "[[CN 01 Basics - Clueless]]"
+cards:
+  - "[[CN-01 Basics]]"
+tags:
+  - cn
+  - note
 ---
 
 # CN 01 — Basics
+
+> [!nav] ↑ [[00 CompNet Plan|Plan]] · → [[CN 02 Physical Layer|CN 02]] · 🐣 [[CN 01 Basics - Clueless|Clueless version]] · 🃏 [[CN-01 Basics|Cards CN-01]]
 
 > [!abstract] The big picture
 > A computer network needs **$\geq 2$ hosts running network services**, a **transmission medium** and **protocols**.
@@ -22,12 +37,12 @@ tags: [cn, note]
 > To describe networks independently of technology we use **layered reference models**: **TCP/IP (4 layers)** and **ISO/OSI (7 layers)**. The script "About" (script 01) says what the exam wants: **explain in your own words, select a suitable solution, analyze a given solution and find problems, and justify your answers.**
 
 > [!info] Exam focus
-> - **Latency calculation** = propagation + transmission + waiting time, e.g. the **Prussian semaphore** and the **MP3 over 5000 km** tasks.
-> - **Transfer time** $= \dfrac{\text{size}}{\text{rate}}$. Know **bits vs. bytes** and **$10^n$ vs. $2^n$** (PB vs. PiB).
-> - **Bandwidth-delay product** ("volume of the line").
-> - **Topology properties table** (single point of failure, bottleneck, which technology uses which).
-> - **Cast schemes** with everyday analogies; simplex / half / full duplex with examples, pros and cons.
-> - **OSI layers**: name, task, PDU, devices, protocols; TCP/IP layers with example protocols.
+> - ==Latency calculation== = propagation + transmission + waiting time, e.g. the ==Prussian semaphore== and the ==MP3 over 5000 km== tasks.
+> - ==Transfer time== $= \dfrac{\text{size}}{\text{rate}}$. Know ==bits vs. bytes== and **$10^n$ vs. $2^n$** (PB vs. PiB).
+> - ==Bandwidth-delay product== ("volume of the line").
+> - ==Topology properties table== (single point of failure, bottleneck, which technology uses which).
+> - ==Cast schemes== with everyday analogies; simplex / half / full duplex with examples, pros and cons.
+> - ==OSI layers==: name, task, PDU, devices, protocols; TCP/IP layers with example protocols.
 > - The script's closing questions: what is a computer network and its objectives? bandwidth vs. throughput vs. latency? what is a reference model and what do its layers represent?
 
 ---
@@ -37,6 +52,8 @@ tags: [cn, note]
 > 1. **$\geq 2$ computers with network services running.** Computers in a network are called **hosts**. A **network service** provides communication or shared resources.
 > 2. **A transmission medium** to send and receive data: copper or fiber cables, or none for wireless.
 > 3. **Network protocols**: rules for how computers communicate.
+
+^def-the-three-required-components
 
 ### 1.1 Network services: server, client, peer
 - **Server:** **provides** a network service. **Client:** **uses (consumes)** it.
@@ -62,6 +79,8 @@ tags: [cn, note]
 > - the **format and encoding** of messages.
 >
 > A protocol specifies the **syntax** (format of valid messages) and the **semantics** (vocabulary and meaning).
+
+^def-protocol
 
 ### 1.4 Purpose of computer networks
 - **Resource sharing:** give different tasks to different computers → avoid bottlenecks.
@@ -110,6 +129,8 @@ tags: [cn, note]
 > - **Goodput:** the rate of **data the user actually benefits from** (the desired particles in the water), i.e. without headers and retransmissions.
 > - **Latency (delay):** the time a message needs **from one end of the network to the most distant end**.
 
+^def-performance-terms-tube-analogy
+
 $$\text{Latency} = \text{propagation delay} + \text{transmission delay} + \text{waiting time}$$
 
 $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times \text{velocity factor}} \qquad \text{Transmission delay} = \frac{\text{message size}}{\text{bandwidth}}$$
@@ -122,6 +143,8 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
 > [!definition] Bandwidth-delay product ("volume of the line")
 > $$\text{Bits on the line} = \text{bandwidth} \times \text{propagation delay}$$
 > Only the propagation delay counts here (transmission and waiting time = 0).
+
+^def-bandwidth-delay-product-volume-of-the-li
 
 > [!warning] Units: where the points get lost
 > - **k, M, G in data rates are decimal:** $1\,\text{kbps} = 10^3\,\text{bit/s}$, $1\,\text{Mbps} = 10^6$, $1\,\text{Gbps} = 10^9$.
@@ -158,6 +181,7 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
 > | HDDs ($2 \cdot 10^{12}\,\text{B}$, 2.5 cm) | 7500 HDDs → **187.5 m** | 8445 HDDs → **$\approx 211\,\text{m}$** |
 > | $40\,\text{Gbit/s} = 5 \cdot 10^9\,\text{B/s}$ | $3 \cdot 10^6\,\text{s} \approx$ **34.7 days** | $\approx$ **39.1 days** |
 > | $100\,\text{Mbit/s} = 12.5 \cdot 10^6\,\text{B/s}$ | $1.2 \cdot 10^9\,\text{s} \approx$ **38 years** | $\approx$ **42.8 years** |
+>
 > **Conclusion:** neither "storing is easy" nor "transmitting is easy" holds for really big data.
 
 > [!example]- Worked example: MP3 over 5000 km (sheet 1, ex. 6)
@@ -168,6 +192,7 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
 > | 56 kbps | 535.714 s | **$\approx 535.739\,\text{s} \approx$ 8 min 56 s** | **1400 bit** |
 > | 1 Mbps | 30 s | **$\approx 30.025\,\text{s}$** | **25 kbit** |
 > | 100 Mbps | 0.3 s | **325 ms** | **2.5 Mbit** |
+>
 > At high rates the **propagation delay starts to dominate**.
 
 ---
@@ -191,7 +216,7 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
   - **mesh** = between routers and in ad-hoc wireless networks;
   - **bus and ring are no longer used** for new networks (10BASE2/5 outdated since the 1990s; IBM sold its Token Ring line in 2004).
 
-> [!example] Topology table (sheet 1, ex. 8, official answers)
+> [!example]- Topology table (sheet 1, ex. 8, official answers)
 > | Statement | Topologies |
 > |---|---|
 > | a cable failure can split the network into two working parts | **Mesh, Tree, Bus** |
@@ -217,6 +242,8 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
 > - layers are **self-contained**, so a protocol can be **replaced without affecting the rest**.
 >
 > Analogy: the **philosopher–translator–secretary** architecture. Each pair talks "virtually" at its own level, while the real data passes down and up the stack.
+
+^def-reference-model
 
 ### 3.1 TCP/IP (DoD) model
 - Developed from **1970** by the US **Department of Defense** in the **ARPANET** project (RFC 1122). There are **4 layers**. For each layer it says **what** it provides; the **how** is left to protocols, so there are many per layer.
@@ -328,7 +355,7 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
 > **A single channel → half-duplex.** Simplex: radio, TV (pager, GPS…); pro: one channel / less cabling; con: one direction only. Full-duplex: phone, twisted-pair Ethernet; pro: both directions at once; con: several channels / more cabling.
 
 > [!question]- 11. Topologies: which can split into two working parts, which have a single point of failure or a bottleneck, which fail completely on one cable failure, which have no central component, and what do WLAN (with and without AP), GSM and modern Ethernet use?
-> See the table in §2: split → mesh, tree, bus · SPOF → bus, ring, star, cellular · bottleneck → star, tree, cellular · total failure → ring, bus · no centre → bus, ring, mesh · WLAN without AP → mesh, with AP → cellular · GSM → cellular · Ethernet → star.
+> See the table in [[#2. Topologies|§2]]: split → mesh, tree, bus · SPOF → bus, ring, star, cellular · bottleneck → star, tree, cellular · total failure → ring, bus · no centre → bus, ring, mesh · WLAN without AP → mesh, with AP → cellular · GSM → cellular · Ethernet → star.
 
 > [!question]- 12. Layer 0 / layer 8? YouTube via broadcast? Which of DNS, WiFi, QUIC, ARP, Ethernet, HTTP are not IETF standards, and why?
 > Layer 0 = **the wire**, layer 8 = **the user**. Broadcast for YouTube: **no**, a huge amount of unnecessary traffic. **WiFi and Ethernet** are not IETF (IEEE, physical/link layer); the IETF works "above the wire and below the application".
@@ -347,4 +374,4 @@ $$\text{Propagation delay} = \frac{\text{distance}}{\text{speed of light} \times
 - [ ] tell the key history dates and why openness mattered
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/Lect/compnet-ws26-02.pdf` (+ 01 "About") · Sheets 0 and 1 · Solutions: `compnet-ws26-exercise-02.pdf` · Next: [[CN 02 Physical Layer]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]
+Script: [compnet-ws26-02.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-02.pdf) (+ 01 "About") · Sheets 0 and 1 · Solutions: [compnet-ws26-exercise-02.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-02.pdf) · Next: [[CN 02 Physical Layer]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]

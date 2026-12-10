@@ -1,8 +1,12 @@
 ---
+title: UML notation for the 4 report diagrams on one page, plus the check-before-you-submit lists
 course: SWE-A (Software Engineering – Analysis)
 type: practice
-title: UML notation for the 4 report diagrams on one page, plus the check-before-you-submit lists
-tags: [se, practice, uml]
+up: "[[00 SWE-A Plan]]"
+tags:
+  - se
+  - practice
+  - uml
 ---
 
 # SE UML Notation and Mistakes

@@ -1,13 +1,28 @@
 ---
+title: 'Data Link Layer: Framing, Ethernet Frames, MAC Addresses, Bridges and Switches, Loops and STP'
+aliases:
+  - CN 03
 course: Computer Networks
+code: CN 03
+type: note
 lecture: 4
-title: Data Link Layer: Framing, Ethernet Frames, MAC Addresses, Bridges and Switches, Loops and STP
 source: WS2627/CompNet/Lect/compnet-ws26-04.pdf
-sheet: 3, exercises 1–5 and 7 (checked 8 Dec 2026 against the official answers in WS26 exercise session 06: all match; ex. 7 research has no official answer)
-tags: [cn, note]
+sheet: '3, exercises 1–5 and 7 (checked 8 Dec 2026 against the official answers in WS26 exercise session 06: all match; ex. 7 research has no official answer)'
+status:
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 02 Physical Layer]]"
+next: "[[CN 04 Data Link MAC and Error Control]]"
+clueless: "[[CN 03 Data Link Framing and Switching - Clueless]]"
+cards:
+  - "[[CN-03 Framing and Switching]]"
+tags:
+  - cn
+  - note
 ---
 
 # CN 03 — Data Link Layer: Framing and Switching
+
+> [!nav] ↑ [[00 CompNet Plan|Plan]] · ← [[CN 02 Physical Layer|CN 02]] · → [[CN 04 Data Link MAC and Error Control|CN 04]] · 🐣 [[CN 03 Data Link Framing and Switching - Clueless|Clueless version]] · 🃏 [[CN-03 Framing and Switching|Cards CN-03]]
 
 > [!abstract] The big picture
 > The physical layer delivers a raw **bit stream**. The data link layer turns it into **frames** and moves them between **directly connected** devices (the same link or LAN). Its five tasks:
@@ -20,12 +35,12 @@ tags: [cn, note]
 > This note covers framing, the Ethernet frame, MAC addresses, and how **bridges/switches** learn, forward and avoid **loops** with the **Spanning Tree Protocol (STP)**.
 
 > [!info] Exam focus
-> - **Byte stuffing (BISYNC)**: mark the payload in a hex frame; un-stuff DLE sequences.
-> - **Bit stuffing (HDLC)**: stuff a 0 after every five 1s, and destuff.
-> - **Ethernet frame**: fields with sizes, min. and max. size, why a minimum size, interframe gap (96 bit times).
-> - **MAC address**: 48 bit, OUI, I/G bit, broadcast `FF-FF-FF-FF-FF-FF`, MAC spoofing.
-> - **Learning bridge**: what is in the table, what happens on an unknown destination; forwarding strategies.
-> - **Loops and STP**: why loops are fatal in Ethernet, **root bridge election**, **designated bridges**, and the **"which ports/bridges are unused"** figure task.
+> - ==Byte stuffing (BISYNC)==: mark the payload in a hex frame; un-stuff DLE sequences.
+> - ==Bit stuffing (HDLC)==: stuff a 0 after every five 1s, and destuff.
+> - ==Ethernet frame==: fields with sizes, min. and max. size, why a minimum size, interframe gap (96 bit times).
+> - ==MAC address==: 48 bit, OUI, I/G bit, broadcast `FF-FF-FF-FF-FF-FF`, MAC spoofing.
+> - ==Learning bridge==: what is in the table, what happens on an unknown destination; forwarding strategies.
+> - ==Loops and STP==: why loops are fatal in Ethernet, ==root bridge election==, ==designated bridges==, and the =="which ports/bridges are unused"== figure task.
 > - The script's closing questions (in ✍️ Practice below).
 
 ---
@@ -42,6 +57,8 @@ tags: [cn, note]
 > [!definition] Two sublayers
 > - **MAC** (Media Access Control) sublayer: lower half; addressing and access to the medium.
 > - **LLC** (Logical Link Control) sublayer: upper half; interface to the network layer (e.g. PPP runs on the LLC).
+
+^def-two-sublayers
 
 ---
 
@@ -78,6 +95,8 @@ BISYNC frame layout:
 > [!definition] Stuffing rule
 > Inside the payload: an **ETX** byte is sent as **DLE ETX** (`10 03`); a **DLE** byte is sent as **DLE DLE** (`10 10`).
 > **Receiver:** after STX, read bytes. `10` means "the next byte is data, whatever it is". A **bare** `03` (not preceded by an escaping `10`) ends the payload.
+
+^def-stuffing-rule
 
 **Drawback:** strongly tied to the character encoding. Newer link-layer protocols are **bit-oriented** so that any encoding can be used.
 
@@ -138,6 +157,8 @@ BISYNC frame layout:
 > - Max. payload **1500 bytes** = the **MTU** (Maximum Transfer Unit).
 > - **Why a minimum size?** It is required for **collision detection** (CSMA/CD): a sender must still be sending when a collision signal returns. See [[CN 04 Data Link MAC and Error Control]].
 
+^def-sizes-as-in-the-script
+
 > [!example]- Check: where do 72 and 1526 come from?
 > - Min: $\underbrace{7 + 1}_{\text{preamble, SFD}} + \underbrace{6 + 6 + 2}_{\text{header}} + \underbrace{\mathbf{46}}_{\text{min. payload incl. pad}} + \underbrace{4}_{\text{FCS}} = \mathbf{72}\,\textbf{B}$. Without preamble/SFD = **64 B** (the number in fragment-free switching).
 > - Max: 7 + 1 + 6 + 6 + 2 + **1500** + 4 = **1526 B**; +4 VLAN tag = **1530 B**.
@@ -156,6 +177,8 @@ BISYNC frame layout:
 > - The **physical network address**, whose format is defined by the data link protocol. (Logical addresses such as IP are defined by the network layer.)
 > - IEEE 802 MAC addresses are **48 bits (6 bytes)**, written in hex with dashes or colons: `00-16-41-52-DF-D7`.
 > - Formed from IEEE's **EUI** numbering spaces: **EUI-48** (Ethernet, WLAN, Bluetooth) and **EUI-64** (FireWire, 6LoWPAN, Zigbee). The format is shared by other IEEE 802 standards (WLAN, FDDI).
+
+^def-mac-address
 
 ### 4.1 Structure
 | Part | Bits | Meaning |
@@ -204,6 +227,8 @@ A "dumb" bridge forwards **every** frame to **all** other ports. A **learning br
 >    - **no entry** (or broadcast) → **send on all ports except the incoming one** (flooding).
 > 4. The table is **never guaranteed complete**. That's fine: it is only an **optimization**.
 
+^def-how-learning-works
+
 Admins could maintain tables by hand, but usually don't need to. **Managed switches** allow advanced configuration.
 
 > [!example]- Worked example: learning step by step
@@ -246,6 +271,8 @@ Admins could maintain tables by hand, but usually don't need to. **Managed switc
 > - Developed in the **1980s by Radia Perlman at DEC**; standard **IEEE 802.1D**.
 > - **Dynamic**: if a bridge fails, a new spanning tree is computed.
 
+^def-spanning-tree
+
 ### 6.3 Bridge ID
 - **8 bytes**, unique per bridge.
 - **IEEE version:** **bridge priority (2 B)** + **MAC address (6 B)** of the bridge's port with the lowest port ID.
@@ -263,6 +290,8 @@ Bridges exchange **BPDUs** (Bridge Protocol Data Units) with bridge IDs and path
 > 3. **Designated bridge** of every network = the attached bridge with the **lowest path cost to the root**. It forwards that network's frames towards the root. Tie → **lower bridge ID**.
 >    - The root bridge is designated for **all networks attached to it**.
 > 4. **Ports used**: every root port and every port to a network the bridge is designated for. **All other ports are blocked.** A bridge with no designated network carries no traffic: it is **unused**.
+
+^def-the-algorithm-step-by-step
 
 > [!example]- Worked example: STP figure (sheet 3, ex. 5, matches the official answer, WS26 session 06 p. 50: B4 and B6 unused, B3 port to H blocked)
 > Connections read from the figure (bridge → networks):
@@ -337,4 +366,4 @@ Ex. 6 (media access control) is in [[CN 04 Data Link MAC and Error Control]].
 - [ ] build a Cisco bridge ID (priority multiple of 4096 + VLAN ID)
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/Lect/compnet-ws26-04.pdf` · Sheet 3 (solutions not published yet; answers here are my own and were checked with a script where computable) · Previous: [[CN 02 Physical Layer]] · Next: [[CN 04 Data Link MAC and Error Control]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]
+Script: [compnet-ws26-04.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-04.pdf) · Sheet 3 (solutions not published yet; answers here are my own and were checked with a script where computable) · Previous: [[CN 02 Physical Layer]] · Next: [[CN 04 Data Link MAC and Error Control]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]

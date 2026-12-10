@@ -1,17 +1,27 @@
 ---
+title: Describing One Variable (explained from zero)
+aliases:
+  - ST 04 Clueless
 course: Statistics
+code: ST 04
+type: clueless
 companion-to: "[[ST 04 Describing One Variable]]"
-assumes: "ST 01–03, original and Clueless versions (only lightly: Part 2 starts a new topic)"
-tags: [st, clueless]
+assumes: 'ST 01–03, original and Clueless versions (only lightly: Part 2 starts a new topic)'
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 03 Expectation, Limit Theorems and Monte Carlo - Clueless]]"
+next: "[[ST 05 Two Variables, Contingency Tables and Data Workflow - Clueless]]"
+tags:
+  - st
+  - clueless
 ---
 
 # ST 04 — Describing One Variable, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[ST 04 Describing One Variable]]
-> **Assumes you know:** ST 01–03. This lecture starts **Part 2** (describing data), so it leans on them only lightly: the cdf (ST 02 §2), mean and variance (ST 03 §1–2), and R basics (ST 01 §0.4).
+> **Assumes you know:** ST 01–03. This lecture starts **Part 2** (describing data), so it leans on them only lightly: the cdf ([[ST 02 Random Variables and Distributions#2. pmf, density and cdf|ST 02 §2]]), mean and variance ([[ST 03 Expectation, Limit Theorems and Monte Carlo#1. Expectation|ST 03 §1–2]]), and R basics (ST 01 [[#0.4 R columns, packages, missing values|§0.4]]).
 >
-> 1. Read **§0** first: data vocabulary, the kinds of variables, the course's practice datasets, and how to read `ggplot` and `dplyr` code.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: data vocabulary, the kinds of variables, the course's practice datasets, and how to read `ggplot` and `dplyr` code.
 > 2. Then go section by section; the numbers match the original. (The exercise boxes say "section 2", "section 3", …: those are the **lecture PDF's** section numbers, one higher than this note's.)
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -26,7 +36,7 @@ tags: [st, clueless]
   - each **row** is one **observation** (one flower, one car, one penguin);
   - each **column** is one **variable** (a property measured on every observation: length, price, species).
 - $n$ = the number of observations; $x_1, \dots, x_n$ = the observed values of one variable.
-- Sorted values get **brackets** in the subscript: $x_{(1)}$ = the smallest, $x_{(2)}$ = the second smallest, $x_{(n)}$ = the largest. (These are the **order statistics** of ST 02 §5, now for data.)
+- Sorted values get **brackets** in the subscript: $x_{(1)}$ = the smallest, $x_{(2)}$ = the second smallest, $x_{(n)}$ = the largest. (These are the **order statistics** of [[ST 02 Random Variables and Distributions#5. Joint distributions, conditioning, independence|ST 02 §5]], now for data.)
 - $\#\{i : x_i = a\}$ = "the **number** of observations equal to $a$" ($\#$ = "how many").
 - $\inf\{\dots\}$ (**infimum**) = "the smallest value in this set". (Strictly, it's the greatest lower bound; for data, that's simply the smallest value.)
 - An **outlier** is a value far away from the rest of the data.
@@ -66,7 +76,7 @@ tags: [st, clueless]
 | `iris` | base R | 150 iris flowers, 3 species (50 each). Lengths and widths of **petals** and **sepals** (the green, leaf-like parts under the petals), in cm |
 | `mtcars` | base R | 32 car models from the 1970s. `mpg` = **miles per gallon** (fuel economy: higher = more economical), `cyl` = engine cylinders, `hp` = horsepower |
 | `faithful` | base R | 272 eruptions of the **Old Faithful** geyser (USA). `eruptions` = duration in minutes, `waiting` = minutes until the next eruption |
-| `Titanic` | base R | the ship's passengers and crew (ST 03 §6) |
+| `Titanic` | base R | the ship's passengers and crew ([[ST 03 Expectation, Limit Theorems and Monte Carlo#6. The Central Limit Theorem\|ST 03 §6]]) |
 | `mpg` | ggplot2 | 234 cars. `cty` / `hwy` = miles per gallon in the **city** / on the **highway** (motorway) |
 | `diamonds` | ggplot2 | about 54 000 diamonds, with `price` (US dollars) and quality features |
 | `penguins` | palmerpenguins (or base R ≥ 4.5) | 344 penguins of 3 species (Adelie, Chinstrap, Gentoo). `bill_length_mm` = beak length in mm. It has missing values! |
@@ -120,14 +130,14 @@ This says: "take `penguins`, **and then** split it into groups by species, **and
   - robust (median, IQR) vs. non-robust (mean, sd), and what one outlier does to each;
   - reading a boxplot and an ECDF, and the skew direction from mean vs. median;
   - the notes' "True or false" questions, answered with a reason or a **counterexample** (one example that breaks a general claim).
-- **The dataset warning:** which package holds which dataset (§0.5).
+- **The dataset warning:** which package holds which dataset ([[#0.5 The practice datasets|§0.5]]).
 
 ---
 
 ## 1. Categorical and discrete data: frequency tables
 - **Absolute frequency** $f(a)$ = how many observations have value $a$.
 - **Relative frequency** $r(a) = f(a)/n$ = their **share**. The shares add up to 1.
-- **Scales:** nominal, ordinal, numerical (§0.2).
+- **Scales:** nominal, ordinal, numerical ([[#0.2 Kinds of variables|§0.2]]).
 - **The R lines:**
   - `table(x)` counts each value;
   - `prop.table(table(x))` turns counts into shares;
@@ -155,7 +165,7 @@ This says: "take `penguins`, **and then** split it into groups by species, **and
   - Why: with unequal widths, a wide bin would otherwise look important just for being wide.
   - With **equal** widths, you can simply plot the counts.
 - **Bin width matters:** too narrow gives spiky noise; too wide makes real structure (like two peaks) disappear. Try 2–3 widths.
-- **Rules of thumb** for the number of bins $k$ (§0.3 explains the logs):
+- **Rules of thumb** for the number of bins $k$ ([[#0.3 Logarithms and roots (only for §2's bin rules)|§0.3]] explains the logs):
   - basic: $\sqrt{n}$ up to 1000 observations, else $10 \log_{10} n$;
   - **Sturges**: $1 + \log_2 n$;
   - **Rice**: $2\sqrt[3]{n}$.
@@ -184,7 +194,7 @@ $$F_n(x) = \frac{1}{n}\,\#\{i : x_i \leq x\} = \text{the share of observations t
   - it's **flat** in between;
   - it's 0 below the smallest value, and 1 from the largest value on.
 - **Reading it:** $F_n(50) = 0.65$ means "65 % of the observations are at most 50". The **median** is where the staircase first reaches 0.5.
-- It's the **data version** of the cdf $F(x) = P(X \leq x)$ (ST 02 §2).
+- It's the **data version** of the cdf $F(x) = P(X \leq x)$ ([[ST 02 Random Variables and Distributions#2. pmf, density and cdf|ST 02 §2]]).
 - **R:**
   - `Fn <- ecdf(x)` creates a **function**, and `Fn(70)` evaluates it at 70. For faithful's waiting times that's 0.393: 39.3 % of the waits are at most 70 minutes;
   - `stat_ecdf(geom = "step")` draws it in ggplot, `plot(Fn)` in base R.
@@ -229,7 +239,7 @@ $$F_n(x) = \frac{1}{n}\,\#\{i : x_i \leq x\} = \text{the share of observations t
 **The exercises, decoded:**
 1. Penguin bill lengths have 2 missing values, so use `mean(…, na.rm = TRUE)`; the mode needs `mode_fun(na.omit(…))`.
 2. The quartiles come from `quantile(…, na.rm = TRUE)`: 39.2 and 48.5 mm.
-3. "In right-skewed data the mean is always larger than the median" → **false**. It's a rule of thumb (§7) that can fail for discrete or multi-peaked data.
+3. "In right-skewed data the mean is always larger than the median" → **false**. It's a rule of thumb ([[#7. Mean, median, mode and skewness|§7]]) that can fail for discrete or multi-peaked data.
 4. `summary(mpg$cty)` gives the six numbers.
 
 ---
@@ -314,8 +324,8 @@ $$s^2 = \frac{1}{n - 1}\sum (x_i - \bar x)^2$$
    - squared distances from 7: $25, 9, 9, 4, 0, 4, 9, 64$, total 124. So $s^2 = \frac{124}{8 - 1} \approx 17.71$ and $s \approx 4.21$.
 3. **Fences:** IQR $= 30 - 20 = 10$, and $1.5 \times 10 = 15$. Outliers are below $20 - 15 = 5$ or above $30 + 15 = 45$.
 4. **Two peaks** → probably two groups. The mean and median both fall **between** the peaks, where few observations are, so describe the groups separately.
-5. `ecdf(x)(10)` = the share ≤ 10 (§3). The share **above** 10 is `1 - ecdf(x)(10)`, or directly `mean(x > 10)` (the TRUE/FALSE trick of ST 01).
-6. **Why $n - 1$:** the data's own mean $\bar x$ sits closer to the data than the true $\mu$ does, so squared distances from $\bar x$ come out slightly too small. Dividing by $n - 1$ instead of $n$ corrects this exactly, making $E[S^2] = \sigma^2$ (**unbiased**, ST 03 §8). Using up $\bar x$ costs one "**degree of freedom**".
+5. `ecdf(x)(10)` = the share ≤ 10 ([[#3. The empirical cdf (ECDF)|§3]]). The share **above** 10 is `1 - ecdf(x)(10)`, or directly `mean(x > 10)` (the TRUE/FALSE trick of ST 01).
+6. **Why $n - 1$:** the data's own mean $\bar x$ sits closer to the data than the true $\mu$ does, so squared distances from $\bar x$ come out slightly too small. Dividing by $n - 1$ instead of $n$ corrects this exactly, making $E[S^2] = \sigma^2$ (**unbiased**, [[ST 03 Expectation, Limit Theorems and Monte Carlo#8. Normal distribution theory (basis for Part 3)|ST 03 §8]]). Using up $\bar x$ costs one "**degree of freedom**".
 7. **The pipeline:** take mtcars, group by cylinders, compute the mean and sd of mpg per group, then sort by the mean (`arrange`).
 8. The same mean and sd **don't** mean the same shape: a one-peak and a two-peak dataset can share both. **Anscombe's quartet** is the famous set of datasets with identical summaries but completely different plots. Always plot.
 
@@ -323,14 +333,14 @@ $$s^2 = \frac{1}{n - 1}\sum (x_i - \bar x)^2$$
 
 | Item | Section |
 |---|---|
-| frequency tables | §1 |
-| bar vs. pie | §1 |
-| histograms, bin rules | §2 |
-| ECDF, $F_n$ at a point, median from the graph | §3 |
-| mean, median, mode, quartiles (type 1 vs. 7), six-number summary | §4 |
-| range, IQR, variance, sd, robustness | §5 |
-| boxplots, the $1.5 \cdot \text{IQR}$ rule | §6 |
-| skewness rules and their limits | §7 |
+| frequency tables | [[#1. Categorical and discrete data frequency tables\|§1]] |
+| bar vs. pie | [[#1. Categorical and discrete data frequency tables\|§1]] |
+| histograms, bin rules | [[#2. Continuous data histograms\|§2]] |
+| ECDF, $F_n$ at a point, median from the graph | [[#3. The empirical cdf (ECDF)\|§3]] |
+| mean, median, mode, quartiles (type 1 vs. 7), six-number summary | [[#4. Measures of central tendency (the "centre")\|§4]] |
+| range, IQR, variance, sd, robustness | [[#5. Measures of variability (spread)\|§5]] |
+| boxplots, the $1.5 \cdot \text{IQR}$ rule | [[#6. Boxplots\|§6]] |
+| skewness rules and their limits | [[#7. Mean, median, mode and skewness\|§7]] |
 | labelling plots | §0.6 (`labs`) |
 
 ---

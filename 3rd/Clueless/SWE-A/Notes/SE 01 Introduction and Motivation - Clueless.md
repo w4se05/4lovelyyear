@@ -1,15 +1,25 @@
 ---
+title: Introduction and Motivation (explained from zero)
+aliases:
+  - SE 01 Clueless
 course: SWE-A (Software Engineering – Analysis)
+code: SE 01
+type: clueless
 companion-to: "[[SE 01 Introduction and Motivation]]"
 assumes: nothing (first note of the course)
-tags: [se, clueless]
+up: "[[00 SWE-A Plan]]"
+prev:
+next: "[[SE 02 Requirements Engineering - Clueless]]"
+tags:
+  - se
+  - clueless
 ---
 
 # SE 01 — Introduction and Motivation, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[SE 01 Introduction and Motivation]] · **Assumes:** nothing at all. This is where the SWE-A course starts.
-> 1. Read **§0** first. It covers what software, code and "models" are, the smart-glasses vocabulary, and how to read the original's boxes.
+> 1. Read **[[#0. Before you start|§0]]** first. It covers what software, code and "models" are, the smart-glasses vocabulary, and how to read the original's boxes.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -83,12 +93,12 @@ tags: [se, clueless]
     2. a **project presentation** in class;
     3. the **final project report**. You get a 9-week submission window, and the report is sized at 60 hours of work.
   - You also had to register in **HIS** (the university's online exam-registration system).
-  - So this lecture mainly feeds the **introduction** of your report and the exercise questions. The analysis/design difference and the quality characteristics (§3, §5) are what you'll use to justify your requirements.
+  - So this lecture mainly feeds the **introduction** of your report and the exercise questions. The analysis/design difference and the quality characteristics ([[#3. Phases, analysis and design|§3]], [[#5. Good software and software quality|§5]]) are what you'll use to justify your requirements.
 
 ---
 
 ## 1. The project scenario
-- **The task:** invent a new smart-glasses app that uses the glasses' **sensors and AR** (§0.3) and interacts with the **physical world** through them.
+- **The task:** invent a new smart-glasses app that uses the glasses' **sensors and AR** ([[#0.3 The smart-glasses vocabulary (the course project)|§0.3]]) and interacts with the **physical world** through them.
 - **Suggested areas:** health, navigation, education, news, travel, business, shopping, social networks, productivity.
 - **Not allowed:** games, gambling, adult content, unethical apps, or a copy of an existing smartphone app.
 - **The steps:**
@@ -262,31 +272,31 @@ Three UML diagrams carry this work:
 2. **Why is analysis needed?**
    - Without it, the team builds what it **thinks** the customer wants. The results: misunderstood or missing requirements, errors found late (fixing an error after release costs 10–100 times as much as during analysis), scope creep, and maybe an unusable product.
    - A quick **hackathon** prototype (from a weekend coding competition) can skip analysis; a hospital or banking system can't.
-3. **Analysis model vs. design model** → §3. *What* in domain terms vs. *how* in technical terms. Starting with design fixes solutions too early, the customer can't check them, and later changes are expensive.
+3. **Analysis model vs. design model** → [[#3. Phases, analysis and design|§3]]. *What* in domain terms vs. *how* in technical terms. Starting with design fixes solutions too early, the customer can't check them, and later changes are expensive.
 4. **The key output of analysis** → the (requirements) **specification**: the document describing all the functional and non-functional requirements.
 5. **A failed project.**
    - Examples to research, in plain words:
      - the UK **Post Office Horizon** scandal: faulty accounting software showed shortfalls that didn't exist, and hundreds of branch managers were wrongly prosecuted;
      - the UK **NHS National Programme for IT**: a national health-records system costing about £10 billion, abandoned in 2011;
-     - Germany's **Toll Collect** (the motorway toll system for lorries, launched far too late) and **VW Cariad** (§2).
+     - Germany's **Toll Collect** (the motorway toll system for lorries, launched far too late) and **VW Cariad** ([[#2. Why software engineering?|§2]]).
    - Structure the answer:
      1. what was planned;
      2. what went wrong: unclear requirements, scope creep, **big-bang delivery** (everything delivered at once at the end), no user involvement, management pressure;
      3. the consequences: cost, delays, harm;
      4. what would have helped: **incremental delivery** (delivering in small working pieces), early checks with users, realistic estimates, independent reviews.
-6. **Why the lecture's smart-glasses idea is unethical** → §1. It identifies strangers and profiles them without their knowledge or consent: privacy, the GDPR and biometric data, stalking and harassment, no opt-out.
+6. **Why the lecture's smart-glasses idea is unethical** → [[#1. The project scenario|§1]]. It identifies strangers and profiles them without their knowledge or consent: privacy, the GDPR and biometric data, stalking and harassment, no opt-out.
 
 ## ✅ The "Can I…?" list, decoded
 
 | Item | Section |
 |---|---|
 | how SWE-A is graded | the opening boxes |
-| the IEEE definition; engineering vs. programming | §2 |
-| the 7 phases and where analysis sits | §3 |
-| real world → analysis → design → program | §3 |
-| the typical project mistakes | §2 |
-| the 8 ISO 25010 characteristics, used to find NFRs | §5 |
-| testing an app idea for ethical problems | §1 |
+| the IEEE definition; engineering vs. programming | [[#2. Why software engineering?\|§2]] |
+| the 7 phases and where analysis sits | [[#3. Phases, analysis and design\|§3]] |
+| real world → analysis → design → program | [[#3. Phases, analysis and design\|§3]] |
+| the typical project mistakes | [[#2. Why software engineering?\|§2]] |
+| the 8 ISO 25010 characteristics, used to find NFRs | [[#5. Good software and software quality\|§5]] |
+| testing an app idea for ethical problems | [[#1. The project scenario\|§1]] |
 
 ---
 

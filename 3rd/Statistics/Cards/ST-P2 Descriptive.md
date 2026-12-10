@@ -1,7 +1,16 @@
 ---
+title: Descriptive (flashcards)
+aliases:
+  - ST-P2 cards
 course: Statistics
+type: cards
 source: "[[ST 04 Describing One Variable]] · [[ST 05 Two Variables, Contingency Tables and Data Workflow]]"
+up: "[[00 Statistics Plan]]"
+tags:
+  - st
+  - cards
 ---
+
 #flashcards/stats/p2-descriptive
 
 # ST-P2 Descriptive Statistics — Cards (Lecture Notes Part II)
@@ -83,16 +92,16 @@ R: boxplot per group with ggplot2?::ggplot(df, aes(x = group, y = value)) + geom
 
 ✍️ True or false: "In right-skewed data the mean is always larger than the median." Explain with an example.
 ?
-✍️ your answer — then check [[ST 04 Describing One Variable]] §7
+✍️ your answer — then check [[ST 04 Describing One Variable#7. Mean, median, mode and skewness|ST 04 §7]]
 
 ✍️ Titanic: compute the odds ratio of survival for women vs. men in R and interpret it in one sentence.
 ?
-✍️ your code + sentence — then check [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §4
+✍️ your code + sentence — then check [[ST 05 Two Variables, Contingency Tables and Data Workflow#4. Relative risk and odds ratio (2×2 tables)|ST 05 §4]]
 
 ✍️ The DWD workflow (sheet 5): name the 4 steps and one typical pitfall in each.
 ?
-✍️ your answer — then check [[ST 05 Two Variables, Contingency Tables and Data Workflow]] §5
+✍️ your answer — then check [[ST 05 Two Variables, Contingency Tables and Data Workflow#5. The DWD data workflow (Ex05)|ST 05 §5]]
 
 ✍️ `faithful$waiting` has $n = 272$. How many bins do the basic rule, Sturges and Rice suggest? Which do you choose and why?
 ?
-✍️ your answer — then check [[ST 04 Describing One Variable]] §2
+✍️ your answer — then check [[ST 04 Describing One Variable#2. Continuous data histograms|ST 04 §2]]

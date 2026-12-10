@@ -1,15 +1,25 @@
 ---
+title: Physical Layer (explained from zero)
+aliases:
+  - CN 02 Clueless
 course: Computer Networks
+code: CN 02
+type: clueless
 companion-to: "[[CN 02 Physical Layer]]"
 assumes: "[[CN 01 Basics - Clueless]] and [[CN 01 Basics]]"
-tags: [cn, clueless]
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 01 Basics - Clueless]]"
+next: "[[CN 03 Data Link Framing and Switching - Clueless]]"
+tags:
+  - cn
+  - clueless
 ---
 
 # CN 02 — Physical Layer, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[CN 02 Physical Layer]] · **Assumes you know:** [[CN 01 Basics - Clueless]] and [[CN 01 Basics]] (bits, bytes, powers of ten, rates, latency, the OSI layers).
-> 1. Read **§0** first: it adds the new tools this lecture uses (waves, binary numbers, logarithms, decibels, a bit of electricity).
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: it adds the new tools this lecture uses (waves, binary numbers, logarithms, decibels, a bit of electricity).
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word in the original? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -84,8 +94,8 @@ $$\log_2(x) = \frac{\log_{10}(x)}{\log_{10}(2)}$$
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** the physical layer is the bottom layer; its only job is turning bits into **signals** (voltages, light, radio) and back. It also fixes the **direction** (simplex/half/full duplex, CN 01 §1.8) and the **mechanics** (plug shapes, which pin does what, which voltages). The lecture answers four questions: how much data a channel can carry (§1.5, §1.7), how bits become a signal (§2, §3), over which cable or radio (§4), and which technologies are used (§5).
-- **Exam focus:** the calculations are bit rate vs. baud (§1.4), Hartley (§1.5), Shannon and decibels (§1.7), and the modem task (§1.7). Drawing questions are NRZ and Manchester (§2). Explanation questions cover ASK/FSK/PSK (§3), media and wireless problems (§4), and Wi-Fi channels 1/6/11 (§5.3).
+- **Big picture:** the physical layer is the bottom layer; its only job is turning bits into **signals** (voltages, light, radio) and back. It also fixes the **direction** (simplex/half/full duplex, [[CN 01 Basics#1.8 Direction (anisotropy)|CN 01 §1.8]]) and the **mechanics** (plug shapes, which pin does what, which voltages). The lecture answers four questions: how much data a channel can carry ([[#1.5 Hartley's law the limit without noise (1924)|§1.5]], [[#1.7 Shannon-Hartley the real limit, with noise|§1.7]]), how bits become a signal ([[#2. Data encoding in baseband line codes|§2]], [[#3. Data encoding in broadband modulation|§3]]), over which cable or radio ([[#4. Transmission media|§4]]), and which technologies are used ([[#5. Technologies|§5]]).
+- **Exam focus:** the calculations are bit rate vs. baud ([[#1.4 Symbols, bit rate and symbol rate|§1.4]]), Hartley ([[#1.5 Hartley's law the limit without noise (1924)|§1.5]]), Shannon and decibels ([[#1.7 Shannon-Hartley the real limit, with noise|§1.7]]), and the modem task ([[#1.7 Shannon-Hartley the real limit, with noise|§1.7]]). Drawing questions are NRZ and Manchester ([[#2. Data encoding in baseband line codes|§2]]). Explanation questions cover ASK/FSK/PSK ([[#3. Data encoding in broadband modulation|§3]]), media and wireless problems ([[#4. Transmission media|§4]]), and Wi-Fi channels 1/6/11 ([[#5.3 WLAN (IEEE 802.11)|§5.3]]).
 
 ---
 
@@ -99,7 +109,7 @@ $$\log_2(x) = \frac{\log_{10}(x)}{\log_{10}(2)}$$
 - **Transmission channel** = the whole path a signal takes: the **access points** (the sockets and electronics where the signal enters and leaves) plus the **physical medium** in between. The phone example: your voice becomes a signal, crosses the phone line (the channel), and is turned back into sound.
 
 ### 1.2 Periodic signals
-The table in the original is §0.1 written formally: period $T$ in seconds, frequency $f = 1/T$ in Hz, amplitude $A$ (also written $S(t)$, "the signal's value at time $t$"), phase $\varphi$.
+The table in the original is [[#0.1 Waves period, frequency, amplitude|§0.1]] written formally: period $T$ in seconds, frequency $f = 1/T$ in Hz, amplitude $A$ (also written $S(t)$, "the signal's value at time $t$"), phase $\varphi$.
 
 The four wave shapes named in the original:
 - **Sine**: smooth and round. Its "period $2\pi$": mathematicians measure one full cycle of the sine as $2\pi$ (about 6.28), the way you'd say 360° for a full turn.
@@ -115,7 +125,7 @@ $$s(t) = A \cdot \sin(2\pi \cdot f \cdot t + \varphi)$$
 - $2\pi \cdot f \cdot t$ = how far through its cycles the wave is after $t$ seconds; a bigger $f$ means faster cycling.
 - $+\,\varphi$ = shifts the starting point (phase).
 
-"Modulation changes $A$, $f$ or $\varphi$": to send data with a wave, you deliberately change one of these three knobs. That's §3.
+"Modulation changes $A$, $f$ or $\varphi$": to send data with a wave, you deliberately change one of these three knobs. That's [[#3. Data encoding in broadband modulation|§3]].
 
 ### 1.3 Quantization, sampling and coding
 A computer can only store **a few fixed values at fixed moments**, but a physical signal changes smoothly all the time. Picture writing down the outdoor temperature:
@@ -124,7 +134,7 @@ A computer can only store **a few fixed values at fixed moments**, but a physica
 |---|---|---|
 | **Sampling** | you read the thermometer **once every hour**, not continuously | measure the signal at **regular moments** (discrete time) |
 | **Quantization** | you round each reading to a **whole degree** | sort each measured value into one of a fixed set of **boxes** (*quantization intervals*) (discrete values) |
-| **Coding** | you write each rounded value down as a number | give each box a **binary code** (§0.2) |
+| **Coding** | you write each rounded value down as a number | give each box a **binary code** ([[#0.2 Counting in binary (bits as numbers)\|§0.2]]) |
 
 **The 3-bit quantizer example:** the signal lies between 0 V and 8 V. With 3 bits there are $2^3 = 8$ boxes, each 1 V wide: box 0 = 0–1 V, box 1 = 1–2 V, …, box 5 = 5–6 V, … box 7 = 7–8 V. A measured 5.3 V falls into box 5, and 5 in binary is **101**. More bits → more, narrower boxes → each value is rounded less → smaller **quantization error** (the rounding mistake).
 
@@ -133,22 +143,22 @@ A computer can only store **a few fixed values at fixed moments**, but a physica
 - $V$ (sometimes $n$) = how many **different** states a symbol can have. Names: 2 = **binary**, 3 = **ternary**, 4 = **quaternary**, 8 = **octonary**, 10 = **denary**.
 - **Bit rate** = bits per second (**bit/s**, bps). **Symbol rate** = symbols per second, unit **baud** (Bd; "Mbaud" = a million symbols per second).
 
-**How many bits does one symbol carry?** With $V$ possible states, one symbol can tell apart $V$ things, so it carries $\log_2 V$ bits (§0.3): 2 states → 1 bit, 4 → 2 bits, 16 → 4 bits. Hence the key relation:
+**How many bits does one symbol carry?** With $V$ possible states, one symbol can tell apart $V$ things, so it carries $\log_2 V$ bits ([[#0.3 Logarithms undoing a power|§0.3]]): 2 states → 1 bit, 4 → 2 bits, 16 → 4 bits. Hence the key relation:
 $$\text{bit rate} = \text{symbol rate} \times \text{bits per symbol}, \qquad \text{bits per symbol} = \log_2 V$$
 
 The three cases in the original, explained:
 - **Equal:** each symbol carries exactly 1 bit (2 states) and nothing is wasted.
 - **Bit rate bigger:** each symbol has more than 2 states. Example: 16 states = 4 bits per symbol, so 1000 baud carries 4000 bit/s.
-- **Bit rate smaller:** the line code spends **more than one signal step per bit** (efficiency below 100 %). **Manchester** (§2.3) uses two signal halves per bit, so **10 Mbit/s Ethernet needs 20 Mbaud**.
-- **Why not pack unlimited bits into one symbol?** More states means the levels sit closer together. Noise (§1.6) jiggles the signal, so close levels get confused. The real limit is **Shannon-Hartley** (§1.7).
+- **Bit rate smaller:** the line code spends **more than one signal step per bit** (efficiency below 100 %). **Manchester** ([[#2.3 Manchester code|§2.3]]) uses two signal halves per bit, so **10 Mbit/s Ethernet needs 20 Mbaud**.
+- **Why not pack unlimited bits into one symbol?** More states means the levels sit closer together. Noise ([[#1.6 Attenuation, noise and the bit error rate|§1.6]]) jiggles the signal, so close levels get confused. The real limit is **Shannon-Hartley** ([[#1.7 Shannon-Hartley the real limit, with noise|§1.7]]).
 
 **The script's INFO box about line codes**, in plain words: the **line code** is the rule for how bits are drawn as signal steps, so it decides how many signal steps go out per bit. Which line code is used isn't your choice; it's fixed by the protocol (e.g. the Ethernet standard says "Manchester").
 
 ### 1.5 Hartley's law: the limit without noise (1924)
 $$\text{max. data rate [bit/s]} = 2 \cdot H \cdot \log_2(V)$$
-- $H$ = the channel's bandwidth **in Hz** (meaning 2 of §0.7). $V$ = number of symbol states.
-- Read it as "**maximum symbols per second × bits per symbol**": a channel $H$ Hz wide can carry at most $2H$ separate symbols per second, and each carries $\log_2 V$ bits. That's the key relation from §1.4 again.
-- It assumes a **noiseless** channel. If there were no noise, you could add more and more levels and get unlimited speed. Real channels have noise, so §1.7 gives the real limit.
+- $H$ = the channel's bandwidth **in Hz** (meaning 2 of [[#0.7 Watch out "bandwidth" has two meanings|§0.7]]). $V$ = number of symbol states.
+- Read it as "**maximum symbols per second × bits per symbol**": a channel $H$ Hz wide can carry at most $2H$ separate symbols per second, and each carries $\log_2 V$ bits. That's the key relation from [[#1.4 Symbols, bit rate and symbol rate|§1.4]] again.
+- It assumes a **noiseless** channel. If there were no noise, you could add more and more levels and get unlimited speed. Real channels have noise, so [[#1.7 Shannon-Hartley the real limit, with noise|§1.7]] gives the real limit.
 
 **The phone-line example**, step by step. **POTS** = *Plain Old Telephone Service*, the classic landline; it passes about $H = 3100$ Hz.
 - 2 states: $2 \cdot 3100 \cdot \log_2 2 = 2 \cdot 3100 \cdot 1 = 6200$ bit/s.
@@ -178,13 +188,13 @@ Other distortions named: **echoes** (the signal bounces back), **extreme low fre
 
 **Bit error rate (BER)** = the share of bits that arrive wrong:
 $$\text{BER} = \frac{\text{number of erroneous bits}}{\text{number of transmitted bits}}$$
-Reading the table with §0.4: the phone line's $2 \cdot 10^{-4}$ = 2 wrong bits in 10 000; Ethernet's $10^{-9}$ = 1 in a billion; fibre's $10^{-12}$ = 1 in a million million. The original's memory hook: **the more "air" in the path, the worse** (radio worst, fibre best).
+Reading the table with [[#0.4 Tiny numbers negative powers of ten|§0.4]]: the phone line's $2 \cdot 10^{-4}$ = 2 wrong bits in 10 000; Ethernet's $10^{-9}$ = 1 in a billion; fibre's $10^{-12}$ = 1 in a million million. The original's memory hook: **the more "air" in the path, the worse** (radio worst, fibre best).
 
 ### 1.7 Shannon-Hartley: the real limit, with noise
 $$\text{max. data rate [bit/s]} = H \cdot \log_2\left(1 + \frac{S}{N}\right)$$
 - $H$ = bandwidth in Hz; $S$ = signal power; $N$ = noise power.
 - $S/N$ = **signal-to-noise ratio (SNR)**: how many times stronger the signal is than the noise. The more the signal stands out, the more levels you can tell apart, so the faster you can go.
-- SNR is usually quoted in **dB** (§0.5):
+- SNR is usually quoted in **dB** ([[#0.5 Decibels (dB) comparing two strengths|§0.5]]):
 $$\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{S}{N}\right) \qquad \Longleftrightarrow \qquad \frac{S}{N} = 10^{\text{dB}/10}$$
   ($\Longleftrightarrow$ = "is the same statement as"; the right side is the left side solved for $S/N$.)
 - **Information theory** = the mathematical study of how much information can be sent; Shannon founded it in 1948. His quoted sentence describes communication as reproducing, on one side, the message chosen on the other side.
@@ -194,12 +204,12 @@ $$\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{S}{N}\right) \qquad \Lo
 **Example: a phone line.** $H = 3000$ Hz, SNR = 30 dB → $S/N = 1000$ → $3000 \cdot \log_2(1 + 1000) = 3000 \cdot 9.97 \approx 29\,900$ bit/s ≈ **29.9 kbit/s**.
 
 **Example: the 33.6k modem** (sheet 2, ex. 4). A **modem** (CN 01) sends data over a phone line as sound. "33.6k" = 33 600 bit/s. It sends **3429 symbols per second** (3429 baud) using **trellis coded modulation (TCM)**, a clever modulation method whose details you don't need. The line passes **3100 Hz**.
-1. **Bits per symbol** = bit rate ÷ symbol rate (§1.4) $= \dfrac{33\,600}{3429} \approx 9.8$, so about **10 bits per symbol**.
-2. **Why modulation (§3) instead of a line code (§2)?** A phone line only lets through **voice frequencies (about 300–3400 Hz)**. A line code's square wave needs very low and very high frequencies, which the line would cut off. Modulating a wave inside the voice band gets through and is **more robust against noise**.
+1. **Bits per symbol** = bit rate ÷ symbol rate ([[#1.4 Symbols, bit rate and symbol rate|§1.4]]) $= \dfrac{33\,600}{3429} \approx 9.8$, so about **10 bits per symbol**.
+2. **Why modulation ([[#3. Data encoding in broadband modulation|§3]]) instead of a line code ([[#2. Data encoding in baseband line codes|§2]])?** A phone line only lets through **voice frequencies (about 300–3400 Hz)**. A line code's square wave needs very low and very high frequencies, which the line would cut off. Modulating a wave inside the voice band gets through and is **more robust against noise**.
 3. **Required SNR:** solve Shannon backwards.
    - $33\,600 = 3100 \cdot \log_2(1 + S/N)$
    - divide by 3100: $\log_2(1 + S/N) = 10.84$
-   - undo the log (§0.3): $1 + S/N = 2^{10.84} \approx 1831$, so $S/N \approx 1830$
+   - undo the log ([[#0.3 Logarithms undoing a power|§0.3]]): $1 + S/N = 2^{10.84} \approx 1831$, so $S/N \approx 1830$
    - in dB: $10 \cdot \log_{10}(1830) \approx 32.6$ dB.
 4. **Signal power** if the noise is 0.1 kW: $S/N$ is "signal ÷ noise", so signal = $1830 \times 0.1\,\text{kW} = 183$ kW. (The numbers are only practice: real phone lines use tiny powers.)
 
@@ -207,7 +217,7 @@ $$\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{S}{N}\right) \qquad \Lo
 - **Fourier** (a French mathematician) showed that **any repeating shape, even a square wave, can be built by adding sine waves**.
 - A square wave = a sine at the basic rate (the **fundamental frequency**) + smaller sines at **3×, 5×, 7×…** that rate (the **odd harmonics**; "order" = which multiple). Like a musical note: one main pitch plus fainter overtones.
 - The more harmonics you add, the sharper the corners of the square get. With **at least the fundamental + 3rd + 5th**, the receiver still sees a usable square. Without them the corners round off.
-- Harmonics are high frequencies, and high frequencies fade more (§1.6), so a long cable rounds off squares.
+- Harmonics are high frequencies, and high frequencies fade more ([[#1.6 Attenuation, noise and the bit error rate|§1.6]]), so a long cable rounds off squares.
 - **Bandwidth** of a medium (meaning 2) = the **range of frequencies it carries without trouble**. If it can't carry the harmonics, fast squares turn into smooth bumps and bits get misread. That's one reason bandwidth limits the data rate.
 
 ---
@@ -215,8 +225,8 @@ $$\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{S}{N}\right) \qquad \Lo
 ## 2. Data encoding in baseband: line codes
 
 ### Baseband vs. broadband
-- **Baseband:** the bits go onto the wire **directly**, as square-wave levels (high = 1, low = 0, or similar). You need a **line code**: the rule saying which signal shape means 0 and which means 1. Used in **LANs** and **inside computers**. It needs **high frequencies** (the harmonics of §1.8).
-- **Broadband:** the bits are put onto a **carrier**, a steady wave of one frequency, by changing its amplitude, frequency or phase (**modulation**, §3). Several carriers of different frequencies can share one medium, so **several transmissions run at once** (like radio stations on different frequencies). Better over **long distances**. Used in **fibre**, **radio**, **cable TV**.
+- **Baseband:** the bits go onto the wire **directly**, as square-wave levels (high = 1, low = 0, or similar). You need a **line code**: the rule saying which signal shape means 0 and which means 1. Used in **LANs** and **inside computers**. It needs **high frequencies** (the harmonics of [[#1.8 Fourier series and bandwidth|§1.8]]).
+- **Broadband:** the bits are put onto a **carrier**, a steady wave of one frequency, by changing its amplitude, frequency or phase (**modulation**, [[#3. Data encoding in broadband modulation|§3]]). Several carriers of different frequencies can share one medium, so **several transmissions run at once** (like radio stations on different frequencies). Better over **long distances**. Used in **fibre**, **radio**, **cable TV**.
 
 ### 2.1 Requirements on an encoding
 1. **Robust:** still readable when the signal gets distorted.
@@ -224,7 +234,7 @@ $$\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{S}{N}\right) \qquad \Lo
 3. **Synchronized:** the receiver must know **when** each bit starts. Three ways:
    - send a separate **clock signal** (a tick on its own wire, like a metronome);
    - re-synchronize at **certain points** (e.g. at the start of each character);
-   - use a **self-synchronizing** code whose own changes give the rhythm (Manchester, §2.3).
+   - use a **self-synchronizing** code whose own changes give the rhythm (Manchester, [[#2.3 Manchester code|§2.3]]).
 
 **Why line codes at all?** Computers think in 0s and 1s; a wire carries voltages. Something has to define the translation: that's the line code.
 
@@ -271,7 +281,7 @@ low     |    ████|████    |████    |████    |   
 ---
 
 ## 3. Data encoding in broadband: modulation
-- The data rides on a **carrier**, the wave $s(t) = A \cdot \sin(2\pi f t + \varphi)$ from §1.2. To send bits, you change one of its knobs. A **modem** (*modulator–demodulator*) does exactly this: modulate when sending, demodulate when receiving.
+- The data rides on a **carrier**, the wave $s(t) = A \cdot \sin(2\pi f t + \varphi)$ from [[#1.2 Periodic signals|§1.2]]. To send bits, you change one of its knobs. A **modem** (*modulator–demodulator*) does exactly this: modulate when sending, demodulate when receiving.
 - Different carrier frequencies can be used at the same time, so **several transmissions run in parallel**.
 
 | Scheme | Knob changed | Everyday picture | Pro | Con | Typical use |
@@ -287,11 +297,11 @@ low     |    ████|████    |████    |████    |   
 ## 4. Transmission media
 
 ### 4.1 Classification
-Same split as CN 01 §1.2: **guided** (coax, twisted pair, fibre) vs. **unguided** (radio, microwave, infrared, laser), and wireless can be **directed** (aimed) or **undirected** (everywhere). **Microwave** = high-frequency radio, used for example in point-to-point links between towers.
+Same split as [[CN 01 Basics#1.2 Transmission media|CN 01 §1.2]]: **guided** (coax, twisted pair, fibre) vs. **unguided** (radio, microwave, infrared, laser), and wireless can be **directed** (aimed) or **undirected** (everywhere). **Microwave** = high-frequency radio, used for example in point-to-point links between towers.
 
 ### 4.2 Coaxial cable
 - Built like rings around a centre ("**concentric**"): a copper **core** in the middle carries the signal; around it, separated by insulation, a metal **shield** (the outer conductor) wraps it completely.
-- The shield sits at **ground** (0 V, §0.6). It catches outside interference before it reaches the core, so it **reduces electromagnetic interference**.
+- The shield sits at **ground** (0 V, [[#0.6 A little electricity|§0.6]]). It catches outside interference before it reaches the core, so it **reduces electromagnetic interference**.
 - **The exam's "main difference":** coax is basically **one pair of conductors** (core + shield), so it can carry **one direction at a time = half-duplex**. Twisted pair has **several pairs**, so one pair can send while another receives = **full-duplex**.
 
 ### 4.3 Twisted pair
@@ -312,13 +322,13 @@ Same split as CN 01 §1.2: **guided** (coax, twisted pair, fibre) vs. **unguided
 | Cat 7 / 7A | no practical gain over 6A |
 | **Cat 8** | data centres, short links of about 30 m |
 
-- **More twists per cm → less noise. Thicker insulation (cladding) → less crosstalk** (§1.6).
+- **More twists per cm → less noise. Thicker insulation (cladding) → less crosstalk** ([[#1.6 Attenuation, noise and the bit error rate|§1.6]]).
 
 **The lab (sheet 2, ex. 8)**: you build your own S/FTP cable.
 - Strip 2–3 cm of the outer jacket without cutting the foil. Untwist the 4 pairs **as little as possible** (untwisted wire = more crosstalk).
 - Put the 8 wires into the plug in the **T568B** colour order (a standard order): 1 white/orange · 2 orange · 3 white/green · 4 blue · 5 white/blue · 6 green · 7 white/brown · 8 brown. Same order on both ends = a **straight-through** cable (pin 1 to pin 1, and so on).
 - A **cable tester** lights 8 LEDs on both sides when all wires connect correctly. Two wires swapped = a **wiremap error** (the "map" of which pin goes where is wrong).
-- Then plug it in, get an address with `sudo dhclient` (CN 01 §5) and open the course website teaching.dahahm.de.
+- Then plug it in, get an address with `sudo dhclient` ([[CN 01 Basics#5. Lab measuring throughput (sheet 1, ex. 10; sheet 0 basics)|CN 01 §5]]) and open the course website teaching.dahahm.de.
 
 ### 4.4 Fibre-optic cable
 - Sends **light** from an **LED** (a small light source) or a **laser** through glass. The light's "colour" is given as a **wavelength** in **nm** (nanometres, billionths of a metre): **850, 1300 or 1550 nm** are all invisible infrared.
@@ -331,7 +341,7 @@ Same split as CN 01 §1.2: **guided** (coax, twisted pair, fibre) vs. **unguided
 | **not disturbed by electromagnetic interference** → fewer bit errors (lower BER) | so it's used only where copper isn't fast enough |
 
 ### 4.5 Wireless communication
-- The medium is an **electromagnetic wave** (radio), and the data is **modulated** onto it (§3). How far it reaches depends on the **transmit power** and the **surroundings** (walls, trees).
+- The medium is an **electromagnetic wave** (radio), and the data is **modulated** onto it ([[#3. Data encoding in broadband modulation|§3]]). How far it reaches depends on the **transmit power** and the **surroundings** (walls, trees).
 - The air is a **shared medium**: everyone nearby uses the same space. So frequencies are **allocated**: authorities decide who may use which frequency range.
 
 **The five challenges:**
@@ -377,7 +387,7 @@ Same split as CN 01 §1.2: **guided** (coax, twisted pair, fibre) vs. **unguided
 
 ### 5.1 Standardization: IEEE 802
 - **IEEE SA** = the IEEE's *Standards Association*: the group that writes its standards. It's a neutral community, not run by any government.
-- The **802** family covers **PANs, LANs and MANs** (CN 01 §1.5). Working groups to know:
+- The **802** family covers **PANs, LANs and MANs** ([[CN 01 Basics#1.5 Size classes|CN 01 §1.5]]). Working groups to know:
   - **802.1**: protocols above the basic LAN, e.g. **bridging** (connecting LAN segments), **STP** (*Spanning Tree Protocol*) and **VLANs** (*virtual LANs*: splitting one physical network into separate logical ones). Bridging and STP come in CN 03.
   - **802.3**: Ethernet.
   - **802.11**: WLAN (Wi-Fi).
@@ -395,7 +405,7 @@ Same split as CN 01 §1.2: **guided** (coax, twisted pair, fibre) vs. **unguided
 - The most used wireless LAN technology. **Wi-Fi** is just its **brand name**. Current versions reach up to 7 Gbit/s.
 - **Two ways to organise it:**
   - **Infrastructure mode**: every device talks to an **access point (AP)**. **Eduroam** (the Wi-Fi network shared by universities worldwide) works like this.
-  - **Ad-hoc mode**: devices talk directly to each other, forming a **mesh** (CN 01 §2).
+  - **Ad-hoc mode**: devices talk directly to each other, forming a **mesh** ([[CN 01 Basics#2. Topologies|CN 01 §2]]).
 - **Frequencies:** **2.4 GHz**, inside the **ISM band** (*Industrial, Scientific and Medical*: frequencies anyone may use without a licence, released in the US by the **FCC**, the US radio regulator, in 1985); **5 GHz** (802.11a, n, …); newer versions also use **6 GHz** and **60 GHz**.
 - **1997**: first standard 802.11; **1999**: 802.11b with up to 11 Mbit/s. The letters (a, b, g, n, ac) are successive versions.
 - **Gross vs. net rate:** **gross** = the raw speed printed on the box (including all control overhead and ideal conditions); **net** = what you actually get. Rule of thumb: **net ≈ 40–50 % of gross**.
@@ -428,24 +438,24 @@ How devices get the key: **PSK** (*pre-shared key*: one Wi-Fi password everyone 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **Layers and package names:** signals → physical; frames → data link; packets → network; segments → transport (CN 01 §3.2). Session and presentation are rarely separate because their jobs are usually **built into** other protocols, e.g. **TLS** (*Transport Layer Security*, the encryption behind the padlock in your browser) or HTTP itself.
-2. **bit/s and baud** → §1.4.
-3. **Line codes, NRZ, Manchester** → §2.
-4. **33.6k modem** → the worked example in §1.7.
-5. **Draw NRZ and Manchester for 1100 1010** → same method as §2.3: NRZ = high for 1, low for 0; Manchester = 1 is low|high, 0 is high|low; extra border jumps only between equal neighbours.
+1. **Layers and package names:** signals → physical; frames → data link; packets → network; segments → transport ([[CN 01 Basics#3.2 ISO/OSI model|CN 01 §3.2]]). Session and presentation are rarely separate because their jobs are usually **built into** other protocols, e.g. **TLS** (*Transport Layer Security*, the encryption behind the padlock in your browser) or HTTP itself.
+2. **bit/s and baud** → [[#1.4 Symbols, bit rate and symbol rate|§1.4]].
+3. **Line codes, NRZ, Manchester** → [[#2. Data encoding in baseband line codes|§2]].
+4. **33.6k modem** → the worked example in [[#1.7 Shannon-Hartley the real limit, with noise|§1.7]].
+5. **Draw NRZ and Manchester for 1100 1010** → same method as [[#2.3 Manchester code|§2.3]]: NRZ = high for 1, low for 0; Manchester = 1 is low|high, 0 is high|low; extra border jumps only between equal neighbours.
 6. **Shannon drill** (20 MHz, 25 dB): first dB → ratio: $10^{25/10} = 10^{2.5} \approx 316.2$. Then $20\,\text{MHz} \cdot \log_2(1 + 316.2) = 20 \cdot 8.31 \approx 166$ Mbit/s.
 7. **Reverse Shannon** (100 Mbit/s over 30 MHz): $\log_2(1 + S/N) = 100 / 30 \approx 3.33$ → $1 + S/N = 2^{3.33} \approx 10.08$ → $S/N \approx 9.08$ → $10 \cdot \log_{10}(9.08) \approx 9.6$ dB.
 8. **Hartley drill** (4 kHz, 8 levels): $2 \cdot 4000 \cdot \log_2 8 = 2 \cdot 4000 \cdot 3 = 24\,000$ bit/s.
-9. **ASK / FSK / PSK** → table in §3.
-10. **Ethernet cables, coax vs. twisted pair, fibre** → §4.2–4.4.
-11. **Ranges, wireless challenges, omni antennas, attenuation** → §4.5.
-12. **LAN technologies, Eduroam, frequencies, power** → §5.3.
-13. **Hotel scan** → end of §5.3.
-14. **Research questions** → V.32 and QAM in §3; Differential Manchester in §2.3; ISDN and Captain Crunch in §4.6.
-15. **Script summary** → the whole note in one answer: line codes or modulation (§2–3), media (§4), wireless problems (§4.5), last mile (§4.6), Ethernet and WLAN (§5).
+9. **ASK / FSK / PSK** → table in [[#3. Data encoding in broadband modulation|§3]].
+10. **Ethernet cables, coax vs. twisted pair, fibre** → [[#4.2 Coaxial cable|§4.2–4.4]].
+11. **Ranges, wireless challenges, omni antennas, attenuation** → [[#4.5 Wireless communication|§4.5]].
+12. **LAN technologies, Eduroam, frequencies, power** → [[#5.3 WLAN (IEEE 802.11)|§5.3]].
+13. **Hotel scan** → end of [[#5.3 WLAN (IEEE 802.11)|§5.3]].
+14. **Research questions** → V.32 and QAM in [[#3. Data encoding in broadband modulation|§3]]; Differential Manchester in [[#2.3 Manchester code|§2.3]]; ISDN and Captain Crunch in [[#4.6 The last mile|§4.6]].
+15. **Script summary** → the whole note in one answer: line codes or modulation ([[#2. Data encoding in baseband line codes|§2–3]]), media ([[#4. Transmission media|§4]]), wireless problems ([[#4.5 Wireless communication|§4.5]]), last mile ([[#4.6 The last mile|§4.6]]), Ethernet and WLAN ([[#5. Technologies|§5]]).
 
 ## ✅ The "Can I…?" list, decoded
-Signal words → §1.1–1.3 · bit rate vs. baud → §1.4 · Hartley, Shannon, dB, modem → §1.5–1.7 · noise, AWGN, BER → §1.6 · harmonics → §1.8 · NRZ, Manchester → §2 · ASK/FSK/PSK, baseband vs. broadband → §2–3 · cables and shields → §4.2–4.4 · wireless problems → §4.5 · last mile → §4.6 · Ethernet, Wi-Fi, channels, security → §5.
+Signal words → [[#1.1 Signals|§1.1–1.3]] · bit rate vs. baud → [[#1.4 Symbols, bit rate and symbol rate|§1.4]] · Hartley, Shannon, dB, modem → [[#1.5 Hartley's law the limit without noise (1924)|§1.5–1.7]] · noise, AWGN, BER → [[#1.6 Attenuation, noise and the bit error rate|§1.6]] · harmonics → [[#1.8 Fourier series and bandwidth|§1.8]] · NRZ, Manchester → [[#2. Data encoding in baseband line codes|§2]] · ASK/FSK/PSK, baseband vs. broadband → [[#2. Data encoding in baseband line codes|§2–3]] · cables and shields → [[#4.2 Coaxial cable|§4.2–4.4]] · wireless problems → [[#4.5 Wireless communication|§4.5]] · last mile → [[#4.6 The last mile|§4.6]] · Ethernet, Wi-Fi, channels, security → [[#5. Technologies|§5]].
 
 ---
 

@@ -1,13 +1,26 @@
 ---
+title: 'Introduction and Motivation: Course Organisation, Why Software Engineering, Analysis vs. Design, Software Quality'
+aliases:
+  - SE 01
 course: SWE-A (Software Engineering – Analysis)
+code: SE 01
+type: note
 lecture: 1
-title: Introduction and Motivation: Course Organisation, Why Software Engineering, Analysis vs. Design, Software Quality
 source: WS2627/SWA-E/SWEA_2026_1.pdf
 sheet: Exercise 1
-tags: [se, note]
+status:
+up: "[[00 SWE-A Plan]]"
+prev:
+next: "[[SE 02 Requirements Engineering]]"
+clueless: "[[SE 01 Introduction and Motivation - Clueless]]"
+tags:
+  - se
+  - note
 ---
 
 # SE 01 — Introduction and Motivation
+
+> [!nav] ↑ [[00 SWE-A Plan|Plan]] · → [[SE 02 Requirements Engineering|SE 02]] · 🐣 [[SE 01 Introduction and Motivation - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > **Software engineering** is the systematic way to build large software with many people, so that it does what the customer needs, on time, within budget and with good quality. Programming alone is not enough: large projects fail mostly because of **unclear requirements, poor communication and missing structure**, not because of bad code.
@@ -29,6 +42,8 @@ tags: [se, note]
 > - Steps: collect and analyse requirements → design in UML → UI prototype → simulate Scrum (meetings in class) → final report.
 > - **Analysis only, no implementation.**
 
+^def-what-the-project-asks-for
+
 > [!warning] The unethical example from the lecture
 > Smart glasses with a camera + **face recognition similarity search** (PimEyes) + **profiling via an LLM**: the wearer looks at a stranger and gets their name, address and personal details within seconds, without the person knowing or agreeing. This violates **privacy and informed consent** (and GDPR: biometric data of third parties), enables stalking and doxxing, and the people affected have no way to opt out. Use this as the test for your own idea: **who is affected who did not agree?**
 
@@ -39,6 +54,8 @@ tags: [se, note]
 > [!definition] Software engineering (IEEE 610.12, 1990)
 > Software engineering is a discipline that applies a **systematic approach** (a **software process**) to the development of software. It is the application of **theories, methods and tools** to design and build software that **meets the specification** efficiently, cost-effectively and with **quality**. It includes not only the technical process but also **project management** and the development of tools, methods and theories that support software production.
 
+^def-software-engineering-ieee-610-12-1990
+
 **Software engineering vs. programming:** programming is writing code for a problem you understand; software engineering is organising many people over a long time so that the *right* system is built and can be maintained: requirements, models, process, quality, communication.
 
 **Why it is needed (motivation slides)**
@@ -48,6 +65,7 @@ tags: [se, note]
 - Software is **everywhere** and often **safety-critical** (air traffic control, medical implants, automated driving, power plants).
 
 **Frequent problems and mistakes (know the names)**
+
 | Situation | Name |
 |---|---|
 | "Let's also add a chat feature." | **Scope creep** |
@@ -71,12 +89,16 @@ tags: [se, note]
 > 6. **Deployment** to production.
 > 7. **Maintenance**: keep it working correctly, efficiently and securely.
 
+^def-the-7-phases-of-software-engineering
+
 > [!definition] Analysis vs. design
 > **Real world** → (abstraction) → **analysis level** → (implementation concepts) → **design level** → (coding) → **program**.
 > - **Analysis model**: *what* the system must do, in the language of the **problem domain** (the hospital has doctors, patients, wards). No technical decisions.
 > - **Design model**: *how* the system will do it: classes, interfaces, data structures, frameworks, architecture (Hospital.java, repositories, controllers).
 > - Analysis and design are both on the **logical level** (models); the program is the **physical level**.
 > **Why not start with design?** Because you would fix technical solutions before you know the problem: wrong or missing requirements found late are very expensive (see [[SE 02 Requirements Engineering]]), and the customer cannot check a technical model.
+
+^def-analysis-vs-design
 
 During analysis we: understand the problem domain, gather requirements (lecture 2), define **what** the system should do (lecture 3) and **how users interact** with it (lecture 4). In UML: **use case diagram** = functional requirements, **class diagram** = conceptual model, **activity diagram** = which activities occur.
 
@@ -106,9 +128,13 @@ During analysis we: understand the problem domain, gather requirements (lecture 
 > | **Security** | confidentiality, integrity, non-repudiation, accountability, authenticity |
 > | **Maintainability** | modularity, reusability, analysability, modifiability, testability |
 > | **Portability** | adaptability, installability, replaceability |
+>
 > Use this list as a **checklist for non-functional requirements** in your report (one NFR per relevant characteristic).
 
+^def-iso-iec-25010-product-quality-8-characte
+
 **Software properties and what they mean for the process**
+
 | Property | Consequence |
 |---|---|
 | **Intangible** | use models, documentation and prototypes to make it visible |
@@ -149,4 +175,4 @@ During analysis we: understand the problem domain, gather requirements (lecture 
 - [ ] test an app idea for ethical problems
 
 ## 🔗 Sources
-Slides: `WS2627/SWA-E/SWEA_2026_1.pdf` · Exercise 1 · Project description `Templates/Project description.pdf` · Next: [[SE 02 Requirements Engineering]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]
+Slides: [SWEA_2026_1.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/SWEA_2026_1.pdf) · Exercise 1 · Project description [Project description.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/Templates/Project%20description.pdf) · Next: [[SE 02 Requirements Engineering]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]

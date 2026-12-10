@@ -1,13 +1,28 @@
 ---
-course: Statistics
-part: 2 (Descriptive statistics), sections 10–15
 title: Scatterplots, Covariance, Pearson and Spearman Correlation, Contingency Tables, Expected Counts, Chi-Square, Relative Risk, Odds Ratio, the DWD Workflow and Tidyverse Data Preparation
+aliases:
+  - ST 05
+course: Statistics
+code: ST 05
+type: note
+part: 2 (Descriptive statistics), sections 10–15
 source: WS2627/Statistics/Lect/Statistics_Part_2_Nov_19_2026.pdf, sections 10–15 (printed p. 16–30)
 sheet: exercises of sections 10–13 in Notes Part 2; Ex05 DWD data lab (Week 6)
-tags: [st, note]
+status:
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 04 Describing One Variable]]"
+next:
+clueless: "[[ST 05 Two Variables, Contingency Tables and Data Workflow - Clueless]]"
+cards:
+  - "[[ST-P2 Descriptive]]"
+tags:
+  - st
+  - note
 ---
 
 # ST 05 — Two Variables, Contingency Tables and Data Workflow
+
+> [!nav] ↑ [[00 Statistics Plan|Plan]] · ← [[ST 04 Describing One Variable|ST 04]] · 🐣 [[ST 05 Two Variables, Contingency Tables and Data Workflow - Clueless|Clueless version]] · 🃏 [[ST-P2 Descriptive|Cards ST-P2]]
 
 > [!abstract] The big picture
 > With **two variables** the question becomes: **are they related, and how strongly?**
@@ -16,10 +31,10 @@ tags: [st, note]
 > - Real data first have to be **obtained, understood, cleaned and reshaped** (DWD lab, tidyverse). The notes call this the reproducible chain: obtain → understand → clean → visualise → interpret.
 
 > [!info] Exam focus
-> - Scatterplot + r + **one interpretation sentence** (direction, strength, linear or not, outliers).
+> - Scatterplot + r + ==one interpretation sentence== (direction, strength, linear or not, outliers).
 > - Pearson vs. Spearman: when each is appropriate; $r = 0$ does not mean "no relation".
 > - `margin.table`, `prop.table(…, margin = 1)`, expected counts $e_{ij} = f_{i\cdot}\, f_{\cdot j} / f_{\cdot\cdot}$, `chisq.test()`.
-> - RR and OR **with the right orientation** (which row is "exposed", which column is the "event") and a sentence: "The odds of … are … times the odds of …".
+> - RR and OR ==with the right orientation== (which row is "exposed", which column is the "event") and a sentence: "The odds of … are … times the odds of …".
 > - Data cleaning traps: NA codes, dates, dropping too many rows.
 
 ---
@@ -34,6 +49,8 @@ tags: [st, note]
 >   labs(title = "Highway vs. city mileage", x = "City (mpg)", y = "Highway (mpg)") + theme_minimal()
 > ```
 > Clearly positive and nearly linear: cars that are economical in the city are also economical on the highway.
+
+^def-bivariate-data-and-what-to-look-for
 
 > [!example]- Notes exercises for section 10 (mtcars wt vs. mpg)
 > `ggplot(mtcars, aes(wt, mpg)) + geom_point()` (wt in 1000 lbs).
@@ -51,8 +68,12 @@ tags: [st, note]
 >   - unchanged by linear transformations of $x$ or $y$ with positive slope (a negative slope flips the sign only).
 > - **Correlation is not causation**, and $r$ is sensitive to outliers.
 
+^def-sample-covariance-and-pearson-correlatio
+
 > [!definition] Spearman's rank correlation
 > **$\rho$ = Pearson's $r$ computed on the ranks** of $x$ and of $y$. Use it when the variables are **ordinal**, the relationship is **monotone but not linear**, or there are **extreme outliers**. $\rho = 1 \Leftrightarrow y$ is a perfectly increasing function of $x$.
+
+^def-spearman-s-rank-correlation
 
 ```r
 cov(mtcars$wt, mtcars$mpg)                          # -5.117 (units: 1000 lbs * mpg)
@@ -79,6 +100,8 @@ Interpretation sentence: "There is a **strong negative linear** association betw
 > To compare groups, look at **conditional (row) proportions** $f_{ij} / f_{i\cdot}$, not at raw counts.
 > `Titanic` is a 4-dimensional table with dimensions **1 Class, 2 Sex, 3 Age, 4 Survived**; `margin.table` sums out the others.
 
+^def-contingency-table-margins-conditional-pr
+
 ```r
 tab <- margin.table(Titanic, c(2, 4))      # Sex x Survived
 tab
@@ -104,17 +127,21 @@ Interpretation: 73 % of the women but only 21 % of the men survived ("women and 
 > ```
 > Sex × Survived expected: Male 1171.8 / 559.2, Female 318.2 / 151.8. Observed men who died (1364) far exceed the expected 1172.
 
+^def-expected-counts-and-the-chi-2-statistic
+
 > [!example]- Notes exercises for section 12 (Titanic class vs. survival)
 > ```r
 > tc <- margin.table(Titanic, c(1, 4)); tc; prop.table(tc, 1)
 > chisq.test(tc)$expected; chisq.test(tc)
 > ```
+>
 > | Class | No | Yes | survival rate | expected No | expected Yes |
 > |---|---|---|---|---|---|
 > | 1st | 122 | 203 | **62.5 %** | 220.0 | 105.0 |
 > | 2nd | 167 | 118 | 41.4 % | 192.9 | 92.1 |
 > | 3rd | 528 | 178 | 25.2 % | 477.9 | 228.1 |
 > | Crew | 673 | 212 | 24.0 % | 599.1 | 285.9 |
+>
 > **$\chi^2 = 190.40$** with $\text{df} = (4 - 1)(2 - 1) = 3$ (no Yates correction for tables larger than $2 \times 2$). First class survived far more often than expected under independence, third class and crew less.
 
 ---
@@ -123,6 +150,7 @@ Interpretation: 73 % of the women but only 21 % of the men survived ("women and 
 
 > [!definition] RR and OR
 > Arrange the table with the **group of interest in row 1** and the **event in column 1**:
+>
 > | | event | no event |
 > |---|---|---|
 > | group 1 | $f_{11}$ | $f_{12}$ |
@@ -132,6 +160,8 @@ Interpretation: 73 % of the women but only 21 % of the men survived ("women and 
 > - $\text{OR} = 1$ ($\text{RR} = 1$): no association. **$\text{OR} > 1$: the event is more likely in group 1** (positive association, risk increases). **$\text{OR} < 1$: less likely** (protective).
 > - Swapping the two rows (or the two columns) turns OR into $1/\text{OR}$. Swapping **both** leaves OR unchanged. RR does change when you swap the columns (risk of the event vs. risk of the non-event).
 > - $\text{OR} \approx \text{RR}$ only when the event is **rare** in both groups.
+
+^def-rr-and-or
 
 > [!example]- Notes example 13.1 and exercises 13.3 (Titanic sex and survival)
 > **Notes' matrix** `mat <- matrix(c(34, 66, 22, 118), nrow = 2, byrow = TRUE)`: sample $\text{OR} = 34 \cdot 118 / (66 \cdot 22) =$ **2.763**; `fisher.test(mat)$estimate` gives **2.751**: Fisher's function reports the *conditional maximum likelihood* estimate, which is slightly different from the plain cross-product ratio. $\text{RR} = (34/100)/(22/140) =$ **2.16**.
@@ -158,6 +188,8 @@ Interpretation: 73 % of the women but only 21 % of the men survived ("women and 
 > 4. **Visualise.** Time series, histograms, boxplots by month / season, scatterplots.
 > 5. **Summarise and interpret** with variable, unit, period and definition in every sentence.
 
+^def-steps-of-the-lab
+
 > [!definition] Variable dictionary (daily KL product)
 > | Field | Meaning (unit) | Field | Meaning (unit) |
 > |---|---|---|---|
@@ -170,6 +202,8 @@ Interpretation: 73 % of the women but only 21 % of the men survived ("women and 
 > | RSKF | precipitation form (0 none, 6 rain, …) | TGK | min temperature at 5 cm above ground (°C) |
 > | SDK | sunshine duration (h) | SHK_TAG | snow depth (cm) |
 > | eor | end-of-record marker: **remove** | | |
+
+^def-variable-dictionary-daily-kl-product
 
 > [!warning] Cleaning traps
 > - **Missing values are coded −999** in the raw DWD files. `readDWD` converts them to NA; with a manual import use `read_delim(file, delim = ";", na = "-999", trim_ws = TRUE)`. Otherwise a −999 °C "temperature" ruins every mean.
@@ -210,6 +244,8 @@ Typical findings to write: temperature follows a clear **annual cycle**; precipi
 > [!definition] Tidy data (Wickham)
 > A dataset is **tidy** iff (1) each **variable** is a **column**, (2) each **observation** is a **row**, (3) each type of observational unit is a **table**.
 > Messy patterns: one variable spread across several columns (years as column names), one observation over several rows, several variables in one column ("745/19987086").
+
+^def-tidy-data-wickham
 
 | Task | Function | Example |
 |---|---|---|
@@ -279,4 +315,4 @@ Joins work like SQL joins: a `left_join` keeps all rows of the left table (NA wh
 - [ ] explain tidy data and use pivot_longer / pivot_wider / separate and the dplyr verbs and joins
 
 ## 🔗 Sources
-Lecture notes Part 2, sections 10–15 (scatterplots §10, correlation §11, contingency tables §12, RR / OR §13, DWD example workflow §14, tidyverse §15) · Ex05 `Week6/Ex05_DWD_Data.pdf` · Previous: [[ST 04 Describing One Variable]] · R help: [[ST R Cookbook]] · Exam practice: [[ST Timed Tasks]] · Plan: [[00 Statistics Plan]]
+Lecture notes Part 2, sections 10–15 (scatterplots §10, correlation §11, contingency tables §12, RR / OR §13, DWD example workflow §14, tidyverse §15) · Ex05 [Ex05_DWD_Data.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week6/Ex05_DWD_Data.pdf) · Previous: [[ST 04 Describing One Variable]] · R help: [[ST R Cookbook]] · Exam practice: [[ST Timed Tasks]] · Plan: [[00 Statistics Plan]]

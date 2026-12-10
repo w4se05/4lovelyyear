@@ -1,23 +1,38 @@
 ---
-course: Operating Systems
-lecture: 2
 title: Classifications, Kernel Architectures, Layers and Booting
+aliases:
+  - OS 02
+course: Operating Systems
+code: OS 02
+type: note
+lecture: 2
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_02_en.pdf
 sheet: 2
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 01 Fundamentals and Generations]]"
+next: "[[OS 03 Computer Architecture, IO and Storage]]"
+clueless: "[[OS 02 Classifications, Kernels and Booting - Clueless]]"
+cards:
+  - "[[OS-02 Classifications and Boot]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 02 — Classifications, Kernel Architectures, Layers and Booting
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 01 Fundamentals and Generations|OS 01]] · → [[OS 03 Computer Architecture, IO and Storage|OS 03]] · 🐣 [[OS 02 Classifications, Kernels and Booting - Clueless|Clueless version]] · 🃏 [[OS-02 Classifications and Boot|Cards OS-02]]
 
 > [!abstract] The big picture
 > Operating systems differ along a few **classification criteria**: one or many programs at once (singletasking / multitasking), one or many users (single-user / multi-user), the **address length** (8/16/32/64 bit), whether they guarantee **time limits** (real-time OS) and whether they span several computers (distributed OS).
 > Inside every OS is a **kernel**. The kernel architecture (**monolithic**, **microkernel**, **hybrid**) decides which functions run with full hardware access in **kernel mode** and which run as normal processes in **user mode**. The OS is structured in **layers**, and it starts through a fixed **boot process** of seven steps.
 
 > [!info] Exam focus
-> - Past exams: **kernel architectures ≈ 6 points**, **firmware / boot ≈ 10 points**, and boot shows up again in "boot, processes, scheduling" (≈ 10). This slide set is worth a lot.
+> - Past exams: ==kernel architectures ≈ 6 points==, ==firmware / boot ≈ 10 points==, and boot shows up again in "boot, processes, scheduling" (≈ 10). This slide set is worth a lot.
 > - Typical tasks: *name one advantage and one drawback of monolithic / micro / hybrid kernels*, *which kernel does Linux / HURD / macOS / Windows use*, *put the boot steps in order*, *what does the firmware / boot loader / initramfs / getty do*, *your colleague wants to move server daemons into kernel mode: good idea?*
-> - Sheet 2 also tests **basic commands** (`man`, `pwd`, `chmod`, `kill`, `nice`…) and **permissions** (`chmod` octal ↔ `rwx`).
-> - You can skip the details of the distributed OSs (Amoeba, Inferno, Rainbow, Sprite) and the Mac boot chain; know only the **Single System Image** idea and that distributed OSs **never left research**.
+> - Sheet 2 also tests ==basic commands== (`man`, `pwd`, `chmod`, `kill`, `nice`…) and ==permissions== (`chmod` octal ↔ `rwx`).
+> - You can skip the details of the distributed OSs (Amoeba, Inferno, Rainbow, Sprite) and the Mac boot chain; know only the ==Single System Image== idea and that distributed OSs ==never left research==.
 
 ---
 
@@ -26,8 +41,12 @@ tags: [os, note]
 > [!definition] Singletasking
 > At any given moment **only a single program is executed**. Several started programs are executed **one after the other**.
 
+^def-singletasking
+
 > [!definition] Multitasking
 > **Several programs can be executed at the same time** (with several CPUs/cores) **or quasi-parallel**. The processes are activated **alternately at short intervals**, so the execution *appears* simultaneous. On one CPU core without simultaneous multithreading (Hyper-Threading), **only one process runs at a time**.
+
+^def-multitasking
 
 - *Task*, *process* and (from the user's view) *job* mean the same thing.
 - **Why multitasking?** Processes often **wait for external events**: user input, I/O of peripheral devices, a message from another program. With multitasking, waiting processes go into the background and **other processes run sooner**.
@@ -39,6 +58,8 @@ tags: [os, note]
 > **Single-user:** the computer can be used by **only one user at any point in time**.
 > **Multi-user:** **several users can work simultaneously** with the computer. Users share the system resources (as fairly as possible), must be **identified (passwords)**, and access to other users' data and processes **must be prevented**.
 
+^def-single-user-multi-user
+
 | | Single-user | Multi-user |
 |---|---|---|
 | **Singletasking** | MS-DOS, PC-DOS, CP/M, Palm OS, FreeDOS | **impossible** |
@@ -47,6 +68,8 @@ tags: [os, note]
 > [!definition] Half multi-user operating system
 > Different users can work with the system **only one after the other**, but the **data and processes of the different users are protected** from each other. Example: **desktop/workstation versions of Windows NT/XP/Vista/7/8/10/11**.
 
+^def-half-multi-user-operating-system
+
 > [!warning] Why is "singletasking + multi-user" impossible?
 > If several users work at the same time, their programs must run at the same time, which needs multitasking.
 
@@ -54,6 +77,8 @@ tags: [os, note]
 
 > [!definition] Bit number of an OS
 > The bit number indicates the **memory address length with which the OS works internally**. An $n$-bit OS can address **$2^n$ memory units**. The real limit is the **address space**, which is limited by the **address bus** (→ [[OS 03 Computer Architecture, IO and Storage|OS 03]]).
+
+^def-bit-number-of-an-os
 
 | Bits | Addressable units | Examples |
 |---|---|---|
@@ -66,6 +91,8 @@ tags: [os, note]
 
 > [!definition] Real-time operating system
 > A **multitasking OS with additional real-time functions** for complying with **time conditions**. **Essential criteria:** **response time** (short latency) and **meeting deadlines**. Different priorities are taken into account so that important processes are executed within certain time limits.
+
+^def-real-time-operating-system
 
 | | Hard real-time | Soft real-time |
 |---|---|---|
@@ -80,8 +107,12 @@ tags: [os, note]
 > [!definition] Thin kernel (similar to a microkernel)
 > The **OS kernel itself runs as a process with the lowest priority** in the background. The **real-time kernel does the scheduling** and is an abstraction layer between hardware and (e.g.) the Linux kernel. **Real-time processes have the highest priority** → minimum reaction time (latency).
 
+^def-thin-kernel-similar-to-a-microkernel
+
 > [!definition] Nano kernel (also similar to a microkernel)
 > In addition to the real-time kernel, **any number of kernels of other OSs** may be executed. Similar to a **Type-1 hypervisor** (→ slide set 10).
+
+^def-nano-kernel-also-similar-to-a-microkerne
 
 Pico, femto and atto kernels are **marketing buzzwords** for very small RT kernels.
 
@@ -89,6 +120,8 @@ Pico, femto and atto kernels are **marketing buzzwords** for very small RT kerne
 
 > [!definition] Distributed operating system / Single System Image
 > Controls processes on **several computers of a cluster**. The individual computers stay **transparently hidden** from users and applications: the system appears as **one single large computer**. This is the **Single System Image** principle: *users and their applications do not know that the services they use run on several computers*.
+
+^def-distributed-operating-system-single-syst
 
 - Research examples: **Amoeba** (Tanenbaum; Python was developed for it), **Inferno** (based on Plan 9, Limbo bytecode on a VM, 1 MB RAM), **Rainbow** (Uni Ulm, one uniform address space for all objects in the cluster), **Sprite** (Berkeley, `pmake`).
 - **Today:** the concept **did not gain acceptance**, distributed OSs **never left the research stage**. Cluster applications use **message-passing libraries** instead: **MPI** (Message Passing Interface, the standard) and PVM (Parallel Virtual Machine, outdated).
@@ -100,6 +133,8 @@ Pico, femto and atto kernels are **marketing buzzwords** for very small RT kerne
 > - Functions **in the kernel** have **full hardware access** → **kernel mode**.
 > - Functions **outside the kernel** can only access **their own virtual memory** → **user mode** (→ [[OS 05 Memory Management|OS 05]]).
 
+^def-kernel
+
 ### 6.1 Monolithic kernel
 Contains functions for **memory management, process management, interprocess communication, hardware management (drivers) and file systems**. Outside the kernel are only the user processes.
 
@@ -107,6 +142,7 @@ Contains functions for **memory management, process management, interprocess com
 |---|---|
 | **fewer context switches** than microkernels → **better performance** | **crashed kernel components cannot be restarted separately** and may **crash the whole system** |
 | **grown stability** (microkernels are usually *not* more stable) | **kernel extensions need high development effort**: for each compilation of the extension, **the complete kernel must be recompiled** |
+
 Examples: **Linux**, BSD, MS-DOS, FreeDOS, Windows 95/98/ME, MacOS up to 8.6, OS/2.
 
 > [!warning] Linux modules
@@ -119,6 +155,7 @@ The kernel contains **only**: essential functions for **memory and process manag
 |---|---|
 | components can be **exchanged easily** | **slower** because of **more context switches** |
 | **best stability and security in theory**, because **fewer functions run in kernel mode** | developing a new (micro)kernel is a **complex task** |
+
 Examples: AmigaOS, MorphOS, Tru64, **QNX Neutrino**, Symbian OS, **GNU HURD**. The success forecast in the early 1990s **did not happen**.
 
 ### 6.3 Hybrid kernel (macrokernel)
@@ -128,6 +165,7 @@ A **trade-off between monolithic kernels and microkernels**. It contains **some 
 |---|---|
 | **better performance than microkernels** (fewer context switches) | developing a new (hybrid) kernel is a **complex task** |
 | stability **(theoretically) better than monolithic kernels** | |
+
 Examples: **Windows NT family since NT 3.1**, ReactOS, **macOS (MacOS X, XNU kernel)**, BeOS, Haiku, Plan 9, DragonFly BSD.
 **Windows NT 4** shows both sides: its kernel contains the **Graphics Device Interface** → more performance, but **buggy graphics drivers cause frequent crashes**.
 
@@ -159,7 +197,10 @@ Examples: **Windows NT family since NT 3.1**, ReactOS, **macOS (MacOS X, XNU ker
 > [!definition] Protocol (in the layer model)
 > **All functions (services) offered by a layer, and the rules that must be observed**, are called the **protocol** of that layer.
 
+^def-protocol-in-the-layer-model
+
 **Layers of Linux/UNIX** and where the course covers them:
+
 | Layer | Content | Slide sets |
 |---|---|---|
 | 0 | Hardware | 3 + 4 |
@@ -168,11 +209,14 @@ Examples: **Windows NT family since NT 3.1**, ReactOS, **macOS (MacOS X, XNU ker
 | 3 | Standard library (glibc) | 7 + 9 |
 | 4 | Shell | exercise sheets |
 | 5 | User | you |
+
 In practice the concept is **not strictly followed**: applications may call wrapper functions of glibc **or call system calls directly** (→ [[OS 07 Processes and Process Management|OS 07]]).
 
 ## 8. Booting the operating system
 > [!definition] Boot process (bootstrapping)
 > The process of **starting a computer and its OS**: from **initialising the hardware** to **passing control to the OS and its users** and providing a user interface.
+
+^def-boot-process-bootstrapping
 
 **The 7 steps (Linux on BIOS/UEFI PCs). Learn the order.**
 1. **Switch on** the computer
@@ -199,15 +243,21 @@ In practice the concept is **not strictly followed**: applications may call wrap
 > Started when the computer is switched on. Old x86 computers (early 1980s to late 2000s): **BIOS** (Basic Input/Output System). Newer computers: **UEFI** (Unified Extensible Firmware Interface).
 > The firmware performs the **POST (power-on self-test)**: **CPU, cache and main memory** are checked; the presence of graphics output, I/O devices and drives is checked. Status/errors are shown on screen or by **beeps**; **POST cards** can display the progress. After the self-test, the firmware **searches for the first boot device and starts the boot loader**.
 
+^def-firmware
+
 ### (3) Boot loader
 - The firmware searches the **first boot device** in the order set in the firmware (or the default order): SSD, HDD, USB stick, or the network (**PXE**, Preboot Execution Environment).
 
 > [!definition] Boot loader
 > A **program that loads the OS**: it loads the **kernel into main memory** and also loads the **initrd / initramfs**. Examples: **GRUB**, Windows Boot Manager, Clover. Modern boot loaders let you boot with different parameters, choose between several OSs, and GRUB even has a command-line interpreter (**GRUB shell**) for repairs.
 
+^def-boot-loader
+
 > [!definition] Where the boot loader is stored
 > **Classic PC partition table:** in the **512-byte Master Boot Record (MBR)** at the very beginning of the drive (not visible as a partition).
 > **GUID partition table (GPT):** in the **ESP (EFI System Partition)** (a visible partition).
+
+^def-where-the-boot-loader-is-stored
 
 ### (4) Kernel and temporary root file system
 - The selected kernel is **unpacked and written into main memory**. Linux: compressed file `vmlinuz-<version>-<arch>` in `/boot`. Windows NT: `Ntoskrnl.exe` in `\Windows\System32`.
@@ -215,6 +265,8 @@ In practice the concept is **not strictly followed**: applications may call wrap
 
 > [!definition] initrd / initramfs: why?
 > A **temporary root file system** in main memory implementing a **minimal Linux environment**. **Primary purpose:** to provide the kernel with **additional device drivers, file-system drivers and programs** so it can **mount the real root file system**. (The root file system is written `/`.)
+
+^def-initrd-initramfs-why
 
 ### (5) Mount the real root file system
 From the temporary root, the kernel accesses the drive with the real root file system, **checks its consistency** and repairs errors (userspace tools like `e2fsck`, `xfs_repair`, `btrfs check`), **replays committed journal transactions** if needed (→ [[OS 06 File Systems|OS 06]]), then **mounts the real root file system in place of the temporary one** and mounts further file systems (e.g. `/home`).
@@ -228,6 +280,9 @@ From the temporary root, the kernel accesses the drive with the real root file s
 - The kernel keeps running in **kernel mode**, managing the hardware and system calls.
 > [!definition] getty
 > A **getty process** provides a **text-based login** via a (virtual) console. The OS starts **a separate getty instance for each virtual console, TTY1 to TTY6** (Ctrl+Alt+F1…F6). TTY = teletypewriter.
+
+^def-getty
+
 - After login a **shell** starts (bash, fish, ksh, csh, tcsh, zsh). A **graphical login manager** (GDM, LightDM, XDM), usually on **TTY7**, then loads a **desktop environment** (XFCE, GNOME, KDE…).
 - macOS: Intel Macs: UEFI → `boot.efi` → **XNU** hybrid kernel; Apple Silicon: Boot ROM → LLB → iBoot → XNU. XNU starts **launchd (PID 1)**.
 
@@ -248,6 +303,7 @@ From the temporary root, the kernel accesses the drive with the real root file s
 | w | write | 2 |
 | x | execute | 1 |
 | - | none | 0 |
+
 Add the values per column: `rwx`=7, `rw-`=6, `r-x`=5, `r--`=4, `-wx`=3, `-w-`=2, `--x`=1.
 
 | Permissions | Octal | Meaning |
@@ -359,4 +415,4 @@ Add the values per column: `rwx`=7, `rw-`=6, `r-x`=5, `r--`=4, `-wx`=3, `-w-`=2,
 - [ ] convert permissions between `rwx` and octal in both directions
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_02_en.pdf` · Sheet 2 + solution · Previous: [[OS 01 Fundamentals and Generations]] · Next: [[OS 03 Computer Architecture, IO and Storage]] · Commands: [[OS Shell Reference]] · Plan: [[00 OpSys Plan]]
+Slides: [bts_WS2627_slideset_02_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_02_en.pdf) · Sheet 2 + solution · Previous: [[OS 01 Fundamentals and Generations]] · Next: [[OS 03 Computer Architecture, IO and Storage]] · Commands: [[OS Shell Reference]] · Plan: [[00 OpSys Plan]]

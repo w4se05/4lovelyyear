@@ -1,8 +1,12 @@
 ---
+title: Draft for the double-sided handwritten cheat sheet (Parts 1–2; leave space for Part 3)
 course: Statistics
 type: summary
-title: Draft for the double-sided handwritten cheat sheet (Parts 1–2; leave space for Part 3)
-tags: [st, summary, cheatsheet]
+up: "[[00 Statistics Plan]]"
+tags:
+  - st
+  - summary
+  - cheatsheet
 ---
 
 # ST Cheat Sheet Draft

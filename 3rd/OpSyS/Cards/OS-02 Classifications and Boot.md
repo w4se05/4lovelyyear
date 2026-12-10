@@ -1,7 +1,16 @@
 ---
+title: Classifications and Boot (flashcards)
+aliases:
+  - OS-02 cards
 course: Operating Systems
+type: cards
 source: "[[OS 02 Classifications, Kernels and Booting]]"
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - cards
 ---
+
 #flashcards/os/02-classifications
 
 # OS-02 Classifications, Kernels, Layers, Booting — Cards

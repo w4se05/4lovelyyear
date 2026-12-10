@@ -1,15 +1,25 @@
 ---
+title: Fundamentals and Generations (explained from zero)
+aliases:
+  - OS 01 Clueless
 course: Operating Systems
+code: OS 01
+type: clueless
 companion-to: "[[OS 01 Fundamentals and Generations]]"
 assumes: nothing (first note of the course)
-tags: [os, clueless]
+up: "[[00 OpSys Plan]]"
+prev:
+next: "[[OS 02 Classifications, Kernels and Booting - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 01 — Fundamentals and Generations, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[OS 01 Fundamentals and Generations]] · **Assumes:** nothing at all. This is where the Operating Systems course starts.
-> 1. Read **§0** first: the basic parts of a computer and what "software", "program" and "process" mean.
+> 1. Read **[[#0. Before you start what's inside a computer|§0]]** first: the basic parts of a computer and what "software", "program" and "process" mean.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -51,8 +61,8 @@ tags: [os, clueless]
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** the OS is **system software** (§3) sitting **between the hardware and the programs**. This first lecture answers: where OSs belong in computer science (§2), how an OS is built (§3), and how OSs grew up together with the hardware, in "generations" 0 to 6 (§4–5). The history matters because each generation **invented one key idea** that the rest of the course explains: batch processing, spooling, multitasking, time-sharing, memory protection, swapping, scheduling.
-- **Exam focus:** exercise sheet 1 asks you to describe those seven ideas in one or two sentences each (§5); the 4-layer structure diagram can appear as a fill-in figure (§3); past exams have a "Basics" task (about 6 points) of short definitions. **Don't** memorise the lists of historical machines; learn **which generation brought which idea** (the table in §4).
+- **Big picture:** the OS is **system software** ([[#3. Basic structure of an operating system|§3]]) sitting **between the hardware and the programs**. This first lecture answers: where OSs belong in computer science ([[#2. Where operating systems belong in computer science|§2]]), how an OS is built ([[#3. Basic structure of an operating system|§3]]), and how OSs grew up together with the hardware, in "generations" 0 to 6 ([[#4. Generations the hardware and OS timeline|§4–5]]). The history matters because each generation **invented one key idea** that the rest of the course explains: batch processing, spooling, multitasking, time-sharing, memory protection, swapping, scheduling.
+- **Exam focus:** exercise sheet 1 asks you to describe those seven ideas in one or two sentences each ([[#5. The generations in detail|§5]]); the 4-layer structure diagram can appear as a fill-in figure ([[#3. Basic structure of an operating system|§3]]); past exams have a "Basics" task (about 6 points) of short definitions. **Don't** memorise the lists of historical machines; learn **which generation brought which idea** (the table in [[#4. Generations the hardware and OS timeline|§4]]).
 
 ---
 
@@ -200,7 +210,7 @@ Also: batch processing is **non-interactive**; spooling = **additional hardware*
 ---
 
 ## ✍️ The practice questions, decoded
-**Questions 1–14** are the definitions above: 1 → §3 · 2–7 → batch processing in §5.2 · 8 → spooling in §5.2 · 9–14 → §5.3.
+**Questions 1–14** are the definitions above: 1 → [[#3. Basic structure of an operating system|§3]] · 2–7 → batch processing in [[#5.2 Second generation (1955–1965) batch processing|§5.2]] · 8 → spooling in [[#5.2 Second generation (1955–1965) batch processing|§5.2]] · 9–14 → [[#5.3 Third generation (1965–1980) multitasking and time-sharing|§5.3]].
 
 **Questions 15–19: the shell tasks.** The **shell** is a program where you **type commands** instead of clicking (on Linux usually "bash"). The commands, explained:
 - **15.** `mkdir ~/BTS` = **m**a**k**e a **dir**ectory (folder) named BTS in your **home folder** (`~` is short for your personal home folder). `cd ~/BTS && touch File1.txt` = **c**hange **d**irectory into it, **and then** (`&&` = "only if the first command worked") `touch` creates an **empty file** File1.txt.
@@ -210,7 +220,7 @@ Also: batch processing is **non-interactive**; spooling = **additional hardware*
 - **19.** `cp ~/BTS/* ~/BTS_new_semester` = **c**o**p**y all files (`*` = "everything") from BTS into the new folder. `rm -rf ~/BTS` = **r**e**m**ove the folder **r**ecursively (with everything inside) and **f**orce it without asking. Careful: there's no recycle bin.
 
 ## ✅ The "Can I…?" list, decoded
-Two branches → §2 · 4 layers, kernel, system software → §3 · generations and key ideas → §4 · universal computer → §5.1 · batch, spooling, time-sharing, multitasking with objectives → §5.2–5.3 · memory protection, swapping, scheduling → §5.3 · shell tasks → Practice 15–19.
+Two branches → [[#2. Where operating systems belong in computer science|§2]] · 4 layers, kernel, system software → [[#3. Basic structure of an operating system|§3]] · generations and key ideas → [[#4. Generations the hardware and OS timeline|§4]] · universal computer → [[#5.1 First generation (1940–1955)|§5.1]] · batch, spooling, time-sharing, multitasking with objectives → [[#5.2 Second generation (1955–1965) batch processing|§5.2–5.3]] · memory protection, swapping, scheduling → [[#5.3 Third generation (1965–1980) multitasking and time-sharing|§5.3]] · shell tasks → Practice 15–19.
 
 ---
 

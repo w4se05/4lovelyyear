@@ -1,7 +1,16 @@
 ---
+title: Architecture and Storage (flashcards)
+aliases:
+  - OS-03 cards
 course: Operating Systems
+type: cards
 source: "[[OS 03 Computer Architecture, IO and Storage]]"
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - cards
 ---
+
 #flashcards/os/03-architecture
 
 # OS-03 Computer Architecture, I/O, Data Storage — Cards

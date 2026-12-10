@@ -1,15 +1,25 @@
 ---
+title: SQL Basics (explained from zero)
+aliases:
+  - DB 04 Clueless
 course: Databases
+code: DB 04
+type: clueless
 companion-to: "[[DB 04 SQL Basics]]"
-assumes: "DB 01–03, original and Clueless versions"
-tags: [db, clueless]
+assumes: DB 01–03, original and Clueless versions
+up: "[[00 DB Plan]]"
+prev: "[[DB 03 Relational Tuple Calculus - Clueless]]"
+next: "[[DB 05 SQL Subqueries, Aggregation and Grouping - Clueless]]"
+tags:
+  - db
+  - clueless
 ---
 
 # DB 04 — SQL Basics, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 04 SQL Basics]] · **Assumes you know:** DB 01–03 (tables, the university schema, relational algebra $\pi$ $\sigma$ $\times$ $\bowtie$, sets vs. bags, and/or/not, truth tables).
-> 1. Read **§0** first: how to read SQL code and the placeholder notation the slides use.
+> 1. Read **[[#0. How to read SQL code|§0]]** first: how to read SQL code and the placeholder notation the slides use.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -42,7 +52,7 @@ A query's answer is itself a table (the **result**), shown on the screen. Nothin
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** **SQL** (*Structured Query Language*; first called **SEQUEL**) is the standard, **declarative** (DB 01 §4) language for relational databases. It has been updated in versions named by year (SQL-89, SQL-92, …, SQL-2019).
+- **Big picture:** **SQL** (*Structured Query Language*; first called **SEQUEL**) is the standard, **declarative** ([[DB 01 Introduction#4. Declarative vs. imperative queries|DB 01 §4]]) language for relational databases. It has been updated in versions named by year (SQL-89, SQL-92, …, SQL-2019).
   A basic query has three parts that match relational algebra (DB 02): **`from`** = which tables (a cross product $\times$), **`where`** = which rows (a selection $\sigma$), **`select`** = which columns (a projection $\pi$).
   Two big differences from RA: (1) SQL works with **bags**, so **duplicate rows are kept** unless you say `distinct`; (2) SQL has **NULL** ("no value") and a **three-valued logic** (true, false, *unknown*).
 - **Exam focus:** writing correct queries on paper, joining tables on **all** their keys (n tables need n − 1 join conditions); knowing when `distinct` is needed; NULL and its truth tables; `between`, `like`, quotes; and the opposite duplicate behaviour of set operations.
@@ -75,13 +85,13 @@ where  <condition>              -- like σ (selection), optional
 - `select * from Student where MatrNr < 3` = all columns, but only students with a number below 3.
 
 ### 2.1 Duplicates and `distinct`
-- RA (a set language) removes duplicate rows automatically. **SQL doesn't** (it's a bag language, DB 02 §0.1).
+- RA (a set language) removes duplicate rows automatically. **SQL doesn't** (it's a bag language, DB 02 [[#0.1 SQL looks like English|§0.1]]).
 - `select Birthday from Student`: if two students share a birthday, that date appears **twice**.
 - `select distinct Birthday from Student`: `distinct` = "**remove duplicates**" → each date once.
 
 **When do duplicates show up?**
 - When you **drop the key column**: two different students can share a name or birthday, and without the MatrNr their rows look identical.
-- **In joins.** `select s.SName from Student s, attends a where s.MatrNr = a.MatrNr` pairs each student with **each** attends row of theirs. A student attending 3 lectures produces 3 rows, so their name appears 3 times. (The letters `s` and `a` are short nicknames, §4.2.)
+- **In joins.** `select s.SName from Student s, attends a where s.MatrNr = a.MatrNr` pairs each student with **each** attends row of theirs. A student attending 3 lectures produces 3 rows, so their name appears 3 times. (The letters `s` and `a` are short nicknames, [[#4.2 Qualified names and aliases|§4.2]].)
 - **Not** with `in`: `select SName from Student where MatrNr in (select MatrNr from attends)`. Here the inner query (in brackets) makes a list of student numbers that appear in attends, and each **student row is checked once**: "is my number in that list?". So each student appears at most once (assuming names are unique). More on this in DB 05.
 
 ### 2.2 Conditions ("predicates") in `where`
@@ -104,7 +114,7 @@ where  <condition>              -- like σ (selection), optional
 ### 3.1 NULL
 - **NULL** is a special marker that can sit in **any** column, whatever its type. It means "**unknown**" or "**doesn't exist**": we don't know the student's birthday, or a professor has no room.
 - NULL is **not** 0 and **not** empty text. It's "nothing known".
-- **Testing for it:** write `is null` / `is not null`. Never `= NULL`: comparing anything with an unknown gives "unknown", never true (§3.2), so `= NULL` never finds anything.
+- **Testing for it:** write `is null` / `is not null`. Never `= NULL`: comparing anything with an unknown gives "unknown", never true ([[#3.2 Three-valued logic|§3.2]]), so `= NULL` never finds anything.
 - **Arithmetic:** anything combined with NULL gives NULL. $5 + \text{NULL} = \text{NULL}$: "5 plus something unknown" is unknown.
 - **Comparisons:** `Birthday > '1991-01-01'` when the birthday is NULL → the answer is **unknown**.
 
@@ -149,7 +159,7 @@ The original's three tables, explained (t = true, u = unknown, f = false):
 
 ### 4.3 The `join` keyword and outer joins
 - You can also write the join condition **in `from`**: `Student s join attends a on s.MatrNr = a.MatrNr` = join Student and attends **on** (= matching by) MatrNr. Same result as the `where` version; it's just tidier.
-- This form also allows **outer joins** (DB 02 §3.6): `Student s left outer join attends a on …` keeps **every** student, even those with no attends row; their attends columns are filled with NULL.
+- This form also allows **outer joins** ([[DB 02 Relational Model and Relational Algebra#3.6 Outer joins|DB 02 §3.6]]): `Student s left outer join attends a on …` keeps **every** student, even those with no attends row; their attends columns are filled with NULL.
 - The second example also counts lectures per student: `count(a.LectNr)` counts the **non-NULL** values, and `group by s.MatrNr, s.SName` makes the counting happen **per student**. (Grouping is explained properly in DB 05.) Thanks to the outer join, a student with no lectures appears with a count of **0** instead of vanishing.
 - `right outer join` and `full outer join` work like in DB 02.
 
@@ -207,7 +217,7 @@ create table <name> (
 
 **Type casts:** dividing two integers **chops off** the decimals (`7 / 2` gives `3`). To get 3.5, first turn the values into decimal numbers: `cast(a.number as real) / cast(b.number as real)`. **`cast(x as type)`** = "treat x as this type".
 
-**Sheet 3, ex. 3b, explained:** one `create table` per table of the university schema (DB 02 §1.2). Names get `varchar(50)`, numbers `int`, the birthday `date`. **Grade** needs decimals (1.3, 2.7), so `int` would be wrong: `decimal(2,1)` (`decimal` is another name for `numeric`) or `real`.
+**Sheet 3, ex. 3b, explained:** one `create table` per table of the university schema ([[DB 02 Relational Model and Relational Algebra#1.2 Keys|DB 02 §1.2]]). Names get `varchar(50)`, numbers `int`, the birthday `date`. **Grade** needs decimals (1.3, 2.7), so `int` would be wrong: `decimal(2,1)` (`decimal` is another name for `numeric`) or `real`.
 
 ### 7.2 insert
 Three ways to add rows:
@@ -227,19 +237,19 @@ Three ways to add rows:
 ---
 
 ## ✍️ The practice questions, decoded
-1. **Four parts** → §1.
-2. **select/from/where ↔ RA, and the big differences** → §2 and the opening box.
-3. **NULL drills:** NULL + 3 = NULL (§3.1) · u and f = f (f wins) · u or t = t (t wins) · not u = u · NULL = NULL → **unknown**, not true: two unknown values can't be confirmed equal.
+1. **Four parts** → [[#1. The four parts of SQL|§1]].
+2. **select/from/where ↔ RA, and the big differences** → [[#2. select – from – where|§2]] and the opening box.
+3. **NULL drills:** NULL + 3 = NULL ([[#3.1 NULL|§3.1]]) · u and f = f (f wins) · u or t = t (t wins) · not u = u · NULL = NULL → **unknown**, not true: two unknown values can't be confirmed equal.
 4. **Which conditions return student 3** (birthday NULL, semester 3): (a) unknown → no · (b) not unknown = unknown → no · (c) `is null` → yes · (d) unknown or true = true → yes.
 5. **`distinct` needed?** (a) a join gives one row per exam → yes · (b) `in` checks each student once → no · (c) birthdays can repeat → yes, if you want each date once (§2.1).
 6. **Titles and professors of lectures over 4 credits, sorted** → 3 tables (Lecture, gives, Professor), 2 join conditions, one filter, `order by`.
 7. **5-letter names starting with S** → `'S____'`: S plus exactly four `_`.
-8. **Names in both tables** → `intersect` (§5).
+8. **Names in both tables** → `intersect` ([[#5. Set operations|§5]]).
 9. **All names in one column** → `union` (no duplicates) / `union all` (with duplicates).
 10. **Students with their lecture count, including zero** → left outer join + `count` + `group by` (§4.3).
 
 ## ✅ The "Can I…?" list, decoded
-select-from-where, joins, aliases → §2, §4 · `distinct` → §2.1 · `between`, `like`, quotes → §2.2 · three-valued logic → §3 · `join … on`, outer joins → §4.3 · set operations → §5 · `order by` → §6 · `create table`, types, `insert` → §7.
+select-from-where, joins, aliases → [[#2. select – from – where|§2]], [[#4. Several tables and joins|§4]] · `distinct` → §2.1 · `between`, `like`, quotes → §2.2 · three-valued logic → [[#3. NULL and three-valued logic|§3]] · `join … on`, outer joins → §4.3 · set operations → [[#5. Set operations|§5]] · `order by` → §6 · `create table`, types, `insert` → [[#7. DDL creating tables, types, inserting|§7]].
 
 ---
 

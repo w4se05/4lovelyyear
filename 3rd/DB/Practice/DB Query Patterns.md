@@ -1,8 +1,12 @@
 ---
+title: 'Pattern book: every query type in relational algebra, tuple calculus and SQL, plus the traps'
 course: Databases
 type: practice
-title: Pattern book: every query type in relational algebra, tuple calculus and SQL, plus the traps
-tags: [db, practice, patterns]
+up: "[[00 DB Plan]]"
+tags:
+  - db
+  - practice
+  - patterns
 ---
 
 # DB Query Patterns

@@ -1,15 +1,25 @@
 ---
+title: Relational Tuple Calculus (explained from zero)
+aliases:
+  - DB 03 Clueless
 course: Databases
+code: DB 03
+type: clueless
 companion-to: "[[DB 03 Relational Tuple Calculus]]"
-assumes: "DB 01–02, original and Clueless versions"
-tags: [db, clueless]
+assumes: DB 01–02, original and Clueless versions
+up: "[[00 DB Plan]]"
+prev: "[[DB 02 Relational Model and Relational Algebra - Clueless]]"
+next: "[[DB 04 SQL Basics - Clueless]]"
+tags:
+  - db
+  - clueless
 ---
 
 # DB 03 — Relational Tuple Calculus, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 03 Relational Tuple Calculus]] · **Assumes you know:** DB 01–02 (tables as relations, tuples, the university schema, sets, $\land$ $\lor$ $\lnot$, vacuous truth).
-> 1. Read **§0** first: this lecture is written in **logic**. The few logic tools it uses are explained there with everyday sentences.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: this lecture is written in **logic**. The few logic tools it uses are explained there with everyday sentences.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown symbol? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -35,7 +45,7 @@ tags: [db, clueless]
 | F | F | T | F | F | T |
 
 - **$\lor$ is the inclusive "or"**: true if at least one side is true (both is fine).
-- **$P \Rightarrow Q$ ("if $P$, then $Q$")** is only **false** when $P$ is true and $Q$ is false. Picture a promise: "**If** it rains, **then** I'll bring an umbrella." You only broke the promise if it rained and you had no umbrella. If it didn't rain, the promise holds whatever you did. That's why the last two rows are true; it's the vacuous truth of DB 02 §0.4 again.
+- **$P \Rightarrow Q$ ("if $P$, then $Q$")** is only **false** when $P$ is true and $Q$ is false. Picture a promise: "**If** it rains, **then** I'll bring an umbrella." You only broke the promise if it rained and you had no umbrella. If it didn't rain, the promise holds whatever you did. That's why the last two rows are true; it's the vacuous truth of DB 02 [[#0.4 Bound and free variables|§0.4]] again.
 
 ### 0.3 Quantifiers: "there is" and "for all"
 - $\exists$ ("**there exists**", a mirrored E): $\exists x \in R\,(P(x))$ = "**there is at least one** row $x$ in $R$ for which $P$ holds". Example: "there is a student in this room who speaks Spanish".
@@ -55,7 +65,7 @@ tags: [db, clueless]
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** **relational calculus** is the **declarative** way of asking (DB 01 §4): you describe **what the result rows look like** with a logical condition, not which operators to run. It's written in **first-order predicate logic** (the standard logic of mathematics: statements with "and/or/not", "there is", "for all"). It's the **theory behind SQL**.
+- **Big picture:** **relational calculus** is the **declarative** way of asking ([[DB 01 Introduction#4. Declarative vs. imperative queries|DB 01 §4]]): you describe **what the result rows look like** with a logical condition, not which operators to run. It's written in **first-order predicate logic** (the standard logic of mathematics: statements with "and/or/not", "there is", "for all"). It's the **theory behind SQL**.
   There are two versions: **tuple calculus**, where variables stand for **whole rows** (this note), and **domain calculus**, where variables stand for **single values** (not in this course).
   The core skills: express "at least one" with **$\exists$** (that's how joins look here), express "all" with **$\forall$** (that's division, DB 02 §3.8), and rewrite **$\forall$ as $\lnot\exists\lnot$**, because SQL has no "for all", only "exists" (DB 06).
 - **Exam focus:** writing queries for the university tables; the rewrite rules; **safety**; and which languages are equally powerful.
@@ -84,7 +94,7 @@ Like building sentences from words:
 - Join two formulas with and ($\land$), or ($\lor$), if-then ($\Rightarrow$): still a formula.
 - Put a quantifier in front ($\exists t \in R\,(P)$ or $\forall t \in R\,(P)$): still a formula.
 
-**Quantifiers bind variables** (§0.4). In a finished query, only the result variable stays free.
+**Quantifiers bind variables** ([[#0.4 Bound and free variables|§0.4]]). In a finished query, only the result variable stays free.
 
 **The two slide examples, decoded:**
 - $\{ p \mid p \in \text{Professor} \land p.\text{RoomNr} = 201 \}$ = "all rows $p$ that are professors **and** whose room is 201".
@@ -106,7 +116,7 @@ Rules for rewriting a condition into another one that **means the same** ($\equi
 | $\exists t \in R\,(P(t)) \equiv \lnot(\forall t \in R\,(\lnot P(t)))$ | "**Someone** speaks Spanish" = "it's **not** true that **everyone** does **not** speak Spanish" |
 | $\lnot(P \lor Q) \equiv \lnot P \land \lnot Q$ (De Morgan) | "It's **not** (raining **or** snowing)" = "it's **not** raining **and** it's **not** snowing" |
 | $\lnot(P \land Q) \equiv \lnot P \lor \lnot Q$ (De Morgan) | "**Not** (rich **and** famous)" = "**not** rich, **or** **not** famous (or both)" |
-| $P \Rightarrow Q \equiv \lnot P \lor Q$ | "**If** it rains, **then** umbrella" = "it does**n't** rain, **or** there's an umbrella". Check with §0.2: both are false only when it rains without an umbrella |
+| $P \Rightarrow Q \equiv \lnot P \lor Q$ | "**If** it rains, **then** umbrella" = "it does**n't** rain, **or** there's an umbrella". Check with [[#0.2 Truth tables when is a combined sentence true?\|§0.2]]: both are false only when it rains without an umbrella |
 
 **De Morgan** is the name of the mathematician the two "not" rules are named after. $P$ and $Q$ can be any formulas, however long.
 
@@ -122,7 +132,7 @@ Rules for rewriting a condition into another one that **means the same** ($\equi
 4. De Morgan on "**not** (not 4 credits **or** attended)" gives "4 credits **and not** attended".
 5. Result: "**There is no** lecture with 4 credits that $s$ does **not** attend." The condition "Credits = 4" has moved into the outer "there is no".
 
-**Why $\Rightarrow$ and not $\land$?** "For every lecture: it has 4 credits **and** $s$ attends it" demands that **every lecture in the whole table** has 4 credits, which is false as soon as one 5-credit lecture exists, so nobody qualifies. "For every lecture: **if** it has 4 credits **then** $s$ attends it" is automatically true for all the other lectures (false "if" → true promise, §0.2), so it only really checks the 4-credit ones.
+**Why $\Rightarrow$ and not $\land$?** "For every lecture: it has 4 credits **and** $s$ attends it" demands that **every lecture in the whole table** has 4 credits, which is false as soon as one 5-credit lecture exists, so nobody qualifies. "For every lecture: **if** it has 4 credits **then** $s$ attends it" is automatically true for all the other lectures (false "if" → true promise, [[#0.2 Truth tables when is a combined sentence true?|§0.2]]), so it only really checks the 4-credit ones.
 
 ---
 
@@ -141,7 +151,7 @@ Rules for rewriting a condition into another one that **means the same** ($\equi
 ---
 
 ## 4. The worked sheets, decoded
-The schema is the university schema from DB 02 §1.2.
+The schema is the university schema from [[DB 02 Relational Model and Relational Algebra#1.2 Keys|DB 02 §1.2]].
 
 **Sheet 4, ex. 2:**
 - **a) Name of student 4711:** "the names of rows $s$ that are students and have MatrNr 4711". A single table, no quantifier needed.
@@ -151,30 +161,30 @@ The schema is the university schema from DB 02 §1.2.
 **Sheet 5, ex. 1:**
 - **a) Passed "databases" with 2.0 or better:** there is an exam of $s$ with grade ≤ 2.0, and inside it, that exam's lecture has the title 'databases'. (German grades: lower = better.)
 - **b) Names that are both a professor's and a student's:** "professor names $p$.PName for which **there is** a student with the same name". Returning $p$.PName is enough, since it's equal to the student's name anyway.
-- **c) Students attending all lectures:** first with $\forall$, then rewritten with $\lnot\exists\lnot$ exactly like worked rewrite 1 in §2.
+- **c) Students attending all lectures:** first with $\forall$, then rewritten with $\lnot\exists\lnot$ exactly like worked rewrite 1 in [[#2. Transformation rules|§2]].
 
 **The recipe box, explained:**
 1. Start with the result variable tied to its table: $\{ s.\text{SName} \mid s \in \text{Student} \land \dots \}$.
 2. For every other table you need, add "**there is** a row $x$ in that table such that (its ID matches the previous one **and** …)", nested one inside the other along the shared columns.
 3. Fixed values (like 'databases' or 6) go **inside** the $\exists$ of the table they belong to.
-4. "**all** X" → $\forall x \in X\,(\dots)$; "all X **with property p**" → $\forall x \in X\,(p \Rightarrow \dots)$ (because of the $\Rightarrow$-vs-$\land$ lesson in §2).
+4. "**all** X" → $\forall x \in X\,(\dots)$; "all X **with property p**" → $\forall x \in X\,(p \Rightarrow \dots)$ (because of the $\Rightarrow$-vs-$\land$ lesson in [[#2. Transformation rules|§2]]).
 5. "**no** / **never**" → $\lnot\exists$ ("there is no …").
 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **$\{ t \mid P(t) \}$ and free variables** → §0.1, §0.4.
-2. **The three kinds of rules** → the table in §2.
-3. **"Everything that's not a professor"** → unsafe, infinite (§3).
-4. **Titles of Prof. Hahm's lectures** → result variable $l$ in Lecture; there is a gives row for $l$; inside it, there is a professor with that ProfID and name Hahm. Same stepping-stone shape as Schmitt's example in §1.3.
+1. **$\{ t \mid P(t) \}$ and free variables** → [[#0.1 "The set of all … such that …"|§0.1]], [[#0.4 Bound and free variables|§0.4]].
+2. **The three kinds of rules** → the table in [[#2. Transformation rules|§2]].
+3. **"Everything that's not a professor"** → unsafe, infinite ([[#3. Safety and expressive power|§3]]).
+4. **Titles of Prof. Hahm's lectures** → result variable $l$ in Lecture; there is a gives row for $l$; inside it, there is a professor with that ProfID and name Hahm. Same stepping-stone shape as Schmitt's example in [[#1.3 Formulas building bigger conditions|§1.3]].
 5. **Students attending no lecture** → "students for which there is **no** attends row with their number" ($\lnot\exists$).
 6. **Professors giving all lectures whose title begins with "data"** → "for every lecture: **if** its title begins with 'data', **then** there's a gives row linking it to $p$"; rewritten like worked rewrite 2: "there's **no** 'data…' lecture that $p$ does **not** give".
-7. **$\Rightarrow$ vs. $\land$ inside $\forall$** → the end of §2.
-8. **Equally powerful languages** → §3.
-9. **The hard one, two "for all" levels:** "for every attends row **of this student** (if it's $s$'s), and for every professor giving **that** lecture (if it's that lecture), there is an exam of $s$ with that professor". Each "of this …" restriction becomes an "if … then" ($\Rightarrow$), exactly like the 4-credit filter in §2.
+7. **$\Rightarrow$ vs. $\land$ inside $\forall$** → the end of [[#2. Transformation rules|§2]].
+8. **Equally powerful languages** → [[#3. Safety and expressive power|§3]].
+9. **The hard one, two "for all" levels:** "for every attends row **of this student** (if it's $s$'s), and for every professor giving **that** lecture (if it's that lecture), there is an exam of $s$ with that professor". Each "of this …" restriction becomes an "if … then" ($\Rightarrow$), exactly like the 4-credit filter in [[#2. Transformation rules|§2]].
 
 ## ✅ The "Can I…?" list, decoded
-Atoms, formulas, free/bound → §0.4, §1 · "at least one" with nested $\exists$ → §1.3, §4 · "all" with $\forall$ and $\Rightarrow$ → §2 · rewriting → §2 · safety and expressive power → §3.
+Atoms, formulas, free/bound → [[#0.4 Bound and free variables|§0.4]], [[#1. Syntax ("syntax" = the rules for what may be written)|§1]] · "at least one" with nested $\exists$ → [[#1.3 Formulas building bigger conditions|§1.3]], [[#4. The worked sheets, decoded|§4]] · "all" with $\forall$ and $\Rightarrow$ → [[#2. Transformation rules|§2]] · rewriting → [[#2. Transformation rules|§2]] · safety and expressive power → [[#3. Safety and expressive power|§3]].
 
 ---
 

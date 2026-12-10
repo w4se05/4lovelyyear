@@ -1,7 +1,16 @@
 ---
+title: Basics (flashcards)
+aliases:
+  - CN-01 cards
 course: Computer Networks
+type: cards
 source: "[[CN 01 Basics]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/01-basics
 
 # CN-01 Basics — Cards (script 02)

@@ -1,15 +1,25 @@
 ---
+title: Memory Management (explained from zero)
+aliases:
+  - OS 05 Clueless
 course: Operating Systems
+code: OS 05
+type: clueless
 companion-to: "[[OS 05 Memory Management]]"
-assumes: "OS 01–04, original and Clueless versions"
-tags: [os, clueless]
+assumes: OS 01–04, original and Clueless versions
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 04 HDD, SSD and RAID - Clueless]]"
+next: "[[OS 06 File Systems - Clueless]]"
+tags:
+  - os
+  - clueless
 ---
 
 # OS 05 — Memory Management, explained from zero
 
 > [!abstract] How to use this note
-> **Companion to:** [[OS 05 Memory Management]] · **Assumes you know:** OS 01–04 (main memory, addresses and $2^n$, address lines, kernel/user mode, swapping, cache, dirty bits, hex from OS 03 §0.2 and the CompNet notes if you've read them).
-> 1. Read **§0** first: hex numbers and powers of two, quickly, because this lecture is full of calculations.
+> **Companion to:** [[OS 05 Memory Management]] · **Assumes you know:** OS 01–04 (main memory, addresses and $2^n$, address lines, kernel/user mode, swapping, cache, dirty bits, hex from OS 03 [[#0.2 Powers of two you'll keep using|§0.2]] and the CompNet notes if you've read them).
+> 1. Read **[[#0. Tools for the calculations|§0]]** first: hex numbers and powers of two, quickly, because this lecture is full of calculations.
 > 2. Then go section by section; the numbers match the original. Every worked example is redone step by step.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -81,7 +91,7 @@ tags: [os, clueless]
 ### 1.3 The buddy method (Donald Knuth)
 **The rules:**
 1. At the start, **one block = all of memory**.
-2. Round each request **up to a power of two** (§0.3) and look for a free block of exactly that size.
+2. Round each request **up to a power of two** ([[#0.3 Rounding up to a power of two|§0.3]]) and look for a free block of exactly that size.
 3. None? Take a free block **twice as big** and **cut it in half**; the two halves are **buddies** (twins born from the same cut). Use the **left** half. If there's no block twice as big, try 4× as big, and so on, cutting repeatedly.
 4. When a block is freed: if **its buddy** is also free, **merge** them back into the bigger block, and repeat upwards. **Only blocks that came from the same cut** may merge.
 - **Drawback:** **both** kinds of fragmentation: rounding up wastes space inside blocks (internal), and free blocks that aren't buddies can't merge (external).
@@ -119,11 +129,11 @@ tags: [os, clueless]
 - MS-DOS ran in real mode; Windows 3.1 and later only use protected mode.
 
 **Real-mode addresses: segment and offset.**
-- Memory is seen as **segments** of 64 KB. An address is given as two 16-bit numbers: a **segment** (which area) and an **offset** (the distance from the area's start). They sit in two registers (OS 03 §5.4).
+- Memory is seen as **segments** of 64 KB. An address is given as two 16-bit numbers: a **segment** (which area) and an **offset** (the distance from the area's start). They sit in two registers ([[OS 03 Computer Architecture, IO and Storage#5.4 Registers, cache and main memory|OS 03 §5.4]]).
 $$\text{physical address} = \text{segment} \times 16 + \text{offset}$$
 - Why ×16? Two 16-bit numbers must produce a **20-bit** address (for 1 MB); shifting the segment one hex place to the left (×16) and adding the offset does that.
 - **Segment registers** of the 8086: **CS** (where the **c**ode is), **DS** (**d**ata), **SS** (**s**tack), **ES** (**e**xtra); from the 80386 also **FS** and **GS**. They organise memory but **protect nothing**.
-- **Example:** segment `0x1234`, offset `0x0010`: `0x1234` × 16 = `0x12340` (append a 0, §0.1); + `0x0010` = **`0x12350`**. In decimal: 1000 × 16 + 500 = **16 500**.
+- **Example:** segment `0x1234`, offset `0x0010`: `0x1234` × 16 = `0x12340` (append a 0, [[#0.1 Hexadecimal in one minute|§0.1]]); + `0x0010` = **`0x12350`**. In decimal: 1000 × 16 + 500 = **16 500**.
 
 ---
 
@@ -157,7 +167,7 @@ $$\text{physical address} = \text{segment} \times 16 + \text{offset}$$
 ### 4.1 How the MMU translates
 1. The CPU produces a virtual address. The MMU takes its **page number** and looks it up in the page table.
 2. If the page is **in RAM**, the entry gives the **physical page (frame) number**. The MMU writes it **in front of the unchanged offset** → the physical address. (Writing bit rows one after the other is called **concatenation**, written $\Vert$.)
-3. If the page is **not in RAM** → a **page fault** (§4.5).
+3. If the page is **not in RAM** → a **page fault** ([[#4.5 Page fault|§4.5]]).
 - **PTBR** (*Page-Table Base Register*) holds **where the current process's page table starts** in memory; **PTLR** (*Page-Table Length Register*) holds **how long** it is. With these two, the MMU can find the right table.
 
 **The single-level example (sheet 5, ex. 4.16), decoded:**
@@ -174,10 +184,10 @@ $$\text{page-table size} = \frac{\text{virtual address space}}{\text{page size}}
 ### 4.3 What's in a page-table entry
 - **Present bit:** is the page **in RAM** right now (1) or on disk (0)?
 - **Dirty (modified) bit:** has it been **changed** since it was loaded? (Then it must be written to disk before eviction; like the cache dirty bit of OS 03.)
-- **Reference bit:** has it been **used** recently, **reading included**? (Used by the Clock strategy, §5.)
+- **Reference bit:** has it been **used** recently, **reading included**? (Used by the Clock strategy, [[#5. Hits, misses and page replacement|§5]].)
 - **Read/write bit:** may user-mode code write to it, or only read?
 - **User/supervisor bit:** may user-mode code access it at all, or only the kernel?
-- **Write-through bit / cache-disable bit:** cache rules for this page (OS 03 §5.3).
+- **Write-through bit / cache-disable bit:** cache rules for this page ([[OS 03 Computer Architecture, IO and Storage#5.3 Cache write policies|OS 03 §5.3]]).
 - **Physical page address:** the frame number that gets glued to the offset.
 
 ### 4.4 Multi-level paging
@@ -185,7 +195,7 @@ $$\text{page-table size} = \frac{\text{virtual address space}}{\text{page size}}
 - **Picture a library:** the first part of the address picks a **floor** (level 1), the next part a **shelf** on that floor (level 2), the last part the **page** in the book (offset). You only build shelves for floors that are in use.
 - **IA32** (32-bit x86): 2 levels, the 32 bits split **10 + 10 + 12**. **AMD64** (64-bit x86): 4 levels on a 48-bit address, **9 + 9 + 9 + 9 + 12**. Other rows of the table are variants (PAE lets a 32-bit OS use more than 4 GB of RAM in total, but each process still gets at most 4 GB).
 
-**The 10/10/12 example, decoded:** `0x00403004` in bits (§0.1) is `0000000001 0000000011 000000000100`:
+**The 10/10/12 example, decoded:** `0x00403004` in bits ([[#0.1 Hexadecimal in one minute|§0.1]]) is `0000000001 0000000011 000000000100`:
 - top 10 bits `0000000001` = **1** → entry 1 of the first-level table (the **page directory**) points to a second-level table;
 - next 10 bits `0000000011` = **3** → entry 3 of that table gives the physical page;
 - last 12 bits = **4** → byte 4 inside the 4 KB page.
@@ -196,7 +206,7 @@ A **page fault** happens when a process uses a page that **isn't in RAM** (prese
 1. The process accesses a page that isn't in RAM.
 2. The **MMU raises a page-fault exception** (an "alarm" generated by the CPU itself); the CPU switches to **kernel mode** and runs the kernel's **page-fault handler**.
 3. The OS **finds the page** in the swap area on disk (via controller and driver).
-4. It **copies the page into a free frame** in RAM (if none is free, it first evicts a page, §5).
+4. It **copies the page into a free frame** in RAM (if none is free, it first evicts a page, [[#5. Hits, misses and page replacement|§5]]).
 5. It **updates the page table** (frame number, present bit = 1).
 6. It **gives control back** to the process, which **repeats** the instruction that failed, and this time it works.
 
@@ -248,7 +258,7 @@ $$\text{hit rate} = \frac{\text{hits}}{\text{requests}}, \qquad \text{miss rate}
 ---
 
 ## ✍️ The practice questions, decoded
-**1–24** are the material above: 1–4 → §1 · 5–8 → §2–3 · 9–13 → §4 · 14–16 → §4.5 · 17 (true/false): (a) false: no protection; (b) true: each process sees its own address space as if it had the whole memory; (c) true; (d) false; (e) true; (f) false: long pages waste more; (g) true; (h) true; (i) true · 18 → §1.2 · 19 → buddy trace step 8 · 20: `0x2000` × 16 = `0x20000`; + `0x0100` = `0x20100` · 21–23 → §5 · 24 → §4.2.
+**1–24** are the material above: 1–4 → [[#1. Memory management and the three classic methods|§1]] · 5–8 → [[#2. Accessing memory real mode|§2–3]] · 9–13 → [[#4. Paging|§4]] · 14–16 → [[#4.5 Page fault|§4.5]] · 17 (true/false): (a) false: no protection; (b) true: each process sees its own address space as if it had the whole memory; (c) true; (d) false; (e) true; (f) false: long pages waste more; (g) true; (h) true; (i) true · 18 → [[#1.2 Dynamic partitioning|§1.2]] · 19 → buddy trace step 8 · 20: `0x2000` × 16 = `0x20000`; + `0x0100` = `0x20100` · 21–23 → [[#5. Hits, misses and page replacement|§5]] · 24 → [[#4.2 Page size and page-table size|§4.2]].
 - **11:** 64-bit systems: in practice limited by the **address lines**: today's CPUs have 48 → $2^{48}$ addresses.
 
 **25–29: the shell tasks.**
@@ -260,7 +270,7 @@ $$\text{hit rate} = \frac{\text{hits}}{\text{requests}}, \qquad \text{miss rate}
 - **29: environment variables** (named values the shell keeps, which programs can read): `export VAR1=Testvariable` creates one; `printenv VAR1` or `echo $VAR1` prints it (`$` = "the value of"); `unset VAR1` deletes it.
 
 ## ✅ The "Can I…?" list, decoded
-Fragmentation types → §1 · static and dynamic partitioning → §1.1–1.2 · fit strategies → §1.2 · buddy traces → §1.3 · real mode → §2 · the four demands, protected mode, virtual memory, MMU → §3 · paging, translation, table size → §4–4.2 · entry bits, PTBR/PTLR, 10/10/12 → §4.1–4.4 · page fault, SIGSEGV, kernelspace/userspace → §4.5 · replacement tables, Belady → §5.
+Fragmentation types → [[#1. Memory management and the three classic methods|§1]] · static and dynamic partitioning → [[#1.1 Static partitioning|§1.1–1.2]] · fit strategies → [[#1.2 Dynamic partitioning|§1.2]] · buddy traces → [[#1.3 The buddy method (Donald Knuth)|§1.3]] · real mode → [[#2. Accessing memory real mode|§2]] · the four demands, protected mode, virtual memory, MMU → [[#3. What memory management must provide → protected mode|§3]] · paging, translation, table size → [[#4. Paging|§4–4.2]] · entry bits, PTBR/PTLR, 10/10/12 → [[#4.1 How the MMU translates|§4.1–4.4]] · page fault, SIGSEGV, kernelspace/userspace → [[#4.5 Page fault|§4.5]] · replacement tables, Belady → [[#5. Hits, misses and page replacement|§5]].
 
 ---
 

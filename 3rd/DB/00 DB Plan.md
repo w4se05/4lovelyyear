@@ -1,7 +1,14 @@
 ---
-tags: [study-plan, databases]
-course: "Databases (WS2627) — Prof. Klingemann"
+title: Databases study plan
+course: Databases
+type: plan
+lecturer: Prof. Klingemann
+semester: WS2627
 updated: 2026-11-27
+up: "[[00 Start Here]]"
+tags:
+  - study-plan
+  - databases
 ---
 
 # 🗄️ Databases — Study Plan (target 1.0)
@@ -9,9 +16,14 @@ updated: 2026-11-27
 > [!abstract] Exam facts
 > - **Written exam, 120 min** (module handbook B.Sc. Informatik). Allowed aids, exam date and old exams: **not announced** → ask Prof. Klingemann after a lecture (also: *"Are there sample exam questions?"*).
 > - Two lectures per week (Mondays 11:45, room 4-8, + second slot). The slides are **cumulative**: always study from the newest file ("Relational Model", "SQL 1 - N").
-> - Taught so far: introduction · relational model · relational algebra · tuple calculus · SQL 1–8 (now one file, `db2627_sql.pdf`) · **Database Design 1–2: ER model** (4 Dec). **Still to come** (module handbook): mapping ER → relations · normalization · SQL programming (functions, procedures, triggers) · transactions · user administration.
+> - Taught so far: introduction · relational model · relational algebra · tuple calculus · SQL 1–8 (now one file, [db2627_sql.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Databases/Lect/db2627_sql.pdf)) · **Database Design 1–2: ER model** (4 Dec). **Still to come** (module handbook): mapping ER → relations · normalization · SQL programming (functions, procedures, triggers) · transactions · user administration.
 > - Practice tool: **HSQLDB** (`WS2627/Databases/runHSQLDB.sh`, [hsqldb.org](https://hsqldb.org)). The exam is on **paper** → always write first, run second.
 > - Back to [[00 Start Here]] · [[Master Calendar]]
+
+## 📊 Dashboard
+Every note, practice page and card deck of this course. Set `status` in a note's properties (to-learn, learning, review, solid) and it shows here.
+
+![[Study Dashboard.base#DB]]
 
 ## 🗺️ Course mind map
 ```mermaid
@@ -76,7 +88,7 @@ mindmap
 - [ ] **21–27 Dec:** [[DB Query Patterns]] mini-marathon on paper + add your own traps
 - [ ] **4–10 Jan:** sheet 6
 - [ ] **11–17 Jan:** sheet 7 (`all`, recursion, query equivalence)
-- [ ] **18–24 Jan:** sheet 8 (best per group, views, generalization) + draw the restaurant ER diagram from memory ([[DB 07 ER Model and Conceptual Design|DB 07]] §8)
+- [ ] **18–24 Jan:** sheet 8 (best per group, views, generalization) + draw the restaurant ER diagram from memory ([[DB 07 ER Model and Conceptual Design#8. Worked example restaurants|DB 07 §8]])
 - [ ] Ask Prof. Klingemann: allowed aids? exam date? old exam or sample questions?
 
 **Phase B, build-up (25 Jan until E−14)**
@@ -93,13 +105,13 @@ mindmap
 **Mock recipe (120 min, paper):** evaluate 2 RA expressions on given relations (15') · 3 RA queries (20') · 2 tuple-calculus queries (15') · 6 SQL queries incl. one "for all", one GROUP BY/HAVING, one `all`/`exists`, one recursion (45') · 1 equivalence/NULL reasoning question (10') · new topics: ER → tables, normalization, transactions (15').
 
 ## ⭐ Gold examples — master these closed-book
-1. **Evaluate RA expressions** on the small relations R, S, T of sheets 2–3 (projection removes duplicates!) → [[DB 02 Relational Model and Relational Algebra]] §4
-2. **Division** — "students who attend all lectures": RA formula → tuple calculus with ∀ → SQL double `not exists` → SQL counting · [[DB 02 Relational Model and Relational Algebra]] §3.8 · [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §1
+1. **Evaluate RA expressions** on the small relations R, S, T of sheets 2–3 (projection removes duplicates!) → [[DB 02 Relational Model and Relational Algebra#4. Worked sheets|DB 02 §4]]
+2. **Division** — "students who attend all lectures": RA formula → tuple calculus with ∀ → SQL double `not exists` → SQL counting · [[DB 02 Relational Model and Relational Algebra]] §3.8 · [[DB 06 SQL Quantifiers, Recursion, Modification and Views#1. "For all" queries|DB 06 §1]]
 3. **GROUP BY / HAVING ranking** (professors by average grade, passed exams only) → [[DB 05 SQL Subqueries, Aggregation and Grouping]] §4 (sheet 5, 2d–e)
 4. **Query equivalence with `all`, `max` and empty relations** → [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §6 (method: test empty, one tuple, ties)
 5. **Median via correlated counting** → [[DB 05 SQL Subqueries, Aggregation and Grouping]] §4 (sheet 6, 1g)
 6. **Recursion** ("lecture-connected") → [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] §6 (sheet 7, 1c)
-7. **Tuple calculus with nested ∃** (students of Prof. Schmitt) → [[DB 03 Relational Tuple Calculus]] §1.3
+7. **Tuple calculus with nested ∃** (students of Prof. Schmitt) → [[DB 03 Relational Tuple Calculus#1.3 Formulas|DB 03 §1.3]]
 
 ## 🧠 How to practise SQL so it sticks
 1. Read the task, write the query **on paper** (as in the exam).

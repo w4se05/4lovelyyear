@@ -1,7 +1,16 @@
 ---
+title: Probability (flashcards)
+aliases:
+  - ST-P1 cards
 course: Statistics
+type: cards
 source: "[[ST 01 Probability Models, Counting and Bayes]] · [[ST 02 Random Variables and Distributions]] · [[ST 03 Expectation, Limit Theorems and Monte Carlo]]"
+up: "[[00 Statistics Plan]]"
+tags:
+  - st
+  - cards
 ---
+
 #flashcards/stats/p1-probability
 
 # ST-P1 Probability — Cards (Lecture Notes Part I)
@@ -100,15 +109,15 @@ R: make a simulation reproducible?::set.seed(123) before simulating.
 
 ✍️ Test: prevalence 1 %, sensitivity 99 %, false-positive rate 5 %. $P(\text{sick} \mid \text{positive})$? Solve with Bayes, then check by simulation in R, and interpret.
 ?
-✍️ your answer — then check [[ST 01 Probability Models, Counting and Bayes]] §3 (medical test)
+✍️ your answer — then check [[ST 01 Probability Models, Counting and Bayes#3. Conditional probability, total probability and Bayes|ST 01 §3]] (medical test)
 
 ✍️ Mock exam Q1: $P(X \geq 50)$ exactly, via CLT, and by simulation. Why do the three numbers differ?
 ?
-✍️ your answer — then check [[ST 03 Expectation, Limit Theorems and Monte Carlo]] §6 (mock Q1) and the mock exam Rmd
+✍️ your answer — then check [[ST 03 Expectation, Limit Theorems and Monte Carlo#6. The Central Limit Theorem|ST 03 §6]] (mock Q1) and the mock exam Rmd
 
 ✍️ Poisson vs. Binomial vs. Geometric vs. Exponential: when do you use which? One CS example each.
 ?
-✍️ your answer — then check [[ST 02 Random Variables and Distributions]] §3.1 (which distribution when)
+✍️ your answer — then check [[ST 02 Random Variables and Distributions#3.1 Which distribution when?|ST 02 §3.1]] (which distribution when)
 
 ✍️ Explain the CLT in 3 sentences to a friend, and why it matters for statistics.
 ?
@@ -116,4 +125,4 @@ R: make a simulation reproducible?::set.seed(123) before simulating.
 
 ✍️ Write the 5-line Monte Carlo recipe in R for any probability (as in the R cookbook, §3).
 ?
-✍️ your answer — then check [[ST R Cookbook]] §3 and [[ST 01 Probability Models, Counting and Bayes]] §5
+✍️ your answer — then check [[ST R Cookbook#3. Simulation patterns|ST R Cookbook §3]] and [[ST 01 Probability Models, Counting and Bayes#5. Probabilities by simulation the recipe|ST 01 §5]]

@@ -1,15 +1,25 @@
 ---
+title: SQL Quantifiers, Recursion, Modification and Views (explained from zero)
+aliases:
+  - DB 06 Clueless
 course: Databases
+code: DB 06
+type: clueless
 companion-to: "[[DB 06 SQL Quantifiers, Recursion, Modification and Views]]"
-assumes: "DB 01–05, original and Clueless versions"
-tags: [db, clueless]
+assumes: DB 01–05, original and Clueless versions
+up: "[[00 DB Plan]]"
+prev: "[[DB 05 SQL Subqueries, Aggregation and Grouping - Clueless]]"
+next: "[[DB 07 ER Model and Conceptual Design - Clueless]]"
+tags:
+  - db
+  - clueless
 ---
 
 # DB 06 — SQL "For All", Recursion, Modification and Views, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 06 SQL Quantifiers, Recursion, Modification and Views]] · **Assumes you know:** DB 01–05 (the university tables, tuple calculus with $\forall = \lnot\exists\lnot$, `exists`, `all`, grouping, `having`, NULL).
-> 1. Read **§0** first: a few new words (chains, keys pointing to other tables, "equivalent" queries).
+> 1. Read **[[#0. New ideas for this lecture|§0]]** first: a few new words (chains, keys pointing to other tables, "equivalent" queries).
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -25,7 +35,7 @@ tags: [db, clueless]
 - The **transitive closure** = **all** the direct **and** indirect connections, however long the chain. (Like "all your ancestors": parents, grandparents, great-grandparents… not just your parents.)
 
 ### 0.2 Foreign keys
-- A **foreign key** is a column whose values must match the **key of another table** (the "referential integrity" of DB 01 §6). In attends, MatrNr is a foreign key to Student: every MatrNr in attends must belong to an existing student.
+- A **foreign key** is a column whose values must match the **key of another table** (the "referential integrity" of [[DB 01 Introduction#6. Data integrity|DB 01 §6]]). In attends, MatrNr is a foreign key to Student: every MatrNr in attends must belong to an existing student.
 - In SQL it's written `references OtherTable(Column)`; a table's own key is declared with `primary key`.
 
 ### 0.3 Equivalent queries and counter-examples
@@ -38,10 +48,10 @@ tags: [db, clueless]
 ---
 
 ## The two opening boxes, decoded
-- **"For all" in SQL** (§1): SQL has `exists` but **no "for all"**. So you use the tuple-calculus rule from DB 03, $\forall = \lnot\exists\lnot$ ("everyone did X" = "nobody didn't do X"), which becomes a **double `not exists`**. Or you **count**: "attends as many lectures as there are lectures in total".
-- **Recursion** (§2): for a chain of **unknown length** (prerequisites of prerequisites of…), a fixed number of self-joins isn't enough; you need **`with recursive`**.
-- **Modification** (§3): `insert`, `delete`, `update`, which always work in **two steps**: first find all rows to change, then change them.
-- **Views** (§4): **saved queries** with a name, which then behave like **virtual tables**. Used for structure, privacy, data independence and generalization. Only simple views can be changed through.
+- **"For all" in SQL** ([[#1. "For all" queries|§1]]): SQL has `exists` but **no "for all"**. So you use the tuple-calculus rule from DB 03, $\forall = \lnot\exists\lnot$ ("everyone did X" = "nobody didn't do X"), which becomes a **double `not exists`**. Or you **count**: "attends as many lectures as there are lectures in total".
+- **Recursion** ([[#2. Self-joins and recursion|§2]]): for a chain of **unknown length** (prerequisites of prerequisites of…), a fixed number of self-joins isn't enough; you need **`with recursive`**.
+- **Modification** ([[#3. Modifying data (DML)|§3]]): `insert`, `delete`, `update`, which always work in **two steps**: first find all rows to change, then change them.
+- **Views** ([[#4. Views|§4]]): **saved queries** with a name, which then behave like **virtual tables**. Used for structure, privacy, data independence and generalization. Only simple views can be changed through.
 - **Exam focus:** "for all" both ways and when they differ; a recursive query; checking whether queries are equivalent; the two-step rule; views and when they're updatable.
 
 ---
@@ -54,7 +64,7 @@ tags: [db, clueless]
 ### 1.2 From $\forall$ to double `not exists`
 **The recipe:**
 1. Write the question in tuple calculus with $\forall$ (DB 03).
-2. Turn $\forall$ into $\lnot\exists\lnot$ (and, if there's a restriction, $P \Rightarrow Q$ into $\lnot P \lor Q$ and apply De Morgan, exactly as in DB 03 §2).
+2. Turn $\forall$ into $\lnot\exists\lnot$ (and, if there's a restriction, $P \Rightarrow Q$ into $\lnot P \lor Q$ and apply De Morgan, exactly as in [[DB 03 Relational Tuple Calculus#2. Transformation rules|DB 03 §2]]).
 3. Translate word by word: $\lnot\exists$ → `not exists (subquery)`, $\exists$ → `exists (subquery)`.
 
 **"Who attends all lectures?", decoded.** The sentence becomes: "students for whom **there is no** lecture **that they don't** attend". The SQL has three levels, like Russian dolls:
@@ -63,7 +73,7 @@ tags: [db, clueless]
 - **Inner:** `not exists (select … from attends a where a.LectNr = l.LectNr and a.MatrNr = s.MatrNr)` = "…there's no attends row linking this student to this lecture".
 - Together: "no lecture exists that this student lacks" = the student attends all.
 
-**"Who attends all lectures with 4 credits?"** Same shape, but the restriction `l.Credits = 4` goes into the **middle** level, next to the lecture it describes: "there is no **4-credit** lecture that the student doesn't attend". (Why the middle: that's where DB 03 §2's rewrite moved the condition.)
+**"Who attends all lectures with 4 credits?"** Same shape, but the restriction `l.Credits = 4` goes into the **middle** level, next to the lecture it describes: "there is no **4-credit** lecture that the student doesn't attend". (Why the middle: that's where [[DB 03 Relational Tuple Calculus#2. Transformation rules|DB 03 §2]]'s rewrite moved the condition.)
 
 ### 1.3 "For all" by counting
 - **Idea:** a student attends **all** lectures if the **number** of lectures they attend equals the **total number** of lectures.
@@ -80,7 +90,7 @@ tags: [db, clueless]
 ---
 
 ## 2. Self-joins and recursion
-Tables: Lecture(LectNr, Title, Credits) and prerequisite(predecessor, successor) (§0.1).
+Tables: Lecture(LectNr, Title, Credits) and prerequisite(predecessor, successor) ([[#0.1 Chains and the "transitive closure"|§0.1]]).
 
 **Level 1, direct prerequisites of "Programming 3":** join prerequisite with Lecture to find P3's number, then list its predecessors.
 
@@ -88,7 +98,7 @@ Tables: Lecture(LectNr, Title, Credits) and prerequisite(predecessor, successor)
 - with a subquery: "predecessors of anything that is a predecessor of P3";
 - or as a **self-join**: prerequisite joined with **itself** (two copies, `v1` and `v2`): `v1.successor = v2.predecessor` links two chain links end-to-start, and `v2.successor` must be P3.
 
-**The problem:** level $n$ needs $n - 1$ self-joins, and you must **know $n$ in advance**. "**All** prerequisites at any depth" (the transitive closure, §0.1) can't be written that way.
+**The problem:** level $n$ needs $n - 1$ self-joins, and you must **know $n$ in advance**. "**All** prerequisites at any depth" (the transitive closure, [[#0.1 Chains and the "transitive closure"|§0.1]]) can't be written that way.
 
 **The solution: a recursive query.**
 ```sql
@@ -118,7 +128,7 @@ select * from <temporary relation>
 | Command | Plain meaning |
 |---|---|
 | `insert into R values (…)` | add one row (values in column order); with `R(A1, A2)` only some columns, the rest become NULL or a default |
-| `insert into attends select …` | add **all rows produced by a query** (DB 04 §7.2) |
+| `insert into attends select …` | add **all rows produced by a query** ([[DB 04 SQL Basics#7.2 insert\|DB 04 §7.2]]) |
 | `delete from R where <condition>` | delete the rows meeting the condition. **Without `where`, every row is deleted!** |
 | `update R set <assignments> where <condition>` | change values in the matching rows. `update Professor set RoomNr = 121 where RoomNr = 123456` = move everyone in room 123456 to room 121 |
 
@@ -135,7 +145,7 @@ select * from <temporary relation>
 
 ## 4. Views
 - A **view** = a **saved query with a name**. It behaves like a table ("**virtual relation**"), but only its **definition** is stored; its content is computed fresh from the real tables (the **base relations**) whenever you use it.
-- `create view <name> [(<column names>)] as <query>`: square brackets = optional (DB 04 §0.2): you may name the view's columns yourself.
+- `create view <name> [(<column names>)] as <query>`: square brackets = optional (DB 04 [[#0.2 Foreign keys|§0.2]]): you may name the view's columns yourself.
 
 **The four uses:**
 
@@ -143,10 +153,10 @@ select * from <temporary relation>
 |---|---|
 | **Data privacy** | `ExamView` shows MatrNr, LectNr and ProfID of Examination **but not the Grade**. Give some users access only to the view: they see **which** exams happened, not the **grades** |
 | **Simplifying / structuring queries** | `StudProf` hides a long 5-table join (student, attends, lecture, gives, professor). Users then just write `select distinct Semester from StudProf where PName = 'Meier'` |
-| **Data independence** | users work with views; the real tables underneath can be reorganised and the views adjusted, so users notice nothing (DB 01 §3: **logical** data independence) |
-| **Generalization** | supertypes and subtypes (§0.4) as views, see below |
+| **Data independence** | users work with views; the real tables underneath can be reorganised and the views adjusted, so users notice nothing ([[DB 01 Introduction#3. Data independence and the three-level architecture\|DB 01 §3]]: **logical** data independence) |
+| **Generalization** | supertypes and subtypes ([[#0.4 Supertypes and subtypes\|§0.4]]) as views, see below |
 
-**Drawback:** you often **can't change data through a view** (see the end of §4).
+**Drawback:** you often **can't change data through a view** (see the end of [[#4. Views|§4]]).
 
 **Structuring a complex query with views, decoded:** "professors who give a lecture with above-average credits **and** have more than three assistants".
 - View 1 `AboveAverageCredit`: pairs (lecture, professor) for lectures with more credits than average.
@@ -181,7 +191,7 @@ It's a routine for writing any query on paper. In plain words:
 6. Must rows with equal values be **treated together**? → `group by`.
 7. Is each condition about **one row** (`where`) or a **whole group** (`having`)?
 8. Would a **subquery** help? Does it depend on the outer row (correlated)?
-9. Does the question say "**all**"? → double `not exists` or counting (§1).
+9. Does the question say "**all**"? → double `not exists` or counting ([[#1. "For all" queries|§1]]).
 10. Must the answer be **sorted**? → `order by`.
 
 ---
@@ -192,7 +202,7 @@ It's a routine for writing any query on paper. In plain words:
 - `like 'data%'` = title starting with "data" (DB 04 §2.2).
 - *Double not exists:* "there is no 'data…' lecture that this professor doesn't give". The restriction `l.Title like 'data%'` sits in the **middle** level (§1.2).
 - *Counting:* join Professor–gives–Lecture keeping only 'data…' lectures, group per professor, and compare the count with the total number of 'data…' lectures.
-- In the test data, Klingemann gives both "databases" and "data mining" → Klingemann. If **no** lecture started with "data", the `not exists` version would return **every** professor (vacuous truth, §1.3).
+- In the test data, Klingemann gives both "databases" and "data mining" → Klingemann. If **no** lecture started with "data", the `not exists` version would return **every** professor (vacuous truth, [[#1.3 "For all" by counting|§1.3]]).
 
 **Ex. 1b: students who passed **no** exam with a grade better than 3.0.**
 - "Better than 3.0" = a **smaller** number: Grade < 3.0 (and such a grade is automatically a pass).
@@ -207,9 +217,9 @@ It's a routine for writing any query on paper. In plain words:
 
 **Ex. 2: are Q1, Q2, Q3 equivalent?** (T(A, B): A is the key; no NULLs.)
 - **Q1** `B >= all (all B values)`: the maximum B, listed **once for every row that has it** (two rows with the max → it appears twice).
-- **Q2** `B > all (B of all **other** rows)`: a B **strictly bigger than every other row's B**. With a **tie** at the top, nobody is strictly bigger → **empty**. With a **single row**, "the other rows" is an empty list, and `> all (empty)` is **true** (DB 05 §1.1) → that row is returned.
+- **Q2** `B > all (B of all **other** rows)`: a B **strictly bigger than every other row's B**. With a **tie** at the top, nobody is strictly bigger → **empty**. With a **single row**, "the other rows" is an empty list, and `> all (empty)` is **true** ([[DB 05 SQL Subqueries, Aggregation and Grouping#1.1 Three kinds of subquery results|DB 05 §1.1]]) → that row is returned.
 - **Q3** `select max(B)`: always **exactly one** row: the maximum, or **NULL** if T is empty.
-- **No two are equivalent** (§0.3): a tie {(1,5), (2,5)} gives Q1 = {5, 5}, Q2 = empty, Q3 = {5}; an empty T gives Q1 = empty but Q3 = {NULL}.
+- **No two are equivalent** ([[#0.3 Equivalent queries and counter-examples|§0.3]]): a tie {(1,5), (2,5)} gives Q1 = {5, 5}, Q2 = empty, Q3 = {5}; an empty T gives Q1 = empty but Q3 = {NULL}.
 - **Method to remember:** always try **empty**, **one row**, **ties**.
 
 ---
@@ -218,11 +228,11 @@ It's a routine for writing any query on paper. In plain words:
 
 **Ex. 1a: each student with the number of **older** students.**
 - Older = born **earlier** = smaller Birthday.
-- *With a correlated subquery in `select`* (DB 05 §1.3): for each student, count the students with an earlier birthday.
+- *With a correlated subquery in `select`* (DB 05 [[#1.3 "For all" by counting|§1.3]]): for each student, count the students with an earlier birthday.
 - *With a left outer join:* pair each student `s1` with every older student `s2`, group per `s1`, count.
 - **The traps:**
   - An **inner** join loses the **oldest** student: nobody is older, so they have no partner and vanish. The outer join keeps them, with NULLs in the `s2` columns.
-  - Count **`count(s2.MatrNr)`**, not `count(*)`: `count(*)` would count that NULL-filled row as 1, but `count(s2.MatrNr)` skips the NULL and gives the correct 0 (DB 05 §2).
+  - Count **`count(s2.MatrNr)`**, not `count(*)`: `count(*)` would count that NULL-filled row as 1, but `count(s2.MatrNr)` skips the NULL and gives the correct 0 ([[DB 05 SQL Subqueries, Aggregation and Grouping#2. Aggregate functions|DB 05 §2]]).
   - Equal birthdays aren't "older" (strict `<`). A NULL birthday is compared as unknown, so it's never counted and gets 0 itself.
 
 **Ex. 1b: the student with the best average grade.**
@@ -244,30 +254,30 @@ It's a routine for writing any query on paper. In plain words:
 - **Not updatable**: two tables, grouping, an aggregate, and the key MatrNr isn't in it. "Set Graf's number to 3" has no meaning: which lectures should appear?
 
 **Ex. 4: Vehicle / Bus / Truck.**
-- Variant 1 of §4: a **Vehicle** table with what every vehicle has (VID, EnginePower); **BusData** (Seats) and **TruckData** (CargoCapacity) with the extras.
-- In BusData and TruckData, `VID integer primary key references Vehicle(VID)`: VID is that table's **key** and also a **foreign key** (§0.2) pointing to Vehicle. So every bus is also a vehicle.
+- Variant 1 of [[#4. Views|§4]]: a **Vehicle** table with what every vehicle has (VID, EnginePower); **BusData** (Seats) and **TruckData** (CargoCapacity) with the extras.
+- In BusData and TruckData, `VID integer primary key references Vehicle(VID)`: VID is that table's **key** and also a **foreign key** ([[#0.2 Foreign keys|§0.2]]) pointing to Vehicle. So every bus is also a vehicle.
 - The views **Bus** and **Truck** join Vehicle with the extra data and look like complete tables. Being joins of two tables, they **can't be updated** in SQL: to add a bus, insert into Vehicle first, then into BusData.
 - This is DB 07's **is_a** turned into tables.
 
 ---
 
 ## ✍️ The practice questions, decoded
-1. **No "for all" in SQL → two workarounds** → §1.
+1. **No "for all" in SQL → two workarounds** → [[#1. "For all" queries|§1]].
 2. **"All lectures given by Prof. Hahm"** → double `not exists`; the restriction (lectures of Hahm, found via gives and Professor) goes in the **middle** level; the inner level checks attends.
-3. **When counting and not exists differ** → §1.3 (empty requirement set, messy data).
-4. **Why recursion, why `union`** → §2.
-5. **The two-step rule** → §3.
+3. **When counting and not exists differ** → [[#1.3 "For all" by counting|§1.3]] (empty requirement set, messy data).
+4. **Why recursion, why `union`** → [[#2. Self-joins and recursion|§2]].
+5. **The two-step rule** → [[#3. Modifying data (DML)|§3]].
 6. **`delete from Professor`** → no `where` → **all** professors deleted.
-7. **Four uses of views, updatability** → §4.
+7. **Four uses of views, updatability** → [[#4. Views|§4]].
 8. **`update` 4 → 5 credits; insert Kim with unknown birthday** → `update … set … where`; insert naming only MatrNr, SName, Semester, so Birthday becomes NULL.
 9. **View with each professor's lecture count, insertable?** → no: grouping, aggregate, two tables.
-10. **`max(B)` vs. `>= all`** → §6, ex. 2: empty table and ties break it.
-11. **Number of older students** → §7, ex. 1a.
-12. **Why `<= all` and not `min(avg(…))`** → aggregates can't be nested (§7, ex. 1b).
-13. **Updatable "name + count" view?** → §7, ex. 3.
+10. **`max(B)` vs. `>= all`** → [[#6. Sheet 7, decoded|§6]], ex. 2: empty table and ties break it.
+11. **Number of older students** → [[#7. Sheet 8, decoded|§7]], ex. 1a.
+12. **Why `<= all` and not `min(avg(…))`** → aggregates can't be nested ([[#7. Sheet 8, decoded|§7]], ex. 1b).
+13. **Updatable "name + count" view?** → [[#7. Sheet 8, decoded|§7]], ex. 3.
 
 ## ✅ The "Can I…?" list, decoded
-"For all" both ways → §1 · recursion → §2 · insert/delete/update and the two-step rule → §3 · views → §4 · query equivalence → §6 ex. 2 · best-per-group and keeping zero rows → §7 ex. 1 · generalization as tables and views → §7 ex. 4.
+"For all" both ways → [[#1. "For all" queries|§1]] · recursion → [[#2. Self-joins and recursion|§2]] · insert/delete/update and the two-step rule → [[#3. Modifying data (DML)|§3]] · views → [[#4. Views|§4]] · query equivalence → [[#6. Sheet 7, decoded|§6]] ex. 2 · best-per-group and keeping zero rows → [[#7. Sheet 8, decoded|§7]] ex. 1 · generalization as tables and views → [[#7. Sheet 8, decoded|§7]] ex. 4.
 
 ---
 

@@ -1,0 +1,173 @@
+filters:
+  and:
+    - file.ext == "md"
+    - file.hasProperty("type")
+formulas:
+  status_icon: if(status == "solid", "✅ solid", if(status == "review", "🔁 review", if(status == "learning", "📖 learning", if(status == "to-learn", "📕 to learn", "—"))))
+  days_since_edit: (now() - file.mtime).days.round(0)
+properties:
+  note.code:
+    displayName: Code
+  note.title:
+    displayName: Title
+  note.course:
+    displayName: Course
+  note.type:
+    displayName: Type
+  note.sheet:
+    displayName: Sheet
+  note.clueless:
+    displayName: Clueless
+  note.cards:
+    displayName: Cards
+  formula.status_icon:
+    displayName: Status
+  formula.days_since_edit:
+    displayName: Days since edit
+views:
+  - type: table
+    name: Lecture notes
+    filters: type == "note"
+    groupBy:
+      property: course
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_icon
+      - title
+      - sheet
+      - clueless
+      - cards
+    sort:
+      - property: file.name
+        direction: ASC
+    summaries:
+      formula.status_icon: Filled
+  - type: table
+    name: By status
+    filters: type == "note"
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - status
+      - title
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: OpSys
+    filters:
+      and:
+        - course == "Operating Systems"
+        - type != "clueless"
+        - type != "graph-report"
+        - type != "project-instructions"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_icon
+      - title
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: CompNet
+    filters:
+      and:
+        - course == "Computer Networks"
+        - type != "clueless"
+        - type != "graph-report"
+        - type != "project-instructions"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_icon
+      - title
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: DB
+    filters:
+      and:
+        - course == "Databases"
+        - type != "clueless"
+        - type != "graph-report"
+        - type != "project-instructions"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_icon
+      - title
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Statistics
+    filters:
+      and:
+        - course == "Statistics"
+        - type != "clueless"
+        - type != "graph-report"
+        - type != "project-instructions"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_icon
+      - title
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: SWE-A
+    filters:
+      and:
+        - course == "SWE-A (Software Engineering – Analysis)"
+        - type != "clueless"
+        - type != "graph-report"
+        - type != "project-instructions"
+    groupBy:
+      property: type
+      direction: ASC
+    order:
+      - file.name
+      - formula.status_icon
+      - title
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Clueless companions
+    filters: type == "clueless"
+    groupBy:
+      property: course
+      direction: ASC
+    order:
+      - file.name
+      - companion-to
+      - assumes
+    sort:
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Recently edited
+    order:
+      - file.name
+      - type
+      - course
+      - file.mtime
+      - formula.days_since_edit
+    sort:
+      - property: file.mtime
+        direction: DESC
+    limit: 15

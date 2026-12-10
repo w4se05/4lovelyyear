@@ -1,15 +1,25 @@
 ---
+title: Relational Model and Relational Algebra (explained from zero)
+aliases:
+  - DB 02 Clueless
 course: Databases
+code: DB 02
+type: clueless
 companion-to: "[[DB 02 Relational Model and Relational Algebra]]"
 assumes: "[[DB 01 Introduction - Clueless]] and [[DB 01 Introduction]]"
-tags: [db, clueless]
+up: "[[00 DB Plan]]"
+prev: "[[DB 01 Introduction - Clueless]]"
+next: "[[DB 03 Relational Tuple Calculus - Clueless]]"
+tags:
+  - db
+  - clueless
 ---
 
 # DB 02 — Relational Model and Relational Algebra, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[DB 02 Relational Model and Relational Algebra]] · **Assumes you know:** DB 01 (database, DBMS, tables, schema, declarative vs. imperative).
-> 1. Read **§0** first: this lecture is written in the language of **sets** and uses Greek letters as operator names. Both are explained there.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: this lecture is written in the language of **sets** and uses Greek letters as operator names. Both are explained there.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word or symbol? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -69,8 +79,8 @@ Each column holds one kind of value, its **data type**: **integer** (whole numbe
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** the **relational model** was invented by **E. F. Codd** in the 1970s (he got the **Turing Award** for it, the "Nobel prize of computing"). It stores **everything as tables**, which it calls **relations**. A relation is a **set** of rows, so (§0.1) rows have **no order** and there are **no duplicate rows**.
-  **Relational algebra (RA)** is a query language made of a few **operators** (like + and × in arithmetic, but for tables). Each operator takes tables in and gives a table out; that property is called **closed**, and it means you can **nest** operators (feed one's result into the next), like $(2 + 3) \times 4$. RA is **imperative** (DB 01 §4): it describes *how*, step by step. DBMSs use it internally for **query plans** (their step-by-step plan for answering a question).
+- **Big picture:** the **relational model** was invented by **E. F. Codd** in the 1970s (he got the **Turing Award** for it, the "Nobel prize of computing"). It stores **everything as tables**, which it calls **relations**. A relation is a **set** of rows, so ([[#0.1 Sets|§0.1]]) rows have **no order** and there are **no duplicate rows**.
+  **Relational algebra (RA)** is a query language made of a few **operators** (like + and × in arithmetic, but for tables). Each operator takes tables in and gives a table out; that property is called **closed**, and it means you can **nest** operators (feed one's result into the next), like $(2 + 3) \times 4$. RA is **imperative** ([[DB 01 Introduction#4. Declarative vs. imperative queries|DB 01 §4]]): it describes *how*, step by step. DBMSs use it internally for **query plans** (their step-by-step plan for answering a question).
 - **Exam focus:** computing RA expressions by hand on small tables (with three traps: projection deletes duplicates; a natural join without shared column names becomes a cross product; outer joins fill gaps with NULL), writing RA queries for the university tables, and division ("for all") including the empty-divisor case.
 
 ---
@@ -87,8 +97,8 @@ Look at the student table in the original. In relational words:
 - **Cardinality** = the number of rows (tuples) in the relation.
 
 **The formal definition**, explained: $R \subseteq D_1 \times D_2 \times \dots \times D_n$.
-- $D_1 \times \dots \times D_n$ is the Cartesian product (§0.3) of the column types: **every possible row** you could ever write (every integer with every string with every date).
-- The relation is a **subset** (§0.2) of that: the rows that **actually exist**.
+- $D_1 \times \dots \times D_n$ is the Cartesian product ([[#0.3 Tuples and the Cartesian product|§0.3]]) of the column types: **every possible row** you could ever write (every integer with every string with every date).
+- The relation is a **subset** ([[#0.2 Set symbols you'll see|§0.2]]) of that: the rows that **actually exist**.
 - So: Student ⊆ integer × string × date = "the student table is some selection of (number, text, date) triples".
 
 ### 1.2 Keys
@@ -125,15 +135,15 @@ Every example below works on small tables; picture them on paper.
 
 ### 3.1 Projection $\pi$: choose columns
 - $\pi_{A_1, \dots, A_n}(R)$ = keep only the listed columns $A_1 … A_n$ of $R$ and throw the other columns away. Like covering columns of a spreadsheet with paper.
-- **The warning box:** because a relation is a **set**, the result may not contain the same row twice. If two students share the birthday 1992-07-30, $\pi_{\text{Birthday}}(\text{Student})$ lists that date **once**. **SQL behaves differently**: it uses **bags** (§0.1) and keeps both copies, unless you write `distinct` (DB 04).
+- **The warning box:** because a relation is a **set**, the result may not contain the same row twice. If two students share the birthday 1992-07-30, $\pi_{\text{Birthday}}(\text{Student})$ lists that date **once**. **SQL behaves differently**: it uses **bags** ([[#0.1 Sets|§0.1]]) and keeps both copies, unless you write `distinct` (DB 04).
 
 ### 3.2 Selection $\sigma$: choose rows
 - $\sigma_p(R)$ = keep only the rows for which the condition $p$ (the **predicate**) is true. Like a filter.
-- Conditions use the comparisons and $\land$, $\lor$, $\lnot$ from §0.4.
+- Conditions use the comparisons and $\land$, $\lor$, $\lnot$ from [[#0.4 Logic symbols|§0.4]].
 - **The example:** $\sigma_{\text{MatrNr} \leq 3 \,\land\, \text{Birthday} > \text{1991-01-01}}(\text{Student})$ = "rows where MatrNr is at most 3 **and** the birthday is after 1 January 1991". Becker (born 1990) fails the date; Graf (1992) and Schulze (1991-03-24) pass.
 
 ### 3.3 Cross product $\times$
-- $R_1 \times R_2$ = glue **every** row of $R_1$ to **every** row of $R_2$ (the Cartesian product of §0.3, applied to rows). The result has $\lvert R_1 \rvert \cdot \lvert R_2 \rvert$ rows and all columns of both.
+- $R_1 \times R_2$ = glue **every** row of $R_1$ to **every** row of $R_2$ (the Cartesian product of [[#0.3 Tuples and the Cartesian product|§0.3]], applied to rows). The result has $\lvert R_1 \rvert \cdot \lvert R_2 \rvert$ rows and all columns of both.
 - Most of these combinations are **nonsense** (a lecture next to a professor who doesn't teach it). So a product is usually followed by a selection that keeps the matching pairs. That combination is so common it has its own operator: the join.
 
 ### 3.4 Joins $\bowtie$
@@ -171,7 +181,7 @@ $$R_1 \bowtie_{R_1.A_i = R_2.A_j} R_2 = \sigma_{R_1.A_i = R_2.A_j}(R_1 \times R_
 - Left: + (a2, b2, c2, –, –). Right: + (–, –, c3, d2, e2). Full: both.
 
 ### 3.7 Set operations $\cup$ $\cap$ $\setminus$
-- They work like in §0.2, with rows as the elements.
+- They work like in [[#0.2 Set symbols you'll see|§0.2]], with rows as the elements.
 - **Prerequisite: compatible schemas.** Both tables need the **same number of columns** and matching **types** column by column. You can't sensibly unite a table of names with a table of dates. (If only the column names differ, rename.)
 - **The Prof1/Prof2 example:** union = all three professors (Schmitt only once); intersection = (1, Schmitt), the row in both; difference Prof1 \ Prof2 = (2, Maier), in the first but not the second.
 
@@ -180,7 +190,7 @@ $$R_1 \bowtie_{R_1.A_i = R_2.A_j} R_2 = \sigma_{R_1.A_i = R_2.A_j}(R_1 \times R_
 
 **The definition box, in plain words:**
 - **Prerequisite:** the divisor's columns must be **among** the dividend's columns ($\mathcal{R}_2 \subseteq \mathcal{R}_1$). E.g. attends(MatrNr, LectNr) ÷ a list of LectNr.
-- **The result** has the **remaining** columns ($\mathcal{R}_1 \setminus \mathcal{R}_2$; here MatrNr). A value $t$ is in the result **iff** (§0.4): for **each** row $v$ of the divisor, the dividend contains the combination ($t$ together with $v$).
+- **The result** has the **remaining** columns ($\mathcal{R}_1 \setminus \mathcal{R}_2$; here MatrNr). A value $t$ is in the result **iff** ([[#0.4 Logic symbols|§0.4]]): for **each** row $v$ of the divisor, the dividend contains the combination ($t$ together with $v$).
 - In words: keep the students who appear in attends **together with every** lecture in the divisor list.
 
 **The formula, in five steps** (the original's "read it as" list, with a picture: a teacher checks who handed in all homework):
@@ -195,7 +205,7 @@ $$R_1 \div R_2 = \pi_{\mathcal{R}_1 \setminus \mathcal{R}_2}(R_1) \setminus \pi_
 - Divisor {1, 2}: student 1 ✓, student 2 lacks 2 ✗, student 3 ✓ → {1, 3}.
 - Divisor {1, 3}: student 1 lacks 3 ✗ → {2, 3}.
 - Divisor {1, 2, 3}: only student 3 → {3}.
-- **Empty divisor** $\emptyset$: "attends all lectures of an empty list" is **vacuously true** (§0.4) for **everyone** → {1, 2, 3}. That's the trap the exam likes.
+- **Empty divisor** $\emptyset$: "attends all lectures of an empty list" is **vacuously true** ([[#0.4 Logic symbols|§0.4]]) for **everyone** → {1, 2, 3}. That's the trap the exam likes.
 - The formula for divisor {1, 2}: candidates {1, 2, 3}; perfect record = (1,1) (1,2) (2,1) (2,2) (3,1) (3,2); minus attends → only (2,2) is missing; its student {2}; {1, 2, 3} \ {2} = {1, 3}. ✓
 
 **The second example**, $R(A, B, C) \div S(B, C)$: the result keeps column A. An A qualifies if R contains **both** (A, 2, 2) and (A, 2, 3). A = 1 has both ✓, A = 2 has (2,2,2) but not (2,2,3) ✗, A = 3 has both ✓ → {1, 3}. Dividing by T(C) = {2, 3} keeps columns A, B: an (A, B) pair qualifies if R has (A, B, 2) **and** (A, B, 3) → only (1, 2) and (3, 2).
@@ -240,9 +250,9 @@ $$R_1 \div R_2 = \pi_{\mathcal{R}_1 \setminus \mathcal{R}_2}(R_1) \setminus \pi_
 ---
 
 ## ✍️ The practice questions, decoded
-1. **The terms** → §1.1–1.2.
+1. **The terms** → [[#1.1 Terms|§1.1–1.2]].
 2. **Why π returns fewer rows than SQL** → §3.1: sets vs. bags.
-3. **Inner, left, full outer join** → §3.6. R's (2, y) finds no y in S → dangling; S's (z, 6) finds no z in R → dangling.
+3. **Inner, left, full outer join** → [[#3.6 Outer joins|§3.6]]. R's (2, y) finds no y in S → dangling; S's (z, 6) finds no z in R → dangling.
 4. **Natural join becoming × or ∩** → §3.4 traps.
 5. **Division with {2, 3} and with ∅** → §3.8: only student 3 has both 2 and 3; the empty divisor lets everyone through.
 6. **The division formula** → §3.8, five steps.
@@ -252,7 +262,7 @@ $$R_1 \div R_2 = \pi_{\mathcal{R}_1 \setminus \mathcal{R}_2}(R_1) \setminus \pi_
 10. **Union compatibility** → §3.7 and query 4.1a.
 
 ## ✅ The "Can I…?" list, decoded
-Terms and keys → §1 · `create table`, `insert` → §1.3 · all operators → §3 · natural-join traps → §3.4 · division → §3.8 · writing queries → §4.
+Terms and keys → [[#1. The relational model|§1]] · `create table`, `insert` → [[#1.3 Defining and filling tables in SQL (DDL and DML)|§1.3]] · all operators → [[#3. Relational algebra operators|§3]] · natural-join traps → §3.4 · division → §3.8 · writing queries → [[#4. The worked sheets, decoded|§4]].
 
 ---
 

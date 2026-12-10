@@ -1,8 +1,18 @@
 ---
+title: UML Behaviour Diagrams (explained from zero)
+aliases:
+  - SE 04 Clueless
 course: SWE-A (Software Engineering – Analysis)
+code: SE 04
+type: clueless
 companion-to: "[[SE 04 UML Behaviour Diagrams]]"
-assumes: "SE 01–03, original and Clueless versions"
-tags: [se, clueless]
+assumes: SE 01–03, original and Clueless versions
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 03 UML Class Diagrams and Object-Oriented Analysis - Clueless]]"
+next: "[[SE 05 Software Process Models - Clueless]]"
+tags:
+  - se
+  - clueless
 ---
 
 # SE 04 — UML Behaviour Diagrams, explained from zero
@@ -11,7 +21,7 @@ tags: [se, clueless]
 > **Companion to:** [[SE 04 UML Behaviour Diagrams]]
 > **Assumes you know:** SE 01–03, especially SE 03: classes, objects, attributes, operations, multiplicities, and the hotel model.
 >
-> 1. Read **§0** first: static vs. dynamic, method calls and parallelism, the Java needed for the Ark exercise, and how to read the Mermaid diagram code.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: static vs. dynamic, method calls and parallelism, the Java needed for the Ark exercise, and how to read the Mermaid diagram code.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -45,7 +55,7 @@ tags: [se, clueless]
 | `new ElephantPair()` | create a new ElephantPair object |
 | `ElephantPair elephant = …` | …and call it `elephant` |
 | `ark.addAnimal(elephant)` | call the operation `addAnimal` on `ark`, with `elephant` as the input |
-| `public void …`, `double` | usable by everyone; gives back nothing; a decimal number (SE 03 §0) |
+| `public void …`, `double` | usable by everyone; gives back nothing; a decimal number (SE 03 [[#0. New tools for this lecture\|§0]]) |
 | `null` | "nothing": no object at all |
 | `throw new IllegalStateException("The ark is full.")` | stop right here with an error message |
 | `animals[animalCount++] = animal` | store the animal in the next free slot of the list `animals`, then raise the counter by 1 |
@@ -57,7 +67,7 @@ tags: [se, clueless]
 | **constructor**, `super(12_000.0)` | the special operation that sets up a new object. `super(…)` hands a value to the superclass's constructor; the `_` in `12_000.0` only separates the digits |
 
 ### 0.4 Reading the Mermaid code in the original
-The original draws its diagrams with **Mermaid**, a tool that turns typed text into pictures (SE 03 §6). The symbols:
+The original draws its diagrams with **Mermaid**, a tool that turns typed text into pictures ([[SE 03 UML Class Diagrams and Object-Oriented Analysis#6. Domain model vs. design model, tools|SE 03 §6]]). The symbols:
 
 **Sequence diagrams:**
 - `actor User` = a stick figure; `participant ark as ark : Ark` = a lifeline box, with the label after `as`;
@@ -65,7 +75,7 @@ The original draws its diagrams with **Mermaid**, a tool that turns typed text i
 - `A-->>B: text` = a dashed arrow: a **reply**;
 - `A-)B: text` = an open arrowhead: an **asynchronous** message;
 - a `+` or `-` right after the arrow (`->>+`, `-->>-`) starts or ends the receiver's **activation box**; `deactivate sys` ends one explicitly;
-- `loop [...]`, `alt [...] … else [...]`, `opt [...]`, each closed by `end` = **combined fragments** (§3).
+- `loop [...]`, `alt [...] … else [...]`, `opt [...]`, each closed by `end` = **combined fragments** ([[#3. Sequence diagrams|§3]]).
 
 **State diagrams:**
 - `[*]` = the start (on the left of an arrow) or the end (on the right);
@@ -91,13 +101,13 @@ The original draws its diagrams with **Mermaid**, a tool that turns typed text i
 | **Sequence** | Which objects send which **messages** to each other, and in which order? | one scenario of a use case, using your classes |
 | **State machine** | Which **states** does one object pass through, and which events change them? | an object with a lifecycle (an order, a session, a device) |
 
-- Two more **structure** diagrams appear here as well: the **object diagram** (a snapshot of objects, §1) and the **package diagram** (groups of classes, §5).
+- Two more **structure** diagrams appear here as well: the **object diagram** (a snapshot of objects, [[#1. Object diagrams|§1]]) and the **package diagram** (groups of classes, [[#5. Package diagrams (a preview of the design course)|§5]]).
 - Modelling is **iterative** (done in rounds): drawing a sequence diagram often reveals missing classes or operations, which you then add to the class diagram.
 - All diagrams must be **consistent**: the same class and operation names everywhere.
 - **Project and exercise focus:**
   - For the report, each person needs **at least 4 UML diagrams: use case, class, activity and sequence**. A state machine diagram is a good extra.
-  - **Exercise 5:** find the mistakes in a sequence diagram, and draw sequence diagrams of a small Java program, the "Ark". ⚠️ The box says "§4.5" and "§4.6", but in this note those tasks are **§3.1 and §3.2**.
-  - **Exercise 6:** prepared questions (§7), and a full model of a translation service: activity, class, sequence and state machine diagrams (§6).
+  - **Exercise 5:** find the mistakes in a sequence diagram, and draw sequence diagrams of a small Java program, the "Ark". ⚠️ The box says "§4.5" and "§4.6", but in this note those tasks are **[[#3.1 Exercise 5, task 1 the mistakes in the bank sequence diagram, decoded|§3.1]] and [[#3.2 Exercise 5, task 2 the Ark program, decoded|§3.2]]**.
+  - **Exercise 6:** prepared questions ([[#7. Exercise 6, prepared questions, decoded|§7]]), and a full model of a translation service: activity, class, sequence and state machine diagrams ([[#6. Exercise 6, in-class task the translation service, decoded|§6]]).
 
 ---
 
@@ -165,7 +175,7 @@ flowchart TD
 ---
 
 ## 3. Sequence diagrams
-A sequence diagram shows the **flow of events** as **messages** between actors and objects, **in time order**. A message between objects is usually a **method call** (§0.2).
+A sequence diagram shows the **flow of events** as **messages** between actors and objects, **in time order**. A message between objects is usually a **method call** ([[#0.2 Calls, parallelism, states|§0.2]]).
 
 **The parts, decoded:**
 - **Lifelines:** each participant is a box at the top (`object : Class`) with a dashed line hanging down.
@@ -246,7 +256,7 @@ The original lists 18 mistakes (its own solution; there's no official one):
 
 ### 3.2 Exercise 5, task 2: the Ark program, decoded
 
-**What the code does** (using §0.3):
+**What the code does** (using [[#0.3 The Java you need for the Ark exercise (§3.2)|§0.3]]):
 - **Main** creates three objects: `elephant` (an ElephantPair, weight 12 000.0), `giraffe` (a GiraffePair, weight 1 600.0) and `ark` (an Ark with room for 10 pairs).
 - It adds the elephants and prints the ark, then adds the giraffes and prints the ark again. Each print makes Java call `ark.toString()`.
 - It prints the total weight, 13600.0, and finally writes the ark's text into the file `Ark.txt`.
@@ -369,9 +379,9 @@ The original lists 18 mistakes (its own solution; there's no official one):
 3. The contractor picks up the document (7, with the document as the reply) and sends the translation (8). The system sets the order's status to TRANSLATED (9).
 4. The system delivers the translation (10) and the invoice (11) to the customer, again asynchronously.
 
-- Messages **to actors** are deliveries or notifications, not method calls on a person (§3).
+- Messages **to actors** are deliveries or notifications, not method calls on a person ([[#3. Sequence diagrams|§3]]).
 - The rule "denied → another contractor" becomes a **loop** with a guard (or an `alt` inside a loop).
-- The lifeline `: TranslationSystem` stands for the whole system. In a finer design it would be a controller class (SE 01 §3).
+- The lifeline `: TranslationSystem` stands for the whole system. In a finer design it would be a controller class ([[SE 01 Introduction and Motivation#3. Phases, analysis and design|SE 01 §3]]).
 
 ### 10) The state machine of the order, decoded
 - The start: the event `sendOrder` leads to **Received**, with the action "store order".
@@ -391,13 +401,13 @@ The original lists 18 mistakes (its own solution; there's no official one):
    - **real-time / embedded** systems: smart glasses reading the camera, eye-tracking and gyroscope sensors while drawing the AR overlay;
    - **order processing**: checking the payment and reserving the stock in parallel, or downloading files while the screen stays responsive.
    - Also: parallel computing (image processing, training AI models), and the car rental's "prepare the car ∥ prepare the contract" (∥ = in parallel).
-2. **Parallelism in activity diagrams** → a **fork** where the parallel activities start, and a **join** that waits for **all** of them (§2).
+2. **Parallelism in activity diagrams** → a **fork** where the parallel activities start, and a **join** that waits for **all** of them ([[#2. Activity diagrams|§2]]).
 3. **Java's switch-case** (a statement choosing one of several cases, e.g. by weekday):
    - one **decision node** with **one outgoing arrow per case**, each with a guard (`[day == MONDAY]`, `[day == TUESDAY]`, …), plus `[else]` for the `default` case;
    - all branches meet again in **one merge node**;
    - **fall-through** (when a case has no `break`, Java carries on into the next case's code) would be an arrow from one case's activity into the next case's activity.
-4. **After a decision branch** → **a merge is required** (§2).
-5. **A composite state:** an ATM in **Serving customer**, with the substates `Card inserted` → `PIN entered` → `Selecting transaction` → `Dispensing`. `cancel` leaves the whole composite state, back to `Idle`. Or use InProgress from §6.
+4. **After a decision branch** → **a merge is required** ([[#2. Activity diagrams|§2]]).
+5. **A composite state:** an ATM in **Serving customer**, with the substates `Card inserted` → `PIN entered` → `Selecting transaction` → `Dispensing`. `cancel` leaves the whole composite state, back to `Idle`. Or use InProgress from [[#6. Exercise 6, in-class task the translation service, decoded|§6]].
 6. **The focus of behaviour diagrams** → **the dynamic interactions and processes within a system**. The other three options (internal structure, attributes and methods, class hierarchies) are class-diagram topics.
 
 ## ✍️ More practice, decoded
@@ -405,12 +415,12 @@ The original lists 18 mistakes (its own solution; there's no official one):
    - (a) a normal method call: solid line, filled arrowhead;
    - (b) the return value: dashed line, labelled with the value;
    - (c) a push notification sent without waiting: solid line, open arrowhead;
-   - (d) `new Order()`: a dashed «create» arrow to the head of the new lifeline (§3).
+   - (d) `new Order()`: a dashed «create» arrow to the head of the new lifeline ([[#3. Sequence diagrams|§3]]).
 8. **Code to fragments:**
    - `if (stock > 0) reserve(); else notifyCustomer();` → `alt [stock > 0]` with reserve(), a dashed separator, then `[else]` with notifyCustomer();
    - `while (!paid) remind();` (`!` = not) → `loop [not paid]` with remind().
 9. **The transition label:** the event is `timeout`, the condition is a battery below 5 %, and the action is switching off the display → `timeout [battery < 5 %] / switchOffDisplay()`.
-10. **The object diagram:** <u>`maritim : Hotel`</u> with `name = "Maritim"`, linked to <u>`room101 : Room`</u> with `number = 101`, `type = DOUBLE`, `cleaningStatus = CLEAN`. No operations, and no multiplicities (§1).
+10. **The object diagram:** <u>`maritim : Hotel`</u> with `name = "Maritim"`, linked to <u>`room101 : Room`</u> with `number = 101`, `type = DOUBLE`, `cleaningStatus = CLEAN`. No operations, and no multiplicities ([[#1. Object diagrams|§1]]).
 11. **Which diagram?**
     - (a) the steps of registering a user, including the e-mail check → **activity**;
     - (b) the life of a user account (unverified, active, locked, deleted) → **state machine**;
@@ -420,13 +430,13 @@ The original lists 18 mistakes (its own solution; there's no official one):
 
 | Item | Section |
 |---|---|
-| class vs. object diagram | §1 |
-| activity diagrams: decision + merge, fork + join, swim lanes, guards | §2 |
-| sequence diagrams: lifelines, activations, the message types, alt / opt / loop | §3 |
-| the classic sequence-diagram mistakes | §3.1 |
-| both Ark diagrams; loop and dynamic dispatch | §3.2 |
-| state machines: `trigger [guard] / action`, composite states | §4 |
-| choosing the right diagram; consistency with the class diagram | the opening boxes; §6 |
+| class vs. object diagram | [[#1. Object diagrams\|§1]] |
+| activity diagrams: decision + merge, fork + join, swim lanes, guards | [[#2. Activity diagrams\|§2]] |
+| sequence diagrams: lifelines, activations, the message types, alt / opt / loop | [[#3. Sequence diagrams\|§3]] |
+| the classic sequence-diagram mistakes | [[#3.1 Exercise 5, task 1 the mistakes in the bank sequence diagram, decoded\|§3.1]] |
+| both Ark diagrams; loop and dynamic dispatch | [[#3.2 Exercise 5, task 2 the Ark program, decoded\|§3.2]] |
+| state machines: `trigger [guard] / action`, composite states | [[#4. State machine diagrams\|§4]] |
+| choosing the right diagram; consistency with the class diagram | the opening boxes; [[#6. Exercise 6, in-class task the translation service, decoded\|§6]] |
 
 ---
 

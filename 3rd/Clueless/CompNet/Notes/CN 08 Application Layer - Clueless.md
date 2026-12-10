@@ -1,8 +1,18 @@
 ---
+title: Application Layer (explained from zero)
+aliases:
+  - CN 08 Clueless
 course: Computer Networks
+code: CN 08
+type: clueless
 companion-to: "[[CN 08 Application Layer]]"
-assumes: "CN 01–07, original and Clueless versions"
-tags: [cn, clueless]
+assumes: CN 01–07, original and Clueless versions
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 07 Transport Layer - Clueless]]"
+next:
+tags:
+  - cn
+  - clueless
 ---
 
 # CN 08 — Application Layer: DNS, HTTP, E-Mail, explained from zero
@@ -11,7 +21,7 @@ tags: [cn, clueless]
 > **Companion to:** [[CN 08 Application Layer]]
 > **Assumes you know:** CN 01–07, especially CN 07 (ports, sockets, TCP vs. UDP, QUIC) and CN 05 (IP addresses, DHCP).
 >
-> 1. Read **§0** first: caches, trees of names, requests and responses, encryption words, and the commands used in the examples.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: caches, trees of names, requests and responses, encryption words, and the commands used in the examples.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -23,7 +33,7 @@ tags: [cn, clueless]
 
 ### 0.1 Requests, responses and "human-readable"
 - Most application protocols work by **request and response**: the client asks ("give me this page"), the server answers ("here it is" or "not found").
-- Messages can be **binary** (raw bits, compact, unreadable for people) or **human-readable** text in **ASCII** (the basic table of letters, digits and symbols, CN 01). HTTP/1.1 and SMTP are plain text: you could type them by hand (§5 does).
+- Messages can be **binary** (raw bits, compact, unreadable for people) or **human-readable** text in **ASCII** (the basic table of letters, digits and symbols, CN 01). HTTP/1.1 and SMTP are plain text: you could type them by hand ([[#5. E-mail|§5]] does).
 - **CR LF** (*carriage return, line feed*) = the two invisible characters that end a line of text ("new line").
 
 ### 0.2 Caches and "idempotent"
@@ -32,11 +42,11 @@ tags: [cn, clueless]
 - **Idempotent** = asking twice does no harm: the result is the same as asking once. "What's the time in Tokyo?" is idempotent; "transfer 50 €" is not.
 
 ### 0.3 Names as a tree
-- Domain names form a **tree** (CN 03 §0.4), like a family tree drawn upside down: the **root** at the top, then `de`, `com`, `org`…, then names inside those.
+- Domain names form a **tree** (CN 03 [[#0.4 Security words|§0.4]]), like a family tree drawn upside down: the **root** at the top, then `de`, `com`, `org`…, then names inside those.
 - A name is read **right to left**, from general to specific: in `www.frankfurt-university.de`, `de` is the top, `frankfurt-university` is inside `de`, and `www` is inside that.
 
 ### 0.4 Security words
-- **Encryption** scrambles data so only the intended reader can unscramble it. **TLS** (*Transport Layer Security*) encrypts a connection; **HTTPS** = HTTP over TLS (CN 07 §0.5).
+- **Encryption** scrambles data so only the intended reader can unscramble it. **TLS** (*Transport Layer Security*) encrypts a connection; **HTTPS** = HTTP over TLS (CN 07 [[#0.5 Web words|§0.5]]).
 - A **digital signature** proves who wrote something and that it wasn't changed; it uses a **public key** (which anyone may know, to check signatures) and a **private key** (a secret, to make them) (CN 05, practice 8.1).
 - A **hash** is a short fingerprint computed from data (CN 05, practice 8.1).
 - A **tunnel** carries one kind of connection hidden inside another.
@@ -65,16 +75,16 @@ tags: [cn, clueless]
   - With TCP/UDP and sockets (CN 07), any two programs can exchange bytes. But to say something **useful**, both sides must agree on **what** they say and in what format: that's an **application layer protocol**.
   - A few are **helpers** that almost every computer needs: **DHCP** (getting an address, CN 05), **DNS** (names → addresses), NTP (setting the clock).
   - Others carry what users actually do: **HTTP** (the web), **SMTP/IMAP/POP** (e-mail), **SSH** (remote command lines), **MQTT/CoAP** (the Internet of Things).
-  - **DNS** turns names into IP addresses, using a **hierarchical** (tree-shaped), **distributed** (spread over many servers) database, with **caching** controlled by the **TTL** (§2).
-  - **HTTP** is a **stateless** request/response protocol over TCP (ports 80/443); **status codes** say what happened; it evolved from version 1.0 to 1.1, 2 and 3 (§4).
-  - **E-mail:** user agents (**MUA**) and transfer agents (**MTA**); **SMTP** sends, **POP/IMAP** fetch (§5).
+  - **DNS** turns names into IP addresses, using a **hierarchical** (tree-shaped), **distributed** (spread over many servers) database, with **caching** controlled by the **TTL** ([[#2. DNS the Domain Name System|§2]]).
+  - **HTTP** is a **stateless** request/response protocol over TCP (ports 80/443); **status codes** say what happened; it evolved from version 1.0 to 1.1, 2 and 3 ([[#4. HTTP the Hypertext Transfer Protocol|§4]]).
+  - **E-mail:** user agents (**MUA**) and transfer agents (**MTA**); **SMTP** sends, **POP/IMAP** fetch ([[#5. E-mail|§5]]).
 - **Exam focus:**
-  - **DNS** (§2): the four reasons for UDP; FQDNs; the **label rules** (which names are valid); the record types A, AAAA, NS, MX, CNAME, PTR, SOA; the resolution path root → TLD → authoritative; the TTL trade-off;
-  - **what happens when you open a web page or send webmail**: every protocol, per layer, with its purpose (§7);
-  - **HTTP**: methods, status-code classes, common codes (200, 301, 404, …), **vhosts** (why the bare IP gives 404 while the name gives 200) (§4);
-  - **e-mail**: MUA/MTA; SMTP vs. POP vs. IMAP with their ports; envelope, header, body (§5);
+  - **DNS** ([[#2. DNS the Domain Name System|§2]]): the four reasons for UDP; FQDNs; the **label rules** (which names are valid); the record types A, AAAA, NS, MX, CNAME, PTR, SOA; the resolution path root → TLD → authoritative; the TTL trade-off;
+  - **what happens when you open a web page or send webmail**: every protocol, per layer, with its purpose ([[#7. Putting it all together being online, decoded|§7]]);
+  - **HTTP**: methods, status-code classes, common codes (200, 301, 404, …), **vhosts** (why the bare IP gives 404 while the name gives 200) ([[#4. HTTP the Hypertext Transfer Protocol|§4]]);
+  - **e-mail**: MUA/MTA; SMTP vs. POP vs. IMAP with their ports; envelope, header, body ([[#5. E-mail|§5]]);
   - the port numbers: DNS 53, SSH 22, Telnet 23, HTTP 80, HTTPS 443, SMTP 25 (and 587/465), POP3 110, IMAP 143, CoAP 5683;
-  - the summary script's key-term list (§8) = the exam's scope.
+  - the summary script's key-term list ([[#8. Course summary (script 10) and exam information|§8]]) = the exam's scope.
   - **Skip:** the table of root servers, the full `dig` output, the list of SSH ciphers, the names of mail-server products.
 
 ---
@@ -83,7 +93,7 @@ tags: [cn, clueless]
 
 **The definition, decoded:**
 - The application layer (layer 7 in OSI, layer 4 in the TCP/IP model; CN 01) holds the protocols that **work with applications** (a browser, an e-mail program), and the **messages** themselves (web pages, e-mails) in each protocol's format.
-- Messages may be **binary** or **human-readable** (§0.1).
+- Messages may be **binary** or **human-readable** ([[#0.1 Requests, responses and "human-readable"|§0.1]]).
 - **Devices:** none of its own. **Protocols:** DNS, DHCP, NTP, Telnet, SSH, HTTP, SMTP, FTP, …
 
 **Why standardise?**
@@ -98,19 +108,19 @@ tags: [cn, clueless]
 
 **The definition, decoded:**
 - **DNS** translates human-friendly **domain names** (`www.frankfurt-university.de`) into the numeric **IP addresses** that packets need (RFC 1034 and 1035, by Paul Mockapetris). Like directory assistance: name in, number out.
-- It's built on a **hierarchical namespace** (§0.3), and the records are **spread over name servers** all over the Internet: no single server knows everything.
+- It's built on a **hierarchical namespace** ([[#0.3 Names as a tree|§0.3]]), and the records are **spread over name servers** all over the Internet: no single server knows everything.
 
 **Why DNS uses UDP (port 53): the four reasons, decoded:**
-1. **Less delay**: no handshake before the question (CN 07 §4.1).
+1. **Less delay**: no handshake before the question ([[CN 07 Transport Layer#4.1 Three-way handshake|CN 07 §4.1]]).
 2. **No state** on the server: it doesn't have to keep a connection per client, so one server can answer huge numbers of clients.
 3. DNS messages are **small**: they fit into **one datagram** (the classic limit is a 512-byte reply over UDP).
-4. DNS questions are **idempotent** (§0.2): asking twice does no harm. So the program simply sets a **timer**; no answer in time → it just asks again. No need for TCP's resending.
-- For **large** answers (whole-zone copies, big DNSSEC answers, §2.3), DNS switches to **TCP**, also on port 53.
+4. DNS questions are **idempotent** ([[#0.2 Caches and "idempotent"|§0.2]]): asking twice does no harm. So the program simply sets a **timer**; no answer in time → it just asks again. No need for TCP's resending.
+- For **large** answers (whole-zone copies, big DNSSEC answers, [[#2.3 How a name is resolved, decoded|§2.3]]), DNS switches to **TCP**, also on port 53.
 
-**The `/etc/hosts` box, decoded:** before DNS existed, every computer kept a local file listing name ↔ address pairs, `/etc/hosts`. It still exists, and its entries **win over** DNS. Example: `127.0.0.1 localhost` (CN 05 §4.3).
+**The `/etc/hosts` box, decoded:** before DNS existed, every computer kept a local file listing name ↔ address pairs, `/etc/hosts`. It still exists, and its entries **win over** DNS. Example: `127.0.0.1 localhost` ([[CN 05 Network Layer IP#4.3 Address classes (historic)|CN 05 §4.3]]).
 
 ### 2.1 The domain namespace, decoded
-- The namespace is a **tree** (§0.3). Its nodes are **labels** (the parts between the dots); each branch, with everything below it, is a **domain**.
+- The namespace is a **tree** ([[#0.3 Names as a tree|§0.3]]). Its nodes are **labels** (the parts between the dots); each branch, with everything below it, is a **domain**.
 - A full domain name = all the labels on the path up to the root, joined with dots, written **right to left** (further right = **higher** in the tree).
 - The level directly below the root is the **top-level domain (TLD)**: `de`, `org`, `com`, `berlin`, …
 - **FQDN** (*fully qualified domain name*): the complete name, **ending with a dot**. Formally every label ends with a dot, and the root's label is empty, so a full name ends in "." : `teaching.dahahm.de.`, `www.riot-os.org.`. In daily use, that last dot is left out.
@@ -127,12 +137,12 @@ tags: [cn, clueless]
 ### 2.2 Zones, root servers, resource records, decoded
 - A domain's DNS data is stored as **resource records (RRs)** in a **zone file** (a "zone") on one or more name servers that are **authoritative** (officially responsible) for it.
 - **The 13 root name servers**, `a.root-servers.net` to `m.root-servers.net`, publish the **root zone** (about 1600 entries): the names and addresses of the name servers of every TLD.
-  - Each "root server" is really **many machines** all over the world, sharing **one IP address** through **anycast** (CN 01, CN 05 §5.4: the nearest copy answers).
+  - Each "root server" is really **many machines** all over the world, sharing **one IP address** through **anycast** (CN 01, [[CN 05 Network Layer IP#5.4 IPv6 address types (RFC 4291)|CN 05 §5.4]]: the nearest copy answers).
   - Their addresses rarely change, and every resolver must know them in advance.
 
 **A resource record, decoded.** It's one **name/value binding** with five parts: ⟨**Name, Value, Type, Class, TTL**⟩.
 - **Class** is almost always `IN` = Internet.
-- **TTL**: name servers may **cache** the record for that many seconds (§0.2).
+- **TTL**: name servers may **cache** the record for that many seconds ([[#0.2 Caches and "idempotent"|§0.2]]).
 
 **The record types:**
 
@@ -172,7 +182,7 @@ flowchart LR
     R -. "final answer" .-> H
 ```
 
-**DNSSEC, decoded.** It adds **authenticity and integrity** to DNS (the answer really comes from the right zone, unchanged), but **not confidentiality** (the answers aren't secret). It uses signatures (§0.4):
+**DNSSEC, decoded.** It adds **authenticity and integrity** to DNS (the answer really comes from the right zone, unchanged), but **not confidentiality** (the answers aren't secret). It uses signatures ([[#0.4 Security words|§0.4]]):
 - **RRSIG**: the digital signature over a set of records;
 - **NSEC3**: a hashed "next existing name" entry, which proves that a name does **not** exist (so an attacker can't fake "no such name");
 - **DS** (*Delegation Signer*): links a signed child zone to its parent. This builds a **chain of trust**, where each parent vouches for its child, all the way up to the root. So one single public key, the root's, is enough to check everything.
@@ -185,14 +195,14 @@ flowchart LR
 ---
 
 ## 3. Remote command lines: Telnet and SSH, decoded
-Both give you a **command line** (§0.5) on another computer, over the network.
+Both give you a **command line** ([[#0.5 Web words|§0.5]]) on another computer, over the network.
 
 | | **Telnet** | **SSH** (*Secure Shell*) |
 |---|---|---|
 | Purpose | **remote access** to another computer's command line | a **secure channel** between two computers over an **insecure network** |
 | Standard and port | RFC 854, **TCP 23** | RFC 4250–4254, **TCP 22** |
 | Security | **no encryption** by default: even passwords travel as readable text. Therefore replaced by SSH | **encrypted**. SSH-2 uses **AES-128** by default (a standard encryption method; others include 3DES, Blowfish, Twofish) |
-| Extras | works character by character; its predecessors were **rsh** and **rlogin**; still handy for **debugging**: you can connect to any TCP port and type by hand | **port forwarding**: carry **any TCP connection** through the encrypted SSH connection (a tunnel, §0.4). Invented by Tatu Ylönen in 1995, version SSH-2 from 1996; the common implementation is **OpenSSH** |
+| Extras | works character by character; its predecessors were **rsh** and **rlogin**; still handy for **debugging**: you can connect to any TCP port and type by hand | **port forwarding**: carry **any TCP connection** through the encrypted SSH connection (a tunnel, [[#0.4 Security words\|§0.4]]). Invented by Tatu Ylönen in 1995, version SSH-2 from 1996; the common implementation is **OpenSSH** |
 
 ---
 
@@ -200,9 +210,9 @@ Both give you a **command line** (§0.5) on another computer, over the network.
 
 **The definition, decoded:**
 - HTTP is **stateless**: every message contains **everything** needed to understand it. The server **remembers nothing** about the client between requests; every request is an **independent transaction**. Like a shop assistant with no memory: every time you walk up, you must say everything again.
-- It uses **TCP** port **80**, or **443** for **HTTPS** (HTTP inside TLS, §0.4). HTTP needs **reliable** transport, hence TCP (until HTTP/3, §4.4).
+- It uses **TCP** port **80**, or **443** for **HTTPS** (HTTP inside TLS, [[#0.4 Security words|§0.4]]). HTTP needs **reliable** transport, hence TCP (until HTTP/3, [[#4.4 HTTP versions, decoded|§4.4]]).
 - It was created from 1989 at **CERN** (the European physics laboratory) by Roy Fielding, Tim Berners-Lee and others (RFC 1945, 2068, 7540, 9114, …).
-- Together with **URL** and **HTML** (§0.5), it's the basis of the **World Wide Web**.
+- Together with **URL** and **HTML** ([[#0.5 Web words|§0.5]]), it's the basis of the **World Wide Web**.
 - Each message = a **header** (the encoding, language, browser, type of content, …) + a **body** (the payload, e.g. a page's HTML).
 
 **State despite statelessness, decoded:** applications that need memory (being logged in, a shopping basket) use **cookies**. The server gives the client an ID number in the header, and the client sends that ID back with every request, so the server can look up "who is this again?". Like a cloakroom ticket.
@@ -218,7 +228,7 @@ Both give you a **command line** (§0.5) on another computer, over the network.
 | **HEAD** | fetch only the **header** of a resource, not its body (e.g. to check its size or date) |
 | **TRACE** | the server sends the request back **exactly as it received it** (for troubleshooting) |
 | **OPTIONS** | list the methods the server **supports** |
-| **CONNECT** | set up an **encrypted tunnel** through a **proxy** (§0.4) |
+| **CONNECT** | set up an **encrypted tunnel** through a **proxy** ([[#0.4 Security words\|§0.4]]) |
 
 ### 4.2 Status codes, decoded
 Every answer starts with a three-digit code. The **first digit** gives the class:
@@ -244,8 +254,8 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 - **500 Internal Server Error**: something unexpected broke on the server.
 
 ### 4.3 Opening `http://example.teaching.dahahm.de/index.html`, decoded
-1. The browser looks up the **host name** with **DNS** → the IP address (§2.3).
-2. It opens a **TCP** connection to that IP address, port **80**: the three-way handshake (CN 07 §4.1). For HTTPS: port 443, plus a TLS handshake to set up the encryption.
+1. The browser looks up the **host name** with **DNS** → the IP address ([[#2.3 How a name is resolved, decoded|§2.3]]).
+2. It opens a **TCP** connection to that IP address, port **80**: the three-way handshake ([[CN 07 Transport Layer#4.1 Three-way handshake|CN 07 §4.1]]). For HTTPS: port 443, plus a TLS handshake to set up the encryption.
 3. It sends the **request**, line by line:
    - `GET /index.html HTTP/1.1`: the method, the path of the file, and the HTTP version;
    - `Host: example.teaching.dahahm.de`: which website on that server is meant (see vhosts, below);
@@ -271,7 +281,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 | **HTTP/1.0** | RFC 1945 | a **new TCP connection for every request**, closed by the server after its answer |
 | **HTTP/1.1** | RFC 2616 | **persistent connections**: one connection reused for many requests; **resuming** interrupted downloads; the `Host:` header (making vhosts possible) |
 | **HTTP/2** | RFC 7540 (2015) | **binary** instead of text; **header compression** (HPACK, RFC 7541: repeated headers are sent in shorthand); **multiplexing**: many requests at once over one connection; **server push**: the server sends files (styles, scripts) it knows the browser will need, before being asked |
-| **HTTP/3** | RFC 9114 (2022) | runs on **QUIC** over UDP (CN 07 §10) → no TCP head-of-line blocking, and a faster setup |
+| **HTTP/3** | RFC 9114 (2022) | runs on **QUIC** over UDP ([[CN 07 Transport Layer#10. Other transport protocols\|CN 07 §10]]) → no TCP head-of-line blocking, and a faster setup |
 
 ---
 
@@ -284,7 +294,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
   - the **envelope**: the sender and recipients used by SMTP for delivery (what's written on the outside of the envelope);
   - the **header**: From, To, Subject, Date, Received, … (the letterhead and date line);
   - the **body**: the actual message.
-- The body is ASCII text (§0.1), or other content (pictures, attachments, other alphabets) encoded with **MIME** (*Multipurpose Internet Mail Extensions*). Plain ASCII is good practice.
+- The body is ASCII text ([[#0.1 Requests, responses and "human-readable"|§0.1]]), or other content (pictures, attachments, other alphabets) encoded with **MIME** (*Multipurpose Internet Mail Extensions*). Plain ASCII is good practice.
 
 **The three protocols, decoded:**
 
@@ -295,15 +305,15 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 | **IMAP** (*Internet Message Access Protocol*) | **read and manage** mail, which **stays on the server**, so several devices see the same mailbox | TCP **143** (encrypted: IMAPS, 993) |
 
 **The path of a mail** (the original's diagram): sender's MUA → (SMTP) → sender's MTA → (SMTP) → recipient's MTA → (IMAP or POP3) → recipient's MUA.
-- The sender's MTA finds the recipient's MTA by asking DNS for the **MX record** (§2.2) of the recipient's domain: for `@fra-uas.de`, "which mail server takes mail for fra-uas.de?".
+- The sender's MTA finds the recipient's MTA by asking DNS for the **MX record** ([[#2.2 Zones, root servers, resource records, decoded|§2.2]]) of the recipient's domain: for `@fra-uas.de`, "which mail server takes mail for fra-uas.de?".
 
 **The SMTP session typed by hand, decoded:**
-- `nc sea-02.cit.frankfurt-university.de 25` opens a plain TCP connection to the mail server, port 25 (§0.6).
+- `nc sea-02.cit.frankfurt-university.de 25` opens a plain TCP connection to the mail server, port 25 ([[#0.6 The commands in the examples|§0.6]]).
 - `220 …`: the server is ready.
 - `HELO applecore`: "hello, I'm applecore" (the client's name) → `250`: OK.
 - `MAIL FROM: <sender@riot-os.org>`: the envelope's sender → `250 … Ok`.
 - `RCPT TO: <receiver@fb2.fra-uas.de>`: the envelope's recipient → `250 … Ok`.
-- `DATA` → `354`: "go ahead; end with a line containing only a dot" (CR LF, ".", CR LF; §0.1).
+- `DATA` → `354`: "go ahead; end with a line containing only a dot" (CR LF, ".", CR LF; [[#0.1 Requests, responses and "human-readable"|§0.1]]).
 - Then the header lines (From, To, Subject) and the body ("Hello! And goodbye.").
 - A line with a single **"."** ends the mail → `250 … queued`: accepted for delivery.
 - `QUIT` → `221 Bye`.
@@ -311,7 +321,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 - **The replies:** **2xx** success; **4xx** a temporary failure (try again later); **5xx** a permanent failure. The extra numbers after some codes (like `2.1.0` or `2.0.0`) are more detailed status codes; the first digit means the same thing.
 - **Encrypted:** `openssl s_client -starttls smtp -connect <server>:587` (start plain, then upgrade with **STARTTLS**), or `-connect <server>:465` (encrypted from the first byte).
 
-**Reading a mail header, decoded:** every MTA on the way adds a **Received:** line **at the top**, so the route is read **from the bottom up**. Other header fields: Return-path, Delivery-date, **DKIM-Signature** (§5.1), Message-ID, MIME-Version, Content-Type.
+**Reading a mail header, decoded:** every MTA on the way adds a **Received:** line **at the top**, so the route is read **from the bottom up**. Other header fields: Return-path, Delivery-date, **DKIM-Signature** ([[#5.1 Problems and security, decoded|§5.1]]), Message-ID, MIME-Version, Content-Type.
 
 ### 5.1 Problems and security, decoded
 **The threats:**
@@ -323,7 +333,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 - **SASL** (*Simple Authentication and Security Layer*): a framework for **logging in** to an SMTP server, so only real users can send through it;
 - **SPF**, **DKIM** and **DMARC** check whether a mail really comes from where it claims:
   - **SPF** (*Sender Policy Framework*): the domain publishes in DNS which servers may send mail in its name;
-  - **DKIM** (*DomainKeys Identified Mail*): the sending domain **signs** each mail (§0.4); the public key for checking is in DNS;
+  - **DKIM** (*DomainKeys Identified Mail*): the sending domain **signs** each mail ([[#0.4 Security words|§0.4]]); the public key for checking is in DNS;
   - **DMARC**: the domain's policy for what receivers should do when SPF or DKIM fail (reject, quarantine, report);
   - together they fight spam, phishing and spoofing;
 - **S/MIME** and **PGP**: **encrypt and sign the content** itself, **end to end**: only the recipient can read it, even if a server on the way is compromised;
@@ -341,7 +351,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 - **CoAP** (*Constrained Application Protocol*, RFC 7252):
   - like a tiny HTTP for **constrained** devices (very little memory, power and bandwidth);
   - **RESTful** = it works like the web: resources with addresses, fetched and changed with methods like GET and PUT;
-  - runs over **UDP, port 5683**, in **binary** (§0.1);
+  - runs over **UDP, port 5683**, in **binary** ([[#0.1 Requests, responses and "human-readable"|§0.1]]);
   - **blockwise transfer** (big data sent in blocks); **observe** (subscribe to changes of a resource); easy to translate to and from HTTP;
   - requests are **confirmable** (must be acknowledged; resent if not) or **non-confirmable**; responses are an **acknowledgement** or a **reset** ("I can't handle that message").
 
@@ -349,7 +359,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 
 ## 7. Putting it all together: being online, decoded
 **Sheet 6 ex. 8: boot your PC, open webmail, log in, send a mail** (the official answer):
-1. **Boot:** **DHCP** (over UDP, IPv4, Ethernet or Wi-Fi) or **SLAAC** (IPv6) gets an IP address, plus the gateway and the DNS server (CN 05 §8). ARP or NDP finds the gateway's MAC (CN 05 §3).
+1. **Boot:** **DHCP** (over UDP, IPv4, Ethernet or Wi-Fi) or **SLAAC** (IPv6) gets an IP address, plus the gateway and the DNS server ([[CN 05 Network Layer IP#8. Address autoconfiguration|CN 05 §8]]). ARP or NDP finds the gateway's MAC ([[CN 05 Network Layer IP#3. Address resolution ARP and NDP|CN 05 §3]]).
 2. **Open https://webmail…:** **DNS** (over UDP) for the server's IP; the **TCP** handshake; **TLS**; an **HTTP** GET.
 3. **Log in:** an **HTTP POST** (the log-in form); the webmail server then talks **IMAP** to the mail server, over TCP/IP.
 4. **Send a mail:** an **HTTP POST** (maybe PUT) to the webmail; it hands the mail to the MTA with **SMTP**; the MTAs deliver it with SMTP, using an MX lookup in DNS.
@@ -378,7 +388,7 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 **"What does it mean to be online?" (the summary storyline), decoded:**
 - Watching a video or a web page = **HTTP** over **TCP** over **IP**; the IP packets are **routed** hop by hop (CN 06); the last hop is **Wi-Fi or Ethernet** to the local **gateway**.
 - Streaming and gaming prefer **UDP** (low delay, CN 07).
-- E-mail is confidential **in transit** with **TLS**, and **end to end** only with **PGP/GPG** or **S/MIME** (§5.1).
+- E-mail is confidential **in transit** with **TLS**, and **end to end** only with **PGP/GPG** or **S/MIME** ([[#5.1 Problems and security, decoded|§5.1]]).
 - Wireless: the data travels as **radio waves** (CN 02), and access to the shared air is organised by **CSMA/CA** (CN 04).
 
 **The key-term list = the exam's scope.** Each group, with where it's explained:
@@ -404,29 +414,29 @@ Every answer starts with a three-digit code. The **first digit** gives the class
 ## ✍️ The practice questions, decoded
 
 **The script's summary questions:**
-1. **Do we need standardised application protocols?** → §1: technically no, in practice yes (interoperability, reuse, shared services).
+1. **Do we need standardised application protocols?** → [[#1. Why application layer protocols?|§1]]: technically no, in practice yes (interoperability, reuse, shared services).
 2. **TCP or UDP for an application protocol?**
    - **TCP** if it needs reliability, order or large transfers: HTTP/1–2, SMTP, IMAP, SSH;
    - **UDP** if it needs low delay, small idempotent question-and-answer exchanges, multicast/broadcast, or must run on very constrained devices, and can live with (or handle) losses: DNS, DHCP, NTP, VoIP, CoAP. QUIC builds its own reliability on top of UDP.
 3. **Important application protocols** → DNS, DHCP, NTP, HTTP(S), SMTP, IMAP, POP3, SSH, Telnet, FTP; for IoT, MQTT and CoAP.
-4. **FQDN** → §2.1: the complete name up to the root, ending with a dot: `teaching.dahahm.de.`.
-5. **What happens when you open a web page** → §2.3 + §4.3:
+4. **FQDN** → [[#2.1 The domain namespace, decoded|§2.1]]: the complete name up to the root, ending with a dot: `teaching.dahahm.de.`.
+5. **What happens when you open a web page** → [[#2.3 How a name is resolved, decoded|§2.3]] + §4.3:
    1. a DNS lookup (resolver → root → TLD → authoritative);
    2. the TCP handshake to port 80/443 (plus TLS);
    3. an HTTP GET with the `Host:` header;
    4. the answer: status line + header + body (HTML);
    5. the browser then requests the further objects (styles, pictures, scripts), over the same persistent connection (HTTP/1.1) or all at once (HTTP/2 and 3).
-6. **How an e-mail travels** → §5:
+6. **How an e-mail travels** → [[#5. E-mail|§5]]:
    1. the sender's MUA hands it to the sender's MTA (SMTP, submission port 587);
    2. that MTA looks up the recipient domain's **MX** record in DNS;
    3. it delivers to the recipient's MTA (SMTP, port 25), which stores it in the mailbox;
    4. the recipient's MUA fetches it with **IMAP** (the copy stays) or **POP3** (downloaded).
 
 **Sheet 6, ex. 7–8** (the original's answers come from last year's official solution, exercise session 11):
-- **7.1 DNS over UDP has no automatic loss recovery. A problem?** No: DNS questions are **idempotent** (§0.2). The program starts a **timer**, and if it runs out without an answer, it simply asks again.
+- **7.1 DNS over UDP has no automatic loss recovery. A problem?** No: DNS questions are **idempotent** ([[#0.2 Caches and "idempotent"|§0.2]]). The program starts a **timer**, and if it runs out without an answer, it simply asks again.
 - **7.2 UDP packets may be limited to 576 bytes. What about a longer name: two packets?** The problem can't occur: the standard requires names to be **shorter than 256 bytes**, so every name fits into one minimum-size packet. For other large answers, DNS can use TCP.
-- **7.3 Very small TTLs, so changes spread quickly?** Not in general: the shorter the TTL, the shorter answers can be cached → more questions, more load on the network and the name servers, and slower lookups (§2.3).
-- **7.4 Which domain names are valid?** Check each label against the rules of §2.1:
+- **7.3 Very small TTLs, so changes spread quickly?** Not in general: the shorter the TTL, the shorter answers can be cached → more questions, more load on the network and the name servers, and slower lookups ([[#2.3 How a name is resolved, decoded|§2.3]]).
+- **7.4 Which domain names are valid?** Check each label against the rules of [[#2.1 The domain namespace, decoded|§2.1]]:
   - `mail.frankfurt-university.de.` → **valid**;
   - `www.frankfurt/university.de.` → **invalid**: `/` isn't allowed (only the hyphen);
   - `sea-01.cit.frankfurt-university.de.` → **valid**;
@@ -435,35 +445,35 @@ Every answer starts with a three-digit code. The **first digit** gives the class
   - `1www.frankfurt-university.de.` → **valid**: a label may start with a digit; it just mustn't be *all* digits;
   - `www.frankfurt.-university.de.` → **invalid**: the label `-university` **starts with a hyphen**;
   - `myhost.local.domain.` → valid **syntax**, but it won't resolve on the Internet: there's no TLD called `domain`.
-- **8.1–8.3 Which protocols for boot → webmail → log-in → send?** → §7.
+- **8.1–8.3 Which protocols for boot → webmail → log-in → send?** → [[#7. Putting it all together being online, decoded|§7]].
 - **8.4 IP address or name?** A label may not be all digits. `176.9.70.110` has only numeric labels → it must be an **IP address**; anything with a non-numeric label is a **name**, and gets looked up in DNS.
 - **8.5 404 by IP, 200 by name?** 200 = success; 404 = resource not found. The server hosts several **vhosts** on one IP address and picks the site by the `Host:` header. The bare IP matches no name, so a default configuration is used, which doesn't have that page (§4.3).
 - **8.6 Two e-mail protocols and their service** → **SMTP**: transfer between MTAs, and sending from the MUA. **IMAP** and **POP**: fetching mail from the server (IMAP keeps it there, POP downloads it).
 
 **The extra drills, decoded:**
 - **Drill A (mock exam Q1(h)):** "Since DNS, IP addresses are obsolete" → **wrong**: DNS only **translates** names into IP addresses; every packet is still addressed with IP addresses.
-- **Drill B:** (a) IPv6 address → **AAAA**; (b) where to deliver mail → **MX**; (c) an alias → **CNAME**; (d) the name for 192.109.234.218 → **PTR** (§2.2).
-- **Drill C:** the HTTP versions in one line each → §4.4.
+- **Drill B:** (a) IPv6 address → **AAAA**; (b) where to deliver mail → **MX**; (c) an alias → **CNAME**; (d) the name for 192.109.234.218 → **PTR** ([[#2.2 Zones, root servers, resource records, decoded|§2.2]]).
+- **Drill C:** the HTTP versions in one line each → [[#4.4 HTTP versions, decoded|§4.4]].
 - **Drill D:** for reading mail on a phone **and** a laptop → **IMAP**: mail stays on the server and is kept in sync, so every device sees the same state. POP3 typically downloads and deletes.
 
 ## ✅ The "Can I…?" list, decoded
 
 | Item | Section |
 |---|---|
-| what the application layer holds; why standards matter | §1 |
-| the four reasons DNS uses UDP; when it uses TCP | §2 |
-| the DNS tree, TLD, zone, FQDN; checking names against the label rules | §2.1–2.2 |
-| the record types and an RR's five fields | §2.2 |
-| resolution root → TLD → authoritative; iterative vs. recursive; root servers and anycast | §2.2–2.3 |
-| the TTL trade-off; what DNSSEC adds | §2.3 |
-| Telnet vs. SSH | §3 |
-| stateless HTTP, cookies, methods, status codes, vhosts | §4.1–4.3 |
+| what the application layer holds; why standards matter | [[#1. Why application layer protocols?\|§1]] |
+| the four reasons DNS uses UDP; when it uses TCP | [[#2. DNS the Domain Name System\|§2]] |
+| the DNS tree, TLD, zone, FQDN; checking names against the label rules | [[#2.1 The domain namespace, decoded\|§2.1–2.2]] |
+| the record types and an RR's five fields | [[#2.2 Zones, root servers, resource records, decoded\|§2.2]] |
+| resolution root → TLD → authoritative; iterative vs. recursive; root servers and anycast | [[#2.2 Zones, root servers, resource records, decoded\|§2.2–2.3]] |
+| the TTL trade-off; what DNSSEC adds | [[#2.3 How a name is resolved, decoded\|§2.3]] |
+| Telnet vs. SSH | [[#3. Remote command lines Telnet and SSH, decoded\|§3]] |
+| stateless HTTP, cookies, methods, status codes, vhosts | [[#4.1 Methods, decoded\|§4.1–4.3]] |
 | the full sequence for loading a page | §4.3 |
-| HTTP/1.0, 1.1, 2, 3 | §4.4 |
-| MUA/MTA; envelope, header, body; SMTP vs. POP vs. IMAP; an SMTP dialogue | §5 |
-| spam, phishing, spoofing and their countermeasures | §5.1 |
-| MQTT, CoAP, Signal | §6 |
-| all the protocols in "boot → webmail → send" | §7 |
+| HTTP/1.0, 1.1, 2, 3 | [[#4.4 HTTP versions, decoded\|§4.4]] |
+| MUA/MTA; envelope, header, body; SMTP vs. POP vs. IMAP; an SMTP dialogue | [[#5. E-mail\|§5]] |
+| spam, phishing, spoofing and their countermeasures | [[#5.1 Problems and security, decoded\|§5.1]] |
+| MQTT, CoAP, Signal | [[#6. More application protocols (IoT and messaging), decoded\|§6]] |
+| all the protocols in "boot → webmail → send" | [[#7. Putting it all together being online, decoded\|§7]] |
 
 ---
 

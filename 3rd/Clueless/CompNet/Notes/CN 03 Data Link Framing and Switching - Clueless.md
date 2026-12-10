@@ -1,15 +1,25 @@
 ---
+title: Data Link Framing and Switching (explained from zero)
+aliases:
+  - CN 03 Clueless
 course: Computer Networks
+code: CN 03
+type: clueless
 companion-to: "[[CN 03 Data Link Framing and Switching]]"
-assumes: "CN 01–02, original and Clueless versions"
-tags: [cn, clueless]
+assumes: CN 01–02, original and Clueless versions
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 02 Physical Layer - Clueless]]"
+next: "[[CN 04 Data Link MAC and Error Control - Clueless]]"
+tags:
+  - cn
+  - clueless
 ---
 
 # CN 03 — Data Link Layer: Framing and Switching, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[CN 03 Data Link Framing and Switching]] · **Assumes you know:** CN 01 and CN 02 (bits and bytes, binary numbers, layers, Manchester code, switches as "boxes that connect devices").
-> 1. Read **§0** first: this lecture writes bytes in **hexadecimal**, and you need that to follow every example.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: this lecture writes bytes in **hexadecimal**, and you need that to follow every example.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -43,7 +53,7 @@ tags: [cn, clueless]
 - "**LSb first**" means a device sends the rightmost bit of each byte first, so on the wire the byte appears **mirrored**. That's why the original says the preamble byte 0x55 (`01010101`) appears on the wire as `10101010`.
 
 ### 0.3 Control characters
-- Text is stored as bytes using a table like **ASCII** (CN 01): every letter has a number. The first few numbers of ASCII aren't letters but **control characters**: special "commands" that were meant to steer old teleprinters and data links: "start of text", "end of text", and so on. BISYNC (§2.2) uses five of them.
+- Text is stored as bytes using a table like **ASCII** (CN 01): every letter has a number. The first few numbers of ASCII aren't letters but **control characters**: special "commands" that were meant to steer old teleprinters and data links: "start of text", "end of text", and so on. BISYNC ([[#2.2 Byte / character stuffing (BISYNC)|§2.2]]) uses five of them.
 
 ### 0.4 Graphs, cycles and trees (needed for §6)
 - In maths, a **graph** is a set of **nodes** (dots) connected by **edges** (lines). A network drawing is a graph: devices are nodes, links are edges.
@@ -54,17 +64,17 @@ tags: [cn, clueless]
 ---
 
 ## The two opening boxes, decoded
-- **Big picture:** the physical layer (CN 02) only delivers a long, unbroken stream of bits. The **data link layer** (layer 2) cuts that stream into packages called **frames** and moves them between devices that are **directly connected** (on the same cable or the same LAN). It has five jobs: **framing** (§2), **addressing** with MAC addresses (§4), **media access** (who may send now; CN 04), **error control** (spot damaged frames; CN 04) and **flow control** (don't send faster than the receiver can take in, like not pouring water faster than a funnel drains). This note covers framing, the Ethernet frame, MAC addresses, switches, and loops.
-- **Exam focus:** hands-on tasks: decode a BISYNC frame (§2.2), stuff and unstuff bits (§2.3), know the Ethernet frame fields and sizes (§3), read a MAC address (§4), simulate a switch learning (§5.2), and find which ports the Spanning Tree Protocol switches off (§6.4).
+- **Big picture:** the physical layer (CN 02) only delivers a long, unbroken stream of bits. The **data link layer** (layer 2) cuts that stream into packages called **frames** and moves them between devices that are **directly connected** (on the same cable or the same LAN). It has five jobs: **framing** ([[#2. Framing|§2]]), **addressing** with MAC addresses ([[#4. MAC addresses|§4]]), **media access** (who may send now; CN 04), **error control** (spot damaged frames; CN 04) and **flow control** (don't send faster than the receiver can take in, like not pouring water faster than a funnel drains). This note covers framing, the Ethernet frame, MAC addresses, switches, and loops.
+- **Exam focus:** hands-on tasks: decode a BISYNC frame ([[#2.2 Byte / character stuffing (BISYNC)|§2.2]]), stuff and unstuff bits ([[#2.3 Bit stuffing (HDLC / PPP)|§2.3]]), know the Ethernet frame fields and sizes ([[#3. The Ethernet (IEEE 802.3) frame|§3]]), read a MAC address ([[#4. MAC addresses|§4]]), simulate a switch learning ([[#5.2 Learning bridges|§5.2]]), and find which ports the Spanning Tree Protocol switches off ([[#6.4 How STP works|§6.4]]).
 
 ---
 
 ## 1. The data link layer
 The original's table, decoded:
 - **Tasks:** the five jobs above.
-- **Devices:** **bridge** and **switch** (§5), and the modem (CN 02).
+- **Devices:** **bridge** and **switch** ([[#5. Bridges and switches|§5]]), and the modem (CN 02).
 - **Protocols:** **Ethernet**, **WLAN**, **Bluetooth**, **PPP** (*Point-to-Point Protocol*, for a direct line between exactly two devices).
-- **PDU** (the name of the package on this layer, CN 01 §3.2): the **frame**.
+- **PDU** (the name of the package on this layer, [[CN 01 Basics#3.2 ISO/OSI model|CN 01 §3.2]]): the **frame**.
 
 **Two sublayers.** Layer 2 is itself split into two halves:
 - **MAC** (*Media Access Control*), the **lower** half: deals with the medium: **addresses** and **who may send** on a shared cable or radio channel.
@@ -84,7 +94,7 @@ The original's table, decoded:
 | **Character count** | a parcel label saying "this parcel is 300 g" | a **length field** in the header says how many bytes follow. Simple. But if that number gets **damaged**, the receiver cuts in the wrong place and then **loses track of every frame after it**. Example: **DDCMP** (1974), a protocol of the computer maker **DEC** (*Digital Equipment Corporation*) for its network **DECnet**; the field is called *Count* |
 | **Byte / character stuffing** | "quote … unquote" in speech | special **control characters** mark the start and end. If those characters also occur inside the data, they get a warning marker in front (**escaped**). Frames mark themselves. But it's **tied to one character table** (e.g. ASCII). Example: IBM's **BISYNC** (1960s) |
 | **Bit stuffing** | the same idea, but at the level of single bits | a fixed **flag** bit pattern marks start and end; the sender **inserts extra bits** so the flag can never appear inside the data. **Works with any kind of data.** Costs a few extra bits. Example: **HDLC**, which **PPP** uses |
-| **Line code violations** | a signal that is "impossible" in normal text, like a red page in a book | use a signal shape the line code (CN 02 §2) **never** produces in normal data as the border. **No extra data** needed, but it only works with a suitable line code. Example: **Token Ring** (which uses Differential Manchester) |
+| **Line code violations** | a signal that is "impossible" in normal text, like a red page in a book | use a signal shape the line code ([[CN 02 Physical Layer#2. Data encoding in baseband line codes\|CN 02 §2]]) **never** produces in normal data as the border. **No extra data** needed, but it only works with a suitable line code. Example: **Token Ring** (which uses Differential Manchester) |
 
 ### 2.2 Byte / character stuffing (BISYNC)
 **The idea with a story.** You and a friend agree that the word **END** means "message over". But what if the message itself contains the word END ("the END of the film")? Your friend would stop reading too early. Fix: you agree on a warning word, **ESC**: "ESC END" means "this END is just part of the message". And if the message contains ESC itself, you write "ESC ESC". The receiver removes each warning word and keeps the word after it. That's **escaping**, and adding the warning words is **stuffing**.
@@ -103,7 +113,7 @@ The original's table, decoded:
 **The stuffing rule:** inside the payload, a data byte `03` (which looks like ETX) is sent as `10 03`, and a data byte `10` (which looks like DLE) is sent as `10 10`.
 **The receiver's rule:** after STX, read byte by byte. A `10` means "**the next byte is data, whatever it looks like**": drop the `10`, keep the next byte. A `03` **without** a `10` in front ends the payload.
 
-**Drawback:** this only works if the data consists of characters from that table. Newer protocols therefore work with bits (§2.3), so they can carry anything.
+**Drawback:** this only works if the data consists of characters from that table. Newer protocols therefore work with bits ([[#2.3 Bit stuffing (HDLC / PPP)|§2.3]]), so they can carry anything.
 
 **The worked example (sheet 3, ex. 1), step by step.** Every frame starts with `16 16 01 99 98 97 96 95 02` = SYN, SYN, SOH, a 5-byte header (`99 98 97 96 95`), STX. After that comes the payload, and the 2 bytes after the payload's end are the checksum.
 - **Frame 1:** `A1 A2 A3 A4 A5 03 A0 B7`. No `10` anywhere; the first `03` ends the payload. Payload `A1 A2 A3 A4 A5`; checksum `A0 B7`.
@@ -132,7 +142,7 @@ The original's table, decoded:
 
 ### 2.4 Line code violations
 - Idea: use a signal shape the line code **never** produces for normal data as the frame border, so it can't be confused with data.
-- **Token Ring** uses **Differential Manchester** (a Manchester variant, CN 02 §2.3), where every bit cell normally contains a level change. Its **starting delimiter** (the first byte of a frame) contains **4 deliberate violations**: cells **without** that change, which ordinary data can never contain. The **ending delimiter** (the second-last byte) has the same 4 violations.
+- **Token Ring** uses **Differential Manchester** (a Manchester variant, [[CN 02 Physical Layer#2.3 Manchester code|CN 02 §2.3]]), where every bit cell normally contains a level change. Its **starting delimiter** (the first byte of a frame) contains **4 deliberate violations**: cells **without** that change, which ordinary data can never contain. The **ending delimiter** (the second-last byte) has the same 4 violations.
 
 ---
 
@@ -141,9 +151,9 @@ An Ethernet frame is a fixed sequence of fields, like the boxes on a form. "B" =
 
 | Field | Size | What it's for, in plain words |
 |---|---|---|
-| **Preamble** | 7 B | seven times `10101010`: a steady "tick-tock" so the receiver can **tune its clock** to the sender (CN 02's clock recovery) and notice a frame is coming. (Stored as 0x55 = `01010101`, but sent LSb first, so it shows on the wire as `10101010`, §0.2) |
+| **Preamble** | 7 B | seven times `10101010`: a steady "tick-tock" so the receiver can **tune its clock** to the sender (CN 02's clock recovery) and notice a frame is coming. (Stored as 0x55 = `01010101`, but sent LSb first, so it shows on the wire as `10101010`, [[#0.2 "Most" and "least" significant\|§0.2]]) |
 | **SFD** (*Start Frame Delimiter*) | 1 B | `10101011` (0xD5): the last two bits break the pattern: "**the frame starts now**" |
-| **Destination MAC** | 6 B | the receiver's address (§4) |
+| **Destination MAC** | 6 B | the receiver's address ([[#4. MAC addresses\|§4]]) |
 | **Source MAC** | 6 B | the sender's address |
 | *VLAN tag* (optional) | 4 B | only present on networks split into **VLANs** (*virtual LANs*: one physical network divided into separate logical networks, standards 802.1Q / 802.1ad). Contains a **12-bit VLAN ID** (which virtual network) and a **3-bit priority** (how urgent) |
 | **Type** | 2 B | which layer-3 protocol is inside: **0x0800 = IPv4**, **0x86DD = IPv6**, **0x0806 = ARP** (CN 05) |
@@ -158,7 +168,7 @@ An Ethernet frame is a fixed sequence of fields, like the boxes on a form. "B" =
 - **Why a minimum?** Old Ethernet needed it to **detect collisions** (two senders at once on a shared cable): a sender must still be busy sending when the "collision!" news comes back to it. CN 04 explains this.
 
 **Reading the "check" box with the underbraces.** $\underbrace{7 + 1}_{\text{preamble, SFD}}$ is just a label: the brace says what that group of numbers is.
-- Minimum: $7 + 1$ (preamble, SFD) $+ 6 + 6 + 2$ (addresses and type) $+ 46$ (smallest payload, incl. pad) $+ 4$ (FCS) $= 72$ B. Without the 8 B of preamble and SFD: **64 B**, the number you'll meet again in "fragment-free" switching (§5.3).
+- Minimum: $7 + 1$ (preamble, SFD) $+ 6 + 6 + 2$ (addresses and type) $+ 46$ (smallest payload, incl. pad) $+ 4$ (FCS) $= 72$ B. Without the 8 B of preamble and SFD: **64 B**, the number you'll meet again in "fragment-free" switching ([[#5.3 Forwarding strategies when does a switch start passing a frame on?|§5.3]]).
 - Maximum: $7 + 1 + 6 + 6 + 2 + 1500 + 4 = 1526$ B; plus 4 for a VLAN tag = 1530 B.
 
 ### 3.1 Interframe spacing (interframe gap)
@@ -180,13 +190,13 @@ $$\text{gap} = \frac{96\,\text{bit}}{\text{data rate}}$$
 ### 4.1 Structure
 - The **first 24 bits (3 bytes)** = the **OUI** (*Organizationally Unique Identifier*): a number IEEE gives to each **manufacturer**. E.g. `00-00-0C` = Cisco, `00-03-93` = Apple, `00-02-B3` = Intel, `08-00-2B` = DEC. So from a MAC address you can often tell who made the card.
 - The **last 24 bits** are numbered by the manufacturer itself: $2^{24} = 16\,777\,216$ addresses per OUI.
-- **The I/G bit** (*Individual / Group*) = the **least significant (rightmost) bit of the first byte** (§0.2):
+- **The I/G bit** (*Individual / Group*) = the **least significant (rightmost) bit of the first byte** ([[#0.2 "Most" and "least" significant|§0.2]]):
   - **0** → **unicast**: the frame is for **one** device;
   - **1** → **multicast / broadcast**: the frame is for a **group**.
 - **Broadcast address**: all 48 bits set to 1 = **`FF-FF-FF-FF-FF-FF`**. Every device in the **broadcast domain** receives it. (*Broadcast domain* = all devices a broadcast reaches: the whole LAN, up to the next router.)
 - A group frame is **sent once**, but the switch **copies it out of several (maybe all) of its sockets**.
 
-**The unicast-or-multicast example, decoded:** look only at the **first byte**, turn it into bits (§0.1), check the **last** bit.
+**The unicast-or-multicast example, decoded:** look only at the **first byte**, turn it into bits ([[#0.1 Hexadecimal ("hex") a short way to write bytes|§0.1]]), check the **last** bit.
 - `01-00-5E-…`: `01` = `0000 0001` → last bit **1** → multicast.
 - `00-16-41-…`: `00` = `0000 0000` → last bit **0** → unicast.
 - `33-33-…`: `33` = `0011 0011` → last bit **1** → multicast (this prefix is used by IPv6).
@@ -196,7 +206,7 @@ $$\text{gap} = \frac{96\,\text{bit}}{\text{data rate}}$$
 ### 4.2 Uniqueness and security
 - A MAC address is meant to be fixed and unique worldwide, but most systems let **software change it**.
 - Some Wi-Fi access points only let in devices from a list of allowed MAC addresses (a **MAC filter**). That's **weak security**: an attacker just copies an allowed address. Faking a MAC address = **MAC spoofing**.
-- Linux commands (CN 01 §5):
+- Linux commands ([[CN 01 Basics#5. Lab measuring throughput (sheet 1, ex. 10; sheet 0 basics)|CN 01 §5]]):
   - `ip link` (older: `ifconfig`): show your own MAC address(es);
   - `ip neigh`: show the MAC addresses of your neighbours (devices your computer has talked to recently, mostly the router);
   - `ip link set dev <if> address <MAC>`: set a new MAC address on the network socket `<if>` (fill in its name, e.g. `eth0`).
@@ -209,7 +219,7 @@ $$\text{gap} = \frac{96\,\text{bit}}{\text{data rate}}$$
 - Layer-1 devices (repeater, hub; CN 01) only **lengthen** one network: they copy signals and understand nothing.
 - A **bridge** works on layer 2: it reads frames and **connects different physical networks**, often of different kinds (e.g. Wi-Fi and cable). Each connection socket is a **port**; a bridge has **at least 2**.
 - A **switch** is simply a **bridge with more than 2 ports**.
-- Bridges and switches **check each frame's checksum** (§3) and drop damaged ones. They're **transparent**: the computers don't even notice they're there.
+- Bridges and switches **check each frame's checksum** ([[#3. The Ethernet (IEEE 802.3) frame|§3]]) and drop damaged ones. They're **transparent**: the computers don't even notice they're there.
 - **Virtual bridges** exist as software, e.g. to connect **virtual machines** (simulated computers running inside a real one) or several network cards of one computer.
 - Example: a **WLAN bridge** gives devices that only have a cable socket (RJ45, CN 02) — a printer, a desktop, a game console — access to a Wi-Fi network.
 
@@ -241,18 +251,18 @@ Admins could type in table entries by hand, but normally don't need to. **Manage
 | **Store-and-forward** | the **whole frame** has arrived, been stored, and its **checksum checked** | never forwards a damaged frame; slowest, because it waits for the full frame (this is CN 01's "waiting time") |
 | **Cut-through** | the **destination address** has arrived (the first bytes) | fastest; but damaged frames get forwarded, because the checksum at the end hasn't arrived yet |
 | **Adaptive cut-through** | it works cut-through, but if too many damaged frames show up (an **error threshold**), it switches to store-and-forward | adapts to the quality of the line |
-| **Fragment-free cut-through** | the **first 64 bytes** have arrived without problems | **collision fragments** (the broken leftovers of a collision, always shorter than 64 bytes; §3's minimum) are filtered out, and it's still fast |
+| **Fragment-free cut-through** | the **first 64 bytes** have arrived without problems | **collision fragments** (the broken leftovers of a collision, always shorter than 64 bytes; [[#3. The Ethernet (IEEE 802.3) frame\|§3]]'s minimum) are filtered out, and it's still fast |
 
 ---
 
 ## 6. Loops and the Spanning Tree Protocol
 
 ### 6.1 Why loops are a problem
-- Admins often add **extra cables** between switches on purpose, as a **backup** in case one breaks. But extra cables create **loops** (§0.4): circular paths.
+- Admins often add **extra cables** between switches on purpose, as a **backup** in case one breaks. But extra cables create **loops** ([[#0.4 Graphs, cycles and trees (needed for §6)|§0.4]]): circular paths.
 - On layer 2 there may be **only one active path** to each destination. With a loop:
   - frames get **copied** and arrive several times;
   - the network slows down, up to **total failure**.
-- **Ethernet frames have no "time to live" / hop limit**: nothing counts how many times a frame was passed on, so a frame in a loop **goes round forever**. (IP packets do have such a counter; CN 05.) Broadcasts are never "learned" (§5.2), so a broadcast in a loop never stops and keeps multiplying: a **broadcast storm**.
+- **Ethernet frames have no "time to live" / hop limit**: nothing counts how many times a frame was passed on, so a frame in a loop **goes round forever**. (IP packets do have such a counter; CN 05.) Broadcasts are never "learned" ([[#5.2 Learning bridges|§5.2]]), so a broadcast in a loop never stops and keeps multiplying: a **broadcast storm**.
 
 **The script's 3-switch loop, explained:** three switches wired in a triangle, tables empty. Computer A (on switch 1, port 1) sends to B.
 1. Switch 1 learns "A = port 1". B is unknown → it floods to its ports 2 and 3 (towards switches 2 and 3).
@@ -261,18 +271,18 @@ Admins could type in table entries by hand, but normally don't need to. **Manage
 4. So every frame A sends leaves **2 copies circling forever**. More frames → the network drowns.
 
 ### 6.2 Spanning tree
-- Draw the network as a **graph** (§0.4): switches and network segments are nodes, links are edges. With backup links, the graph has **cycles**.
+- Draw the network as a **graph** ([[#0.4 Graphs, cycles and trees (needed for §6)|§0.4]]): switches and network segments are nodes, links are edges. With backup links, the graph has **cycles**.
 - A **spanning tree** = a **subgraph that still reaches all nodes ("spans" them) but has no cycles**: some edges are switched off until exactly one path remains between any two points.
 - **STP** (*Spanning Tree Protocol*) computes such a tree: the bridges **block single ports** until the network is cycle-free. The cables stay plugged in; the blocked ports just don't pass frames.
   - Invented in the **1980s** by **Radia Perlman** at **DEC**; standard **IEEE 802.1D**.
   - **Dynamic**: if a bridge or cable fails, STP computes a new tree and may re-open a blocked port. That's how the backup cable becomes useful.
 
 ### 6.3 Bridge ID
-Every bridge needs a unique ID so they can agree on who's "the boss" (§6.4).
+Every bridge needs a unique ID so they can agree on who's "the boss" ([[#6.4 How STP works|§6.4]]).
 - **8 bytes** = **priority (2 bytes) + MAC address (6 bytes)**. The MAC is the one of the bridge's port with the lowest port number.
 - **Priority:** a number **0–65 535**, chosen by the admin; **default 32 768**. **Lower = more important.**
 - **Comparing two IDs:** compare the priorities first; only if they're equal, compare the MAC addresses. The **lowest ID wins**.
-- **Cisco's extension (Extended System ID):** Cisco runs **one spanning tree per VLAN** (§3), so the ID must also say which VLAN it's about. The 2 priority bytes (16 bits) are split:
+- **Cisco's extension (Extended System ID):** Cisco runs **one spanning tree per VLAN** ([[#3. The Ethernet (IEEE 802.3) frame|§3]]), so the ID must also say which VLAN it's about. The 2 priority bytes (16 bits) are split:
   - the first **4 bits** = the priority. Those 4 bits are the "big" bits of a 16-bit number, worth 32 768, 16 384, 8192 and 4096. Any combination of them is a **multiple of 4096**, so only 16 priorities are possible: 0, 4096, 8192, …, 57 344, 61 440;
   - the other **12 bits** = the **VLAN ID** (the same number as in the VLAN tag). 12 bits allow $2^{12} = 4096$ VLANs.
 
@@ -308,16 +318,16 @@ Bridges talk to their neighbours with small messages called **BPDUs** (*Bridge P
 ## ✍️ The practice questions, decoded
 The original's practice covers sheet 3, ex. 1–5 and 7; ex. 6 (media access control) is in CN 04. Its worked answers to ex. 1, 2 and 5 are marked as matching the **official answers** (published in this year's exercise session 06).
 
-1. **Mark the payload** → same steps as frame 3 in §2.2: pairs `10 03` → `03`, `10 10` → `10`, `10 03` → `03`, then the bare `03` ends it.
+1. **Mark the payload** → same steps as frame 3 in [[#2.2 Byte / character stuffing (BISYNC)|§2.2]]: pairs `10 03` → `03`, `10 10` → `10`, `10 03` → `03`, then the bare `03` ends it.
 2. **Stuff `0111 1111 1111 0110`** → there are eleven 1s in a row after the first 0. A 0 goes after the first five and after the next five; the eleventh 1 follows; then `0110`. Result: `011111 0 11111 0 1 0110` = 18 bits.
 3. **Destuff `0111110111110010`** → find each "five 1s then 0" and delete that 0: `011111[0]11111[0]010` → `01111111111010`.
-4. **Addresses, broadcast, spoofing** → §4.
-5. **Bridges vs. switches, learning vs. dumb** → §5.1–5.2.
-6. **Forwarding table** → §5.2.
-7. **Loops, STP, spanning tree, root** → §6.
+4. **Addresses, broadcast, spoofing** → [[#4. MAC addresses|§4]].
+5. **Bridges vs. switches, learning vs. dumb** → [[#5.1 Devices|§5.1–5.2]].
+6. **Forwarding table** → [[#5.2 Learning bridges|§5.2]].
+7. **Loops, STP, spanning tree, root** → [[#6. Loops and the Spanning Tree Protocol|§6]].
 8. **Root bridge drill:** B1 has priority 32 768; B2 and B3 both have 4096, which is lower, so B1 is out. B2 and B3 tie on priority → compare MACs: …02 is lower than …09 → **B3** is root.
-9. **Ethernet sizes and gap** → §3 and §3.1.
-10. **Forwarding strategies** → §5.3.
+9. **Ethernet sizes and gap** → [[#3. The Ethernet (IEEE 802.3) frame|§3]] and [[#3.1 Interframe spacing (interframe gap)|§3.1]].
+10. **Forwarding strategies** → [[#5.3 Forwarding strategies when does a switch start passing a frame on?|§5.3]].
 11. **Research questions:**
     - **802.11ad ("WiGig")**: a Wi-Fi version in the **60 GHz** band; up to about 7 Gbit/s, but only reaches across **one room**; uses **beamforming** (aiming the radio signal at the receiver instead of spreading it everywhere).
     - **RFC 7668** (IPv6 over Bluetooth Low Energy) builds on the **6LoWPAN** documents: RFC 4944 (IPv6 over small sensor radios, IEEE 802.15.4), RFC 6282 (squeezing the headers smaller = *header compression*), RFC 6775 (a lighter way for devices to find their neighbours), plus RFC 4862 (devices giving themselves IPv6 addresses automatically).
@@ -326,7 +336,7 @@ The original's practice covers sheet 3, ex. 1–5 and 7; ex. 6 (media access con
 12. **Script summary** → this whole note in one answer.
 
 ## ✅ The "Can I…?" list, decoded
-Tasks, devices, sublayers → §1 · four framing methods → §2.1 · BISYNC and bit stuffing → §2.2–2.3 · Ethernet frame and sizes → §3 · MAC addresses → §4 · learning bridge and strategies → §5 · loops and STP → §6 · Cisco bridge ID → §6.3.
+Tasks, devices, sublayers → [[#1. The data link layer|§1]] · four framing methods → [[#2.1 Four ways to mark frame borders|§2.1]] · BISYNC and bit stuffing → [[#2.2 Byte / character stuffing (BISYNC)|§2.2–2.3]] · Ethernet frame and sizes → [[#3. The Ethernet (IEEE 802.3) frame|§3]] · MAC addresses → [[#4. MAC addresses|§4]] · learning bridge and strategies → [[#5. Bridges and switches|§5]] · loops and STP → [[#6. Loops and the Spanning Tree Protocol|§6]] · Cisco bridge ID → [[#6.3 Bridge ID|§6.3]].
 
 ---
 

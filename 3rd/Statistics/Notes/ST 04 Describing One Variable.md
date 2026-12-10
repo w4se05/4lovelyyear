@@ -1,13 +1,28 @@
 ---
-course: Statistics
-part: 2 (Descriptive statistics), sections 1–9
 title: Frequency Tables, Bar and Pie Charts, Histograms, ECDF, Location, Quantiles, Spread, Boxplots, Skewness, Density and Violin Plots
+aliases:
+  - ST 04
+course: Statistics
+code: ST 04
+type: note
+part: 2 (Descriptive statistics), sections 1–9
 source: WS2627/Statistics/Lect/Statistics_Part_2_Nov_19_2026.pdf, sections 2–9 (printed p. 5–15)
 sheet: exercises at the end of each section of Notes Part 2; datasets iris, mtcars, faithful, mpg, penguins, diamonds
-tags: [st, note]
+status:
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 03 Expectation, Limit Theorems and Monte Carlo]]"
+next: "[[ST 05 Two Variables, Contingency Tables and Data Workflow]]"
+clueless: "[[ST 04 Describing One Variable - Clueless]]"
+cards:
+  - "[[ST-P2 Descriptive]]"
+tags:
+  - st
+  - note
 ---
 
 # ST 04 — Describing One Variable
+
+> [!nav] ↑ [[00 Statistics Plan|Plan]] · ← [[ST 03 Expectation, Limit Theorems and Monte Carlo|ST 03]] · → [[ST 05 Two Variables, Contingency Tables and Data Workflow|ST 05]] · 🐣 [[ST 04 Describing One Variable - Clueless|Clueless version]] · 🃏 [[ST-P2 Descriptive|Cards ST-P2]]
 
 > [!abstract] The big picture
 > Descriptive statistics **summarises observed data** $x_1, \dots, x_n$; it makes no probability claims yet. For one variable you always do three things:
@@ -18,9 +33,9 @@ tags: [st, note]
 > The link to Part 1: the sample mean estimates $E[X]$, $s^2$ estimates $\text{Var}(X)$, and the **ECDF estimates the cdf**.
 
 > [!info] Exam focus
-> - Choose the right plot for the variable type and **label it** (title, axis names, units).
+> - Choose the right plot for the variable type and ==label it== (title, axis names, units).
 > - Compute summaries in R **with `na.rm = TRUE`** where data have NA (penguins!).
-> - Know **robust vs. non-robust** (median / IQR vs. mean / sd) and what an outlier does to each.
+> - Know ==robust vs. non-robust== (median / IQR vs. mean / sd) and what an outlier does to each.
 > - Read a boxplot and an ECDF; state the skew direction with mean vs. median.
 > - Answer the "True or false" questions of the notes with a reason or a counterexample.
 
@@ -34,6 +49,8 @@ tags: [st, note]
 > [!definition] Absolute and relative frequencies
 > For each category or value $a$: **absolute frequency $f(a) = \#\{i : x_i = a\}$**, **relative frequency $r(a) = f(a)/n$**. Relative frequencies sum to 1.
 > Scales: **nominal** (no order: species), **ordinal** (ordered: grades), **numerical** (discrete counts or continuous measurements).
+
+^def-absolute-and-relative-frequencies
 
 ```r
 table(iris$Species)                  # 50 50 50
@@ -54,6 +71,8 @@ addmargins(table(mtcars$cyl))        # adds the total 32
 > ```
 > `factor(cyl)`: cylinders is a number in mtcars; as a factor ggplot treats it as a category (one bar per level, no gaps).
 
+^def-bar-chart-and-pie-chart
+
 > [!example]- Notes exercises for section 2
 > 1. mtcars by cylinders: **4: 11, 6: 7, 8: 14**.
 > 2. Bar vs. pie: the bar chart shows at once that $8 > 4 > 6$ and by how much; in the pie, the 34 % vs. 44 % difference is hard to judge.
@@ -68,12 +87,16 @@ addmargins(table(mtcars$cyl))        # adds the total 32
 > Divide the axis into bins (class intervals); with $f_j$ observations in bin $j$ of width $d_j$ the bar height is **$h_j = f_j / d_j$** (a density), so that the **area** shows the frequency. With **equal widths** you may plot counts directly.
 > **Bin width matters:** too small = noisy, too large = hides structure (e.g. bimodality).
 > Rules of thumb for the number of bins k (n observations):
+>
 > | Rule | k |
 > |---|---|
 > | basic | $\sqrt{n}$ if $n \leq 1000$, $10 \cdot \log_{10} n$ if $n > 1000$ |
 > | Sturges | $1 + \log_2 n$ |
 > | Rice | $2 \cdot \sqrt[3]{n}$ |
+>
 > faithful ($n = 272$): $\sqrt{n} \approx 16.5$, Sturges $\approx 9.1$, Rice $\approx 13.0$.
+
+^def-histogram
 
 ```r
 ggplot(faithful, aes(eruptions)) + geom_histogram(binwidth = 0.2, fill = "steelblue", colour = "white") +
@@ -85,9 +108,11 @@ hist(faithful$waiting, breaks = "Sturges")          # base R; also "Scott", "FD"
 > 1. `faithful$waiting` with binwidth 1, 3, 10: width 1 is spiky (noise), width 3 shows **two clear peaks** (≈ 55 and ≈ 80 min), width 10 blurs them into a lumpy shape. **The data are bimodal**: two types of eruptions.
 > 2. "The height of a histogram bar always equals the relative frequency": **false**. With unequal widths (or `freq = FALSE`) the height is a **density** $f_j/(n\,d_j)$; the **area** equals the relative frequency.
 > 3. Grouped distribution of `faithful$eruptions`, width 0.5 (right-closed bins $(a, b]$):
+>
 >    | (1.5,2] | (2,2.5] | (2.5,3] | (3,3.5] | (3.5,4] | (4,4.5] | (4.5,5] | (5,5.5] |
 >    |---|---|---|---|---|---|---|---|
 >    | 55 | 37 | 5 | 9 | 34 | **75** | 54 | 3 |
+>
 >    R: `table(cut(faithful$eruptions, breaks = seq(1.5, 5.5, by = 0.5)))` (sum 272).
 
 ---
@@ -101,6 +126,8 @@ hist(faithful$waiting, breaks = "Sturges")          # base R; also "Scott", "FD"
 > - $F_n(x) = 0$ below the minimum, 1 from the maximum on.
 > Reading: **$F_n(50) = 0.65$** means 65 % of the observations are $\leq 50$. Median = the $x$ where $F_n$ first reaches 0.5.
 > It is the data version of the cdf $F(x) = P(X \leq x)$ from [[ST 02 Random Variables and Distributions]].
+
+^def-ecdf
 
 ```r
 Fn <- ecdf(faithful$waiting)
@@ -125,10 +152,14 @@ plot(Fn)                                 # base R
 > - **Median** $\tilde x$: sort the data; $n$ odd: $x_{((n+1)/2)}$; $n$ even: $(x_{(n/2)} + x_{(n/2+1)})/2$. At least half the data are $\leq \tilde x$ and at least half $\geq \tilde x$.
 > - **Mode**: most frequent value. Useful for categorical data; for continuous data often not unique or meaningless (all values different).
 
+^def-mean-median-mode
+
 > [!definition] Quantiles and the six-number summary
 > - The notes define **$\tilde x_p = \inf\{x : F_n(x) \geq p\}$** (the smallest $x$ where the ECDF reaches $p$). $Q_1 = \tilde x_{0.25}$, median $= \tilde x_{0.5}$, $Q_3 = \tilde x_{0.75}$.
 > - ⚠️ R's default `quantile()` is **type 7** (linear interpolation), the notes' definition is **type 1**. They can differ on small samples: for (1, 2, 2, 3, 10, 10), type 7 gives $Q_1 = 2$, median 2.5, $Q_3 =$ **8.25**; type 1 gives 2, 2, **10** (`quantile(x, type = 1)`). On large data the difference is negligible. Use R's default unless asked, and say so.
 > - **Six-number summary:** (min, $Q_1$, median, **mean**, $Q_3$, max) = what `summary(x)` prints.
+
+^def-quantiles-and-the-six-number-summary
 
 ```r
 mean(mtcars$hp)                          # 146.69
@@ -155,6 +186,8 @@ summary(mpg$cty)                         # 9 14 17 16.86 19 35
 > - **Sample variance $s^2 = \dfrac{1}{n - 1} \sum (x_i - \bar x)^2$** $= \dfrac{1}{n - 1}\left(\sum x_i^2 - n \bar x^2\right)$. R's `var` and `sd` divide by **$n - 1$**.
 > - **Standard deviation $s = \sqrt{s^2}$**, in the units of the data.
 > **Robust:** median, IQR (insensitive to a few extreme values). **Non-robust:** mean, variance, sd, range.
+
+^def-range-iqr-variance-standard-deviation
 
 ```r
 range(faithful$eruptions)                # 1.6 5.1 (two numbers: min and max!)
@@ -185,6 +218,8 @@ sd(mtcars$mpg)                           # 6.027
 > - **Outliers**: points beyond $Q_1 - 1.5 \cdot \text{IQR}$ or $Q_3 + 1.5 \cdot \text{IQR}$, drawn individually.
 > Reading: long upper whisker / median near the bottom of the box $\Rightarrow$ **right skew**; compare groups by medians (location) and box heights (spread).
 
+^def-boxplot
+
 ```r
 ggplot(iris, aes(Species, Sepal.Length)) + geom_boxplot(fill = "lightgray") +
   labs(title = "Sepal length by species", x = "Species", y = "Sepal length (cm)") + theme_minimal()
@@ -193,11 +228,13 @@ boxplot.stats(mpg$hwy)$out               # the outliers: 44 44 41 (beyond 27 + 1
 
 > [!example]- Notes exercises for section 7 (penguins bill length by species)
 > `ggplot(na.omit(penguins), aes(species, bill_length_mm)) + geom_boxplot()` (or keep NAs; ggplot drops them with a warning).
+>
 > | Species | $n$ | $Q_1$ | median | $Q_3$ | IQR |
 > |---|---|---|---|---|---|
 > | Adelie | 151 | 36.75 | 38.8 | 40.75 | 4.00 |
 > | Chinstrap | 68 | 46.35 | 49.55 | 51.08 | **4.73** |
 > | Gentoo | 123 | 45.30 | 47.3 | 49.55 | 4.25 |
+>
 > Outliers ($1.5 \cdot \text{IQR}$ rule, type-7 quartiles): one Gentoo at **59.6 mm**. **Largest IQR: Chinstrap.**
 > ```r
 > library(dplyr)
@@ -214,6 +251,8 @@ boxplot.stats(mpg$hwy)$out               # the outliers: 44 44 41 (beyond 27 + 1
 > - **Right-skewed** (long tail to the right, e.g. prices, incomes, rainfall): **mode $<$ median $<$ mean**.
 > - **Left-skewed**: mean $<$ median $<$ mode. **Symmetric**: all about equal.
 > - Exceptions exist (discrete, multimodal data), so **always look at the histogram or ECDF first**.
+
+^def-skewness-rules-of-thumb
 
 > [!example]- Notes exercises for section 8 (`diamonds$price`)
 > 1. The histogram (`ggplot(diamonds, aes(price)) + geom_histogram(binwidth = 500)`) has a peak at low prices and a long tail to the right: **right-skewed**.
@@ -233,6 +272,8 @@ boxplot.stats(mpg$hwy)$out               # the outliers: 44 44 41 (beyond 27 + 1
 >   geom_boxplot(width = 0.1) + theme_minimal()
 > ```
 > Notes exercise 9.2: violins show the **whole shape** (several peaks, where values concentrate); the boxplot shows only five numbers and outliers.
+
+^def-density-and-violin-plots
 
 > [!tip] Which plot when?
 > | Data | Plot |

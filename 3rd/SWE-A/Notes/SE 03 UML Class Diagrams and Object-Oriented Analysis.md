@@ -1,13 +1,26 @@
 ---
+title: 'UML Class Diagrams and Object-Oriented Analysis: Classes, Visibility, Relationships, Multiplicity, Abbott''s Heuristics, Naming Rules, Typical Mistakes'
+aliases:
+  - SE 03
 course: SWE-A (Software Engineering – Analysis)
+code: SE 03
+type: note
 lecture: 3
-title: UML Class Diagrams and Object-Oriented Analysis: Classes, Visibility, Relationships, Multiplicity, Abbott's Heuristics, Naming Rules, Typical Mistakes
 source: WS2627/SWA-E/SWEA_2026_3.pdf, class_diagram_wrapup.pdf, UMLNotationSummary.pdf
 sheet: Exercise 4
-tags: [se, note]
+status:
+up: "[[00 SWE-A Plan]]"
+prev: "[[SE 02 Requirements Engineering]]"
+next: "[[SE 04 UML Behaviour Diagrams]]"
+clueless: "[[SE 03 UML Class Diagrams and Object-Oriented Analysis - Clueless]]"
+tags:
+  - se
+  - note
 ---
 
 # SE 03 — UML Class Diagrams and Object-Oriented Analysis
+
+> [!nav] ↑ [[00 SWE-A Plan|Plan]] · ← [[SE 02 Requirements Engineering|SE 02]] · → [[SE 04 UML Behaviour Diagrams|SE 04]] · 🐣 [[SE 03 UML Class Diagrams and Object-Oriented Analysis - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > A **class diagram** is a *static structure* diagram: it shows the classes of a system, their **attributes**, **operations** and the **relationships** between them. In this course it is used as an **analysis / domain model**: the concepts of the problem domain (Hotel, Room, Guest), not the Java code.
@@ -16,8 +29,8 @@ tags: [se, note]
 
 > [!info] Project and exercise focus
 > - Report: **one class diagram per person** (part of the ≥ 4 UML diagrams each), drawn in a UML tool, in **light mode**, with visibility, types, return types and multiplicities.
-> - Exercise 4: find the mistakes in a given class diagram (§8) and model a **Hotel Management System** (§9).
-> - The lecturer's list of **8 most popular mistakes** (§7) is the checklist your tutor uses: check every diagram against it before you submit.
+> - Exercise 4: find the mistakes in a given class diagram ([[#8. Exercise 4, task 1 mistakes in the hospital class diagram|§8]]) and model a **Hotel Management System** ([[#9. Exercise 4, task 2 Hotel Management System (my model)|§9]]).
+> - The lecturer's list of **8 most popular mistakes** ([[#7. The lecturer's 8 most popular mistakes|§7]]) is the checklist your tutor uses: check every diagram against it before you submit.
 
 ---
 
@@ -27,6 +40,8 @@ tags: [se, note]
 > - An **object** represents a real-world item (Car1, Car2, the hotel "Maritim Frankfurt"). It contains **data** (attributes, properties) and **actions** (methods, operations).
 > - A **class** is the abstraction of a group of objects of the same type (Car). Classes interact: they create objects, call methods, and inherit data and actions from other classes.
 > - OOP is popular (Java, C++, Python) but not the only paradigm: functional, aspect-oriented, procedural and logic programming also exist.
+
+^def-object-and-class
 
 ## 2. UML in a nutshell
 
@@ -55,6 +70,8 @@ tags: [se, note]
 > └──────────────────────────────────────┘
 > ```
 
+^def-a-class-is-a-box-with-three-compartments
+
 **Syntax rules (this is where most points are lost)**
 - Attribute: `visibility name: Type` (e.g. `- postcode: String`). Name first, then **colon**, then type.
 - Operation: `visibility name(arg1: Type1, arg2: Type2): ReturnType`. Arguments are separated by **commas**, each is `name: Type`, and the **return type** comes after the closing bracket (`void` if nothing).
@@ -69,7 +86,10 @@ tags: [se, note]
 > | `#` | protected | ✔ | ✔ | ✔ | ✘ |
 > | `~` | package (default) | ✔ | ✔ | ✘ | ✘ |
 > | `-` | private | ✔ | ✘ | ✘ | ✘ |
+>
 > Rule of thumb: **attributes private (`-`), operations public (`+`)** unless you have a reason. Leaving visibility out is mistake **E**.
+
+^def-visibility-symbol-in-front-of-the-name
 
 ---
 
@@ -79,6 +99,8 @@ tags: [se, note]
 > **Dependency < Association < Aggregation < Composition**
 > **using < knowing < grouping < owning**
 > Plus **generalisation** ("is a"), which is a different kind of relationship (between classes, not between objects).
+
+^def-the-ladder-of-strength
 
 | Relationship | Notation | Meaning | Lifetime | Example | Java idea |
 |---|---|---|---|---|---|
@@ -105,9 +127,12 @@ tags: [se, note]
 > | `1..*` | at least one | a company has at least one employee |
 > | `n..m` | a range, n ≤ m | a team has 5 to 10 members (`5..10`) |
 > | `n` | exactly n | a car has 4 wheels |
+>
 > **How to read it**: follow the line from the start class and read the number at the **far end**: "Each A is associated with *multiplicity* B's."
 > `Hotel 1 ◆———— 5..* Room` reads "each hotel has at least 5 rooms; each room belongs to exactly one hotel".
 > A range like `4..2` (lower bound bigger than upper bound) is invalid.
+
+^def-multiplicity-cardinality
 
 ---
 
@@ -121,6 +146,8 @@ tags: [se, note]
 > 5. Find **attributes**.
 > 6. Find **methods**.
 
+^def-the-6-steps-of-ooa
+
 > [!definition] Abbott's linguistic heuristics (Abbott 1983)
 > | Grammatical construct | Model component | Example |
 > |---|---|---|
@@ -132,7 +159,10 @@ tags: [se, note]
 > | Possessive verb, "have" | **Aggregation / composition** | has, consists of |
 > | Modal verb | **Constraint** | must be |
 > | Adjective | **Attribute** | four-sided, heavy, green |
+>
 > Abbott gives candidates, it **does not replace thinking**: "Table has legs" (composition, fine) but "Customer has account" (association, not ownership of a part); "Child is a person" (generalisation) but "**Mike** is a person" (an **object** of Person, not a subclass).
+
+^def-abbott-s-linguistic-heuristics-abbott-19
 
 > [!example]- Library example from the lecture
 > Text: "… librarians catalog, organize and track library materials, including books, journals, multimedia … Users can search for and borrow books, renew items, place holds, and manage their accounts online … librarians generate reports, analyze collection data and optimize resource allocation."
@@ -153,6 +183,8 @@ tags: [se, note]
 > - Java convention: **UpperCamelCase**, starts uppercase, **no spaces** (`MyClassName`).
 > - **No abbreviations**; use **domain terms** so domain experts can check the model.
 
+^def-naming-classes
+
 > [!definition] Deriving attributes
 > - Chosen by the class's **responsibility** for the data (CRC cards: Class, Responsibilities, Collaborators).
 > - **Nouns or adjective-nouns**, not verbs; **lowerCamelCase**; do **not repeat the class name** (in `Room` write `number`, not `roomNumber`; in `Hotel` write `name`, not `hotelName`).
@@ -162,6 +194,8 @@ tags: [se, note]
 > - **Outsource** groups of attributes with their own identity into their own class: street + postcode + city → `Address`; a person's details → `Person`.
 > - Choose sensible types: a postcode is a `String` (leading zeros, letters in UK codes), a count of rooms is an `int`, money is `double` (or a `Money` class).
 
+^def-deriving-attributes
+
 > [!definition] Deriving methods
 > - Defined by the behaviour the class shows **externally**; model the real-world interactions with other classes.
 > - **Single responsibility principle**: atomic operations; split `orderAndPay()` into `order()` and `pay()`.
@@ -169,10 +203,14 @@ tags: [se, note]
 > - **Descriptive** names: not `processData()`, `calculateResults()`, `helperMethod()`, `handleRequest()`.
 > - Verbs, lowerCamelCase, with parameter types and return type.
 
+^def-deriving-methods
+
 > [!definition] Deriving associations
 > 1. Start with a **simple association** (a plain line, no multiplicity, no diamonds).
 > 2. Check for a specific type: is A a **physical component** of B? a **logical component**? an **element / member** of B? does A **use** B? does A **own** B?
 > 3. **Name** the association. 4. Add **roles**. 5. Add **multiplicities**.
+
+^def-deriving-associations
 
 ---
 
@@ -380,7 +418,7 @@ tags: [se, note]
 > To show a **snapshot** of concrete instances and their links at one moment (e.g. `maritim: Hotel` with `room101: Room`), for example to check that multiplicities make sense. Mixing objects into a class diagram is mistake A. See [[SE 04 UML Behaviour Diagrams]].
 
 > [!question]- 8. For your smart glasses app: name 5 domain classes and 2 relationships.
-> Depends on your idea. Example for a museum guide app: `Visitor`, `Exhibit`, `Tour`, `Annotation`, `Language`; `Tour "1" o-- "1..*" Exhibit` (aggregation: exhibits exist outside a tour), `Exhibit "1" *-- "0..*" Annotation` (composition: an annotation belongs to one exhibit). Check against §7.
+> Depends on your idea. Example for a museum guide app: `Visitor`, `Exhibit`, `Tour`, `Annotation`, `Language`; `Tour "1" o-- "1..*" Exhibit` (aggregation: exhibits exist outside a tour), `Exhibit "1" *-- "0..*" Annotation` (composition: an annotation belongs to one exhibit). Check against [[#7. The lecturer's 8 most popular mistakes|§7]].
 
 ## ✅ Can I…?
 - [ ] draw a class box with correct attribute and operation syntax, visibility and types
@@ -393,4 +431,4 @@ tags: [se, note]
 - [ ] model the hotel system and justify each relationship
 
 ## 🔗 Sources
-Slides: `WS2627/SWA-E/SWEA_2026_3.pdf` · `class_diagram_wrapup.pdf` · `UMLNotationSummary.pdf` · Exercise 4 · Previous: [[SE 02 Requirements Engineering]] · Next: [[SE 04 UML Behaviour Diagrams]] · Checklist: [[SE UML Notation and Mistakes]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]
+Slides: [SWEA_2026_3.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/SWEA_2026_3.pdf) · [class_diagram_wrapup.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/class_diagram_wrapup.pdf) · [UMLNotationSummary.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/SWA-E/UMLNotationSummary.pdf) · Exercise 4 · Previous: [[SE 02 Requirements Engineering]] · Next: [[SE 04 UML Behaviour Diagrams]] · Checklist: [[SE UML Notation and Mistakes]] · Report: [[SE Report Skeleton]] · Plan: [[00 SWE-A Plan]]

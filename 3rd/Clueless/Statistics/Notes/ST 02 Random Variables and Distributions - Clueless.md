@@ -1,15 +1,25 @@
 ---
+title: Random Variables and Distributions (explained from zero)
+aliases:
+  - ST 02 Clueless
 course: Statistics
+code: ST 02
+type: clueless
 companion-to: "[[ST 02 Random Variables and Distributions]]"
 assumes: "[[ST 01 Probability Models, Counting and Bayes - Clueless]] and [[ST 01 Probability Models, Counting and Bayes]]"
-tags: [st, clueless]
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 01 Probability Models, Counting and Bayes - Clueless]]"
+next: "[[ST 03 Expectation, Limit Theorems and Monte Carlo - Clueless]]"
+tags:
+  - st
+  - clueless
 ---
 
 # ST 02 — Random Variables and Distributions, explained from zero
 
 > [!abstract] How to use this note
 > **Companion to:** [[ST 02 Random Variables and Distributions]] · **Assumes you know:** ST 01 (Ω and events, P, counting with $\binom{n}{k}$, conditional probability, independence, R basics like `sample`, `mean`, `runif`).
-> 1. Read **§0** first: a little calculus (**area under a curve** and **slope**), Greek letters, and what "mean" and "variance" mean.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: a little calculus (**area under a curve** and **slope**), Greek letters, and what "mean" and "variance" mean.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown symbol or R command? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -32,7 +42,7 @@ $$\int_a^b f(x)\,dx$$
 - A rule you'll see: the area under $x^n$ from 0 to 1 is $\dfrac{1}{n+1}$ (for $n > -1$). So under $x$ (i.e. $n = 1$) it's ½; that's a triangle of base 1 and height 1.
 
 ### 0.3 Slope (the derivative)
-- The **derivative** $f'(x)$ is the **slope** (steepness) of a curve at a point. Where a curve has its **peak**, its slope is **0**: that's how you find maximums (§3.2, ex. 3).
+- The **derivative** $f'(x)$ is the **slope** (steepness) of a curve at a point. Where a curve has its **peak**, its slope is **0**: that's how you find maximums ([[#3.2 R's four letters|§3.2]], ex. 3).
 
 ### 0.4 Greek letters and constants
 
@@ -42,8 +52,8 @@ $$\int_a^b f(x)\,dx$$
 | $\sigma$ | sigma | the standard deviation (spread); $\sigma^2$ = variance |
 | $\lambda$ | lambda | a rate ("how many per unit") |
 | $\alpha$ | alpha | a shape number |
-| $\rho$ | rho | correlation (§5) |
-| $\Phi$ | capital phi | the standard normal cdf (§2) |
+| $\rho$ | rho | correlation ([[#5. Two (or more) random variables together\|§5]]) |
+| $\Phi$ | capital phi | the standard normal cdf ([[#2. pmf, density and cdf\|§2]]) |
 | $\Gamma$ | capital gamma | the gamma function, a smooth version of the factorial: $\Gamma(n) = (n-1)!$ |
 | $e$ | | Euler's number, about 2.718; $e^{-x}$ shrinks fast as $x$ grows |
 | $\pi$ | pi | 3.14159… |
@@ -63,14 +73,14 @@ $$\int_a^b f(x)\,dx$$
   - the **pmf** $p(x) = P(X = x)$, for counts (discrete values);
   - the **density** $f(x)$, for measurements (continuous values), where probabilities are **areas** under $f$;
   - the **cdf** $F(x) = P(X \leq x)$, which works for every kind.
-  Most exam work: **recognise the named distribution** (binomial, Poisson, normal, …), write its parameters, compute with R's `d`/`p`/`q`/`r` functions (§3.2), and check by simulation.
+  Most exam work: **recognise the named distribution** (binomial, Poisson, normal, …), write its parameters, compute with R's `d`/`p`/`q`/`r` functions ([[#3.2 R's four letters|§3.2]]), and check by simulation.
 - **Exam focus:** which distribution when, and R's exact **parameter names** (`size`, `prob`, `rate`, `sd`); "at least k" for counts = $1 - P(X \leq k-1)$; for continuous variables "≤" and "<" give the same probability; the two **geometric** conventions; transforming a variable; simulating from uniforms; reading cdf plots.
 
 ---
 
 ## 1. Random variables and their distribution
-- A **random variable** is just a **rule that turns each outcome into a number**: $X: \Omega \to \mathbb{R}$ (§0.1). Two dice → "their sum". Weather → "the heating cost". You can add random variables outcome by outcome ("pointwise").
-- An **indicator** $\mathbb{1}_A$ is the random variable that is **1 if event A happens, else 0**. Its average is exactly $P(A)$. That's why `mean()` of TRUE/FALSE values estimates a probability (ST 01 §0.4).
+- A **random variable** is just a **rule that turns each outcome into a number**: $X: \Omega \to \mathbb{R}$ ([[#0.1 Functions and the arrow notation|§0.1]]). Two dice → "their sum". Weather → "the heating cost". You can add random variables outcome by outcome ("pointwise").
+- An **indicator** $\mathbb{1}_A$ is the random variable that is **1 if event A happens, else 0**. Its average is exactly $P(A)$. That's why `mean()` of TRUE/FALSE values estimates a probability (ST 01 [[#0.4 Greek letters and constants|§0.4]]).
 - The **distribution** of $X$ = the rule "**for any set B of numbers, how likely is X to land in B?**"
 - **Example 2.2.2 (weather):** rain/snow/clear have probabilities 0.40/0.15/0.45 and cause heating costs 3/6/2.7. So $X$ = 3 with probability 0.40, 6 with 0.15, 2.7 with 0.45. The formula with $\mathbb{1}_B(3)$ etc. just says: "add 0.40 if 3 is in B, add 0.15 if 6 is in B, …".
 
@@ -85,7 +95,7 @@ $$\int_a^b f(x)\,dx$$
 
 ### Discrete: the pmf
 - $X$ is **discrete** if its values can be listed (0, 1, 2, …), like counts. Its **pmf** (*probability mass function*) is $p_X(x) = P(X = x)$: a list of "value → probability" that adds up to 1.
-- Total probability (ST 01 §3.2) works with it: $P(A) = \sum_x P(X = x) \cdot P(A \mid X = x)$.
+- Total probability (ST 01 [[#3.2 R's four letters|§3.2]]) works with it: $P(A) = \sum_x P(X = x) \cdot P(A \mid X = x)$.
 
 ### Continuous: the density
 - $X$ is **continuous** if it can take **any** value in a range (a height, a waiting time). Then there's a **density** $f$: a curve ≥ 0 with total area 1, and
@@ -99,7 +109,7 @@ $$F_X(x) = P(X \leq x) \quad \text{("the probability of being at most } x\text{"
 - **Discrete:** F is a **staircase** that jumps by $p(x)$ at each possible value.
 - **Continuous:** F is the area under $f$ up to $x$; conversely $f$ is F's slope ($f = F'$).
 - **Useful:** $P(a < X \leq b) = F(b) - F(a)$; $P(X > x) = 1 - F(x)$.
-- **$\Phi(x)$** = the cdf of the **standard normal** distribution (§3), with the symmetry $\Phi(-x) = 1 - \Phi(x)$.
+- **$\Phi(x)$** = the cdf of the **standard normal** distribution ([[#3. The standard distributions|§3]]), with the symmetry $\Phi(-x) = 1 - \Phi(x)$.
 - **Mixture:** a weighted average of cdfs (weights ≥ 0, adding to 1) is again a cdf.
 
 **The examples, decoded:**
@@ -122,14 +132,14 @@ Each row is a **story**; recognise the story, and you know the formulas.
 | number of **failures before the first success** (rolls before the first six) | **Geometric($p$)**: $(1-p)^k p$ | $\frac{1-p}{p}$ · $\frac{1-p}{p^2}$ | `geom(k, prob = p)` |
 | failures before the **r-th** success | **Negative binomial($r$, $p$)** | $\frac{r(1-p)}{p}$ · $\frac{r(1-p)}{p^2}$ | `nbinom(k, size = r, prob = p)` |
 | number of **rare events in a fixed time or space** (calls per minute, typos per page) | **Poisson($\lambda$)**: $\dfrac{e^{-\lambda}\lambda^y}{y!}$ | $\lambda$ · $\lambda$ | `pois(y, lambda = λ)` |
-| successes when drawing **without replacement** (ST 01 §4) | **Hypergeometric** | $nM/N$ | `hyper(x, m, n, k)` ⚠️ |
+| successes when drawing **without replacement** ([[ST 01 Probability Models, Counting and Bayes#4. Independence\|ST 01 §4]]) | **Hypergeometric** | $nM/N$ | `hyper(x, m, n, k)` ⚠️ |
 | any value in $[L, R]$ **equally likely** | **Uniform[$L$, $R$]**: density $\frac{1}{R-L}$ | $\frac{L+R}{2}$ · $\frac{(R-L)^2}{12}$ | `unif(x, min = L, max = R)` |
-| a **waiting time** that's **memoryless** (§5) | **Exponential($\lambda$)**: $\lambda e^{-\lambda x}$ | $1/\lambda$ · $1/\lambda^2$ | `exp(x, rate = λ)` |
+| a **waiting time** that's **memoryless** ([[#5. Two (or more) random variables together\|§5]]) | **Exponential($\lambda$)**: $\lambda e^{-\lambda x}$ | $1/\lambda$ · $1/\lambda^2$ | `exp(x, rate = λ)` |
 | the **sum of α exponential** waiting times | **Gamma($\alpha$, $\lambda$)** | $\alpha/\lambda$ · $\alpha/\lambda^2$ | `gamma(x, shape = α, rate = λ)` |
 | **sums, averages, measurement errors**: the bell curve | **Normal $N(\mu, \sigma^2)$** | $\mu$ · $\sigma^2$ | `norm(x, mean = μ, sd = σ)` ⚠️ |
 
 - **Skewness** = how **lopsided** a distribution is (0 = symmetric; positive = a long tail to the right). **Excess kurtosis** = how **heavy the tails** are compared with the normal (0 = like the normal). The original lists them for four distributions (e.g. exponential: skewness 2, a long right tail).
-- **Family ties:** an exponential is a gamma with $\alpha = 1$; a gamma with large $\alpha$ looks normal; a binomial with many trials and a tiny $p$ (with $np = \lambda$) looks like a Poisson($\lambda$); uniform random numbers are the raw material for simulating all the others (§6).
+- **Family ties:** an exponential is a gamma with $\alpha = 1$; a gamma with large $\alpha$ looks normal; a binomial with many trials and a tiny $p$ (with $np = \lambda$) looks like a Poisson($\lambda$); uniform random numbers are the raw material for simulating all the others ([[#6. Simulating any distribution from uniforms|§6]]).
 
 **The R parameter traps, explained:**
 - `dhyper(x, m, n, k)`: **m** = number of **successes** in the urn, **n** = number of **failures** in the urn (not the total!), **k** = how many you draw.
@@ -157,10 +167,10 @@ Every distribution has four R functions, named by a letter + the distribution's 
   - counting **failures** (the notes, and R): $P(Z \geq k) = (1-p)^k$ ("the first k trials all fail"), so $P(5 \leq Z \leq 9) = 0.7^5 - 0.7^{10} = 0.1398$;
   - counting **trials** (the sheet): shift by one → $0.7^4 - 0.7^9 = 0.1997$.
   - **Say which convention you use** in the exam.
-- **Ex. 2.3.5 (which p makes 11 successes in 12 most likely?):** $g(p) = 12 p^{11}(1-p)$. At the peak the slope is 0 (§0.3): $g'(p) = 12 p^{10}(11 - 12p) = 0$ → $p = 11/12$. Sensible: the best guess for $p$ is the observed share 11/12 (the "**maximum likelihood**" idea). R: `seq(0, 1, by = 0.001)` = all values 0, 0.001, …, 1; `which.max` finds the position of the largest; `optimize` finds the maximum directly.
+- **Ex. 2.3.5 (which p makes 11 successes in 12 most likely?):** $g(p) = 12 p^{11}(1-p)$. At the peak the slope is 0 ([[#0.3 Slope (the derivative)|§0.3]]): $g'(p) = 12 p^{10}(11 - 12p) = 0$ → $p = 11/12$. Sensible: the best guess for $p$ is the observed share 11/12 (the "**maximum likelihood**" idea). R: `seq(0, 1, by = 0.001)` = all values 0, 0.001, …, 1; `which.max` finds the position of the largest; `optimize` finds the maximum directly.
 - **Ex. 2.4.4 (Exponential(4)):** $P(Z > z) = e^{-4z}$. $P(Z > 5) = e^{-20} \approx 0.000000002$. ⚠️ A simulation with a million draws almost certainly sees **zero** such cases (you'd expect 0.002 of them), so **for tiny probabilities, use the exact formula**.
 - **Ex. 2.5.4 (standard normal $N(0, 1)$**, mean 0 and sd 1): $P(2 < X < 7) = \Phi(7) - \Phi(2) \approx 1 - 0.97725$; $P(X \leq -3) = \Phi(-3) = 0.00135$.
-  - **Quantiles to know:** `qnorm(0.95)` = 1.645, `qnorm(0.975)` = **1.960** (the 1.96 of ST 01 §5), `qnorm(0.995)` = 2.576.
+  - **Quantiles to know:** `qnorm(0.95)` = 1.645, `qnorm(0.975)` = **1.960** (the 1.96 of [[ST 01 Probability Models, Counting and Bayes#5. Probabilities by simulation the recipe|ST 01 §5]]), `qnorm(0.995)` = 2.576.
 
 ---
 
@@ -169,7 +179,7 @@ If you know $X$'s distribution, what's the distribution of $Y = h(X)$?
 - **Discrete:** add up the probabilities of all $x$ that land on the same $y$: $p_Y(y) = \sum_{x:\,h(x) = y} p_X(x)$.
 - **Continuous**, for $h$ strictly increasing or decreasing:
 $$f_Y(y) = f_X\big(h^{-1}(y)\big) \cdot \left| \frac{d\,h^{-1}(y)}{dy} \right|$$
-  $h^{-1}$ = the **inverse** of $h$ (it undoes $h$). The extra factor (a slope, §0.3) corrects for **stretching**: if $h$ stretches the axis, the density must get thinner so the area stays 1.
+  $h^{-1}$ = the **inverse** of $h$ (it undoes $h$). The extra factor (a slope, [[#0.3 Slope (the derivative)|§0.3]]) corrects for **stretching**: if $h$ stretches the axis, the density must get thinner so the area stays 1.
 - **Linear transformations** $Y = cX + d$ keep these families:
   - **Uniform** $[L, R]$ → **Uniform** $[cL + d, cR + d]$ (for $c > 0$);
   - **Normal** $N(\mu, \sigma^2)$ → **Normal** $N(c\mu + d,\ c^2\sigma^2)$ (the mean is moved and scaled; the variance is scaled by $c^2$).
@@ -196,12 +206,12 @@ $$f_Y(y) = f_X\big(h^{-1}(y)\big) \cdot \left| \frac{d\,h^{-1}(y)}{dy} \right|$$
 - **R:** `matrix(…, nrow = 3, byrow = TRUE, dimnames = …)` builds the table row by row with labels; `rowSums`, `colSums` give the marginals; `P["9", ]` takes the row for X = 9; `outer(pX, pY)` builds the table of all products; `all(abs(… ) < 1e-12)` checks whether every cell matches (with the floating-point tolerance from ST 01).
 
 **Order statistics, memorylessness, sums**, decoded:
-- **Maximum** of $n$ i.i.d. values (§0.5): "max ≤ x" means **all** are ≤ x → $F(x)^n$ (multiply, by independence).
+- **Maximum** of $n$ i.i.d. values ([[#0.5 Mean, variance, standard deviation (the intuition; ST 03 makes it formal)|§0.5]]): "max ≤ x" means **all** are ≤ x → $F(x)^n$ (multiply, by independence).
 - **Minimum:** "min ≤ x" = not all are above x → $1 - (1 - F(x))^n$.
 - **Memoryless** (exponential only): having already waited $h$ minutes doesn't change how long you'll still wait: $P(Y > h + y \mid Y > h) = P(Y > y)$. A light bulb that "doesn't age".
 - **Sum of independent variables** = **convolution**: add up all the ways to make the total, e.g. $P(Z = z) = \sum_k P(X = k) P(Y = z - k)$.
 - Two independent binomials with the same $p$: $\text{Bin}(n_1, p) + \text{Bin}(n_2, p) = \text{Bin}(n_1 + n_2, p)$ (it's just $n_1 + n_2$ trials in total).
-- The **Jacobian** formula is the two-variable version of §4's stretching factor (it uses a **determinant**, the 2-D measure of stretching). You won't need to compute it by hand.
+- The **Jacobian** formula is the two-variable version of [[#4. Transformations (change of variable)|§4]]'s stretching factor (it uses a **determinant**, the 2-D measure of stretching). You won't need to compute it by hand.
 
 ---
 
@@ -237,14 +247,14 @@ $$f_Y(y) = f_X\big(h^{-1}(y)\big) \cdot \left| \frac{d\,h^{-1}(y)}{dy} \right|$$
 3. **Hearts in a 5-card hand** → drawing without replacement → hypergeometric with m = 13 hearts, n = 39 others, k = 5.
 4. **Heights $N(178, 7^2)$** → `pnorm` with **sd** 7; the tallest 5 % start at the 95 % quantile, `qnorm(0.95, 178, 7)`.
 5. **Bulbs, exponential with mean 1000 h** → rate 1/1000; "already lasted 1000 h" changes nothing (memoryless).
-6. **Density 3?** → densities aren't probabilities; only areas are (§2).
+6. **Density 3?** → densities aren't probabilities; only areas are ([[#2. pmf, density and cdf|§2]]).
 7. **$Y = -2\ln X$** → work out $P(Y > y)$ → it's $e^{-y/2}$: the exponential with rate ½ (inversion in reverse).
-8. **Max/min of 10 uniforms** → §5: $0.9^{10}$ and $1 - 0.9^{10}$.
-9. **Sum of 3 dice ≥ 15** → the matrix trick from ST 01 §2.1; exactly 20 of the 216 outcomes qualify.
+8. **Max/min of 10 uniforms** → [[#5. Two (or more) random variables together|§5]]: $0.9^{10}$ and $1 - 0.9^{10}$.
+9. **Sum of 3 dice ≥ 15** → the matrix trick from [[ST 01 Probability Models, Counting and Bayes#2.1 The counting table|ST 01 §2.1]]; exactly 20 of the 216 outcomes qualify.
 10. **"At least 50"** → `1 - pbinom(49, …)`; with 50 you'd get "at least 51".
 
 ## ✅ The "Can I…?" list, decoded
-Random variable, indicator, distribution → §1 · pmf, density, cdf → §2 · named distributions → §3.1 · d/p/q/r and "≥ k" → §3.2 · geometric conventions → §3.2 ex. 2.3.4 · transformations, standardising → §4 · joint tables, independence → §5 · inversion, Box–Muller → §6 · redraw game → §7.
+Random variable, indicator, distribution → [[#1. Random variables and their distribution|§1]] · pmf, density, cdf → [[#2. pmf, density and cdf|§2]] · named distributions → [[#3.1 Which distribution when?|§3.1]] · d/p/q/r and "≥ k" → [[#3.2 R's four letters|§3.2]] · geometric conventions → [[#3.2 R's four letters|§3.2]] ex. 2.3.4 · transformations, standardising → [[#4. Transformations (change of variable)|§4]] · joint tables, independence → [[#5. Two (or more) random variables together|§5]] · inversion, Box–Muller → [[#6. Simulating any distribution from uniforms|§6]] · redraw game → [[#7. The redraw game (Week 4 challenge), decoded|§7]].
 
 ---
 

@@ -1,7 +1,16 @@
 ---
+title: Routing (flashcards)
+aliases:
+  - CN-06 cards
 course: Computer Networks
+type: cards
 source: "[[CN 06 Network Layer Routing]]"
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - cards
 ---
+
 #flashcards/cn/06-routing
 
 # CN-06 Network Layer: Routing — Cards (WS25 script 07)

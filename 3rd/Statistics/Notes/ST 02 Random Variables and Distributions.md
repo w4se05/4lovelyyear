@@ -1,13 +1,28 @@
 ---
-course: Statistics
-part: 1 (Probability), chapter 2
 title: Random Variables, pmf, Density, cdf, the Standard Distributions, Transformations, Joint Distributions and Simulation
+aliases:
+  - ST 02
+course: Statistics
+code: ST 02
+type: note
+part: 1 (Probability), chapter 2
 source: WS2627/Statistics/Lect/Statistics_Part_1_Nov_19_2026.pdf, chapter 2 (printed p. 19–27)
 sheet: Ex03 (all 10 exercises), redraw game (Week 4)
-tags: [st, note]
+status:
+up: "[[00 Statistics Plan]]"
+prev: "[[ST 01 Probability Models, Counting and Bayes]]"
+next: "[[ST 03 Expectation, Limit Theorems and Monte Carlo]]"
+clueless: "[[ST 02 Random Variables and Distributions - Clueless]]"
+cards:
+  - "[[ST-P1 Probability]]"
+tags:
+  - st
+  - note
 ---
 
 # ST 02 — Random Variables and Distributions
+
+> [!nav] ↑ [[00 Statistics Plan|Plan]] · ← [[ST 01 Probability Models, Counting and Bayes|ST 01]] · → [[ST 03 Expectation, Limit Theorems and Monte Carlo|ST 03]] · 🐣 [[ST 02 Random Variables and Distributions - Clueless|Clueless version]] · 🃏 [[ST-P1 Probability|Cards ST-P1]]
 
 > [!abstract] The big picture
 > A **random variable** $X$ turns every outcome $\omega$ into a number $X(\omega)$. Instead of working with $\Omega$ we then work with the **distribution** of $X$: which values it takes and how likely they are.
@@ -19,12 +34,12 @@ tags: [st, note]
 > Most exam work is: **recognise the named distribution**, write its parameters, and compute with R's `d`/`p`/`q`/`r` functions. Then check by simulation.
 
 > [!info] Exam focus
-> - **Which distribution when** (section 3 table) and its **R parameter names** (`size`, `prob`, `rate`, `sd`!).
+> - ==Which distribution when== (section 3 table) and its ==R parameter names== (`size`, `prob`, `rate`, `sd`!).
 > - "At least $k$" for discrete $X$: **$P(X \geq k) = 1 - P(X \leq k - 1)$ = `1 - pbinom(k - 1, n, p)`**.
 > - For continuous $X$: $P(X = x) = 0$, so $\leq$ and $<$ give the same probability.
-> - R's **geometric** counts **failures before the first success** (like the lecture notes). Ex03 counts **trials**: then use `rgeom(…) + 1`.
+> - R's ==geometric== counts ==failures before the first success== (like the lecture notes). Ex03 counts ==trials==: then use `rgeom(…) + 1`.
 > - Transform a variable: $Y = cX + d$ (uniform and normal stay in their family).
-> - Simulate a distribution from uniforms (inversion), and read a **cdf** / **ECDF** plot.
+> - Simulate a distribution from uniforms (inversion), and read a ==cdf== / ==ECDF== plot.
 
 ---
 
@@ -35,6 +50,8 @@ tags: [st, note]
 > - **Indicator** of an event $A$: $\mathbb{1}_A(\omega) = 1$ if $\omega \in A$, else 0. It is a random variable with $E[\mathbb{1}_A] = P(A)$ (used in every simulation).
 > - The **distribution** of $X$ is the rule $B \mapsto P(X \in B) = P(\{\omega : X(\omega) \in B\})$.
 > - Example 2.2.2: weather rain/snow/clear with $P = 0.40/0.15/0.45$ and heating cost $X = 3/6/2.7$ $\Rightarrow P(X \in B) = 0.40 \cdot \mathbb{1}_B(3) + 0.15 \cdot \mathbb{1}_B(6) + 0.45 \cdot \mathbb{1}_B(2.7)$.
+
+^def-random-variable-and-distribution
 
 > [!example]- Exercises 2.1.4, 2.2.3, 2.2.4
 > - **2.1.4** $\Omega = \{1,2,3\}$, $X = \omega^2$, $Y = 1/\omega$: $\min X = 1$, $\max X = 9$, $\min Y = 1/3$, $\max Y = 1$.
@@ -52,10 +69,14 @@ tags: [st, note]
 > $X$ is **discrete** if it takes countably many values $x \in S$ with $\sum P(X = x) = 1$. The **pmf** is $p_X(x) = P(X = x)$.
 > **Total probability:** $P(A) = \sum_x P(X = x) \cdot P(A \mid X = x)$.
 
+^def-discrete-random-variable-pmf
+
 > [!definition] (Absolutely) continuous random variable: density
 > $X$ is **absolutely continuous** if there is a **density** $f \geq 0$ with $\int f = 1$ and
 > $$P(a < X \leq b) = \int_a^b f(x)\,dx \quad \text{(an area)}$$
 > Then **$P(X = a) = 0$ for every $a$**. A density value $f(x)$ is **not** a probability and can be $> 1$.
+
+^def-absolutely-continuous-random-variable-de
 
 > [!definition] Cumulative distribution function (cdf)
 > **$F_X(x) = P(X \leq x)$**. Properties (every cdf): $0 \leq F \leq 1$, **non-decreasing**, $F(-\infty) = 0$, $F(\infty) = 1$, **right-continuous**.
@@ -64,6 +85,8 @@ tags: [st, note]
 > - $P(a < X \leq b) = F(b) - F(a)$ (always), $P(X > x) = 1 - F(x)$.
 > - Standard normal cdf: **$\Phi(x) = P(Z \leq x)$**, with $\Phi(-x) = 1 - \Phi(x)$.
 > - **Mixture:** $G = \sum p_i F_i$ with $p_i \geq 0$, $\sum p_i = 1$ is again a cdf.
+
+^def-cumulative-distribution-function-cdf
 
 > [!example]- Ex03 ex. 7 = Exercise 2.5.3 (cdf of a die divided by 6)
 > $X \in \{1/6, 2/6, \dots, 1\}$, each with probability $1/6$. $F(x) = 0$ for $x < 1/6$, $= k/6$ for $k/6 \leq x < (k+1)/6$, $= 1$ for $x \geq 1$: a staircase with 6 steps of height $1/6$, right-continuous (the dot is on the upper step).
@@ -113,13 +136,16 @@ Skewness / excess kurtosis from the notes' table: Uniform 0 / −1.2 · Exponent
 | `p` | cdf $P(X \leq x)$ | `pbinom(3, 10, 0.3)` | 0.6496 |
 | `q` | quantile (inverse cdf) | `qnorm(0.95, 100, 15)` | 124.67 |
 | `r` | random draws | `rbinom(5, 10, 0.3)` | 5 random counts |
+
 More: $P(X \geq 3)$ = `1 - pbinom(2, 10, 0.3)` = 0.6172 · $P(|Z| > 1.96)$ = `2 * pnorm(-1.96)` = 0.05 · Poisson(5): $P(X = 3)$ = `dpois(3, 5)` = 0.1404, $P(X \leq 3) = 0.2650$ · median of Exp(4) = `qexp(0.5, 4)` = 0.1733.
 
 > [!example]- Ex03 ex. 1 = Exercise 2.3.3 (pmf of the product of two dice)
 > Count the 36 pairs: $P(Y = y) = \dfrac{\#\text{pairs with product } y}{36}$.
+>
 > | $y$ | 1 | 2 | 3 | 4 | 5 | 6 | 8 | 9 | 10 | 12 | 15 | 16 | 18 | 20 | 24 | 25 | 30 | 36 |
 > |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 > | count | 1 | 2 | 2 | 3 | 2 | **4** | 2 | 1 | 2 | **4** | 2 | 1 | 2 | 2 | 2 | 1 | 2 | 1 |
+>
 > The most likely products are 6 and 12 ($4/36$ each). 18 values, total count 36 ✓.
 > ```r
 > table(outer(1:6, 1:6)) / 36                                       # exact
@@ -163,6 +189,8 @@ More: $P(X \geq 3)$ = `1 - pbinom(2, 10, 0.3)` = 0.6172 · $P(|Z| > 1.96)$ = `2 
 > - Linear maps: if $X \sim \text{Uniform}[L, R]$ and $Y = cX + d$ ($c > 0$), then **$Y \sim \text{Uniform}[cL + d, cR + d]$**; if $X \sim N(\mu, \sigma^2)$ then **$Y = cX + d \sim N(c\mu + d, c^2\sigma^2)$** ($c \neq 0$).
 > - Standardising: **$Z = \dfrac{X - \mu}{\sigma} \sim N(0, 1)$**, so $P(X \leq x) = \Phi\left(\dfrac{x - \mu}{\sigma}\right)$.
 
+^def-one-dimensional-change-of-variable
+
 > [!example]- Ex03 ex. 9 and 10 = Exercises 2.6.2 and 2.6.3
 > **2.6.2** $P(Y \leq y) = P\left(X \leq \frac{y - d}{c}\right) = \dfrac{(y - d)/c - L}{R - L} = \dfrac{y - (cL + d)}{(cR + d) - (cL + d)}$: the Uniform cdf on $[cL + d, cR + d]$. Sheet values $L = -2$, $R = 5$, $c = 1.5$, $d = -0.25$ $\Rightarrow$ **$Y \sim \text{Uniform}[-3.25, 7.25]$**.
 > **2.6.3** with $\mu = 1.2$, $\sigma = 0.7$, $c = -2$, $d = 0.3$ $\Rightarrow Y \sim N(-2.1, 1.96)$, i.e. **mean $-2.1$, variance $4 \cdot 0.49 = 1.96$** (sd 1.4). Check: `Y <- -2 * rnorm(1e6, 1.2, 0.7) + 0.3; c(mean(Y), var(Y))`.
@@ -183,14 +211,18 @@ More: $P(X \geq 3)$ = `1 - pbinom(2, 10, 0.3)` = 0.6172 · $P(|Z| > 1.96)$ = `2 
 > - **i.i.d.** = independent and identically distributed (a random sample).
 > - **Bivariate normal**$(\mu_1, \mu_2, \sigma_1, \sigma_2, \rho)$: marginals $N(\mu_1, \sigma_1^2)$, $N(\mu_2, \sigma_2^2)$; $\rho$ is the correlation.
 
+^def-joint-distributions-and-marginals
+
 > [!example]- How to work a joint pmf table (Exercises 2.7.4 and 2.8.3 style)
 > Example table (X rows, Y columns):
+>
 > | | $Y = 3$ | $Y = 5$ | $p_X$ |
 > |---|---|---|---|
 > | $X = 2$ | 0.10 | 0.20 | 0.30 |
 > | $X = 9$ | 0.15 | 0.15 | 0.30 |
 > | $X = 13$ | 0.25 | 0.15 | 0.40 |
 > | $p_Y$ | 0.50 | 0.50 | 1 |
+>
 > $p_{Y \mid X}(\cdot \mid 9) = (0.15, 0.15)/0.30 = (0.5, 0.5)$. Independence? $p(2, 3) = 0.10$ but $p_X(2)\, p_Y(3) = 0.15 \Rightarrow$ **dependent**.
 > ```r
 > P <- matrix(c(.10,.20, .15,.15, .25,.15), nrow = 3, byrow = TRUE,
@@ -207,6 +239,8 @@ More: $P(X \geq 3)$ = `1 - pbinom(2, 10, 0.3)` = 0.6172 · $P(|Z| > 1.96)$ = `2 
 > - $\text{Bin}(n_1, p) + \text{Bin}(n_2, p)$ independent $=$ **$\text{Bin}(n_1 + n_2, p)$** (Ex. 2.9.2: $n_1 + n_2$ Bernoulli trials in total).
 > - 2-D change of variable uses the **Jacobian**: $f_{Z,W}(z, w) = f_{X,Y}\big(h^{-1}(z, w)\big) \cdot \left|\det J_{h^{-1}}(z, w)\right|$.
 
+^def-order-statistics-memorylessness-sums
+
 ---
 
 ## 6. Simulating a distribution from uniforms
@@ -217,6 +251,8 @@ More: $P(X \geq 3)$ = `1 - pbinom(2, 10, 0.3)` = 0.6172 · $P(|Z| > 1.96)$ = `2 
 > - Exponential($\lambda$): $Y = -\ln(1 - U)/\lambda$.
 > - Discrete pmf $p_1, p_2, \dots$: take $Y = x_j$ where $p_1 + \dots + p_{j-1} \leq U < p_1 + \dots + p_j$ (inverse table method).
 > - **Box–Muller** for the normal: $Z_1 = \sqrt{-2 \ln(1 - U_1)}\, \cos(2\pi U_2) \sim N(0, 1)$; $X = \mu + \sigma Z_1 \sim N(\mu, \sigma^2)$.
+
+^def-inversion-method-theorem-2-10-1
 
 > [!example]- Exercises 2.10.2 and 2.10.3
 > **2.10.2** $F(x) = x^2$ on $[0, 1]$: $u = x^2 \Rightarrow \mathbf{F^{-1}(u) = \sqrt{u}}$. Sampler: `X <- sqrt(runif(n))`. Check: `mean(X)` $\approx \int x \cdot 2x\,dx = 2/3$.
@@ -294,4 +330,4 @@ More: $P(X \geq 3)$ = `1 - pbinom(2, 10, 0.3)` = 0.6172 · $P(|Z| > 1.96)$ = `2 
 - [ ] explain why A | K ~ Uniform[a, 2] in the redraw game
 
 ## 🔗 Sources
-Lecture notes Part 1, chapter 2 (§2.1–2.10) · Exercise sheet Ex03 and `Week4/redraw_game_simulation.Rmd`, `Challenge_redraw_game.pdf` · Previous: [[ST 01 Probability Models, Counting and Bayes]] · Next: [[ST 03 Expectation, Limit Theorems and Monte Carlo]] · R help: [[ST R Cookbook]] · Plan: [[00 Statistics Plan]]
+Lecture notes Part 1, chapter 2 (§2.1–2.10) · Exercise sheet Ex03 and [redraw_game_simulation.Rmd](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week4/redraw_game_simulation.Rmd), [Challenge_redraw_game.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/Statistics/Ex/Week4/Challenge_redraw_game.pdf) · Previous: [[ST 01 Probability Models, Counting and Bayes]] · Next: [[ST 03 Expectation, Limit Theorems and Monte Carlo]] · R help: [[ST R Cookbook]] · Plan: [[00 Statistics Plan]]

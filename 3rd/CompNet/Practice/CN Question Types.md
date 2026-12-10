@@ -1,8 +1,12 @@
 ---
+title: Every exam question type, explained, with exam-style tasks and hidden solutions
 course: Computer Networks
 type: practice
-title: Every exam question type, explained, with exam-style tasks and hidden solutions
-tags: [cn, practice, question-types]
+up: "[[00 CompNet Plan]]"
+tags:
+  - cn
+  - practice
+  - question-types
 ---
 
 # CN Question Types — what the exam asks, and how to answer it
@@ -126,6 +130,7 @@ These are the safest points in the exam: once you know the method, the answer is
 > | First host | **151.175.30.1** | |
 > | Last host | **151.175.31.254** | |
 > | Broadcast | **151.175.31.255** | `0001111 1 . 11111111` |
+>
 > Hosts: $2^9 - 2 =$ **510**.
 >
 > **b) Mask 255.255.255.240 = /28.** Interesting byte is the 4th: 100 = `01100100`, mask = `11110000`.
@@ -143,7 +148,7 @@ These are the safest points in the exam: once you know the method, the answer is
 - Forgetting the − 2 for network and broadcast.
 - Using the receiver's mask in c). The sender decides with **its own** mask.
 
-**Read more:** [[CN 05 Network Layer IP#4.6 Subnet calculation method (the exam task)|CN 05 §4.6 — subnet calculation method]] · CN 05 §4.5 (the AND test) · drills 18–20 in [[CN Formula Sheet]]
+**Read more:** [[CN 05 Network Layer IP#4.6 Subnet calculation method (the exam task)|CN 05 §4.6 — subnet calculation method]] · [[CN 05 Network Layer IP#4.5 Subnets and routing the AND test|CN 05 §4.5]] (the AND test) · drills 18–20 in [[CN Formula Sheet]]
 
 ---
 
@@ -229,6 +234,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 
 > [!success]- Solution
 > **a)**
+>
 > | # | ACK | SYN | FIN | Payload | Seq | Ack | Why |
 > |---|---|---|---|---|---|---|---|
 > | 1 | 0 | 1 | 0 | 0 | 500 | 0 | given |
@@ -236,6 +242,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 > | 3 | **1** | 0 | 0 | 0 | **501** | **1001** | client's Seq moved by its SYN; server's SYN counts 1 |
 >
 > **b)**
+>
 > | # | ACK | SYN | FIN | Payload | Seq | Ack | Why |
 > |---|---|---|---|---|---|---|---|
 > | 4 | 0 | 0 | 0 | 50 | 501 | 1001 | given |
@@ -244,6 +251,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 > | 7 | 1 | 0 | 0 | 0 | **1001** | **651** | server Seq still 1001 (pure ACKs); 551 + 100 |
 >
 > **c)**
+>
 > | # | ACK | SYN | FIN | Payload | Seq | Ack | Why |
 > |---|---|---|---|---|---|---|---|
 > | 8 | 0 | 0 | 1 | 0 | 2000 | 3000 | given |
@@ -256,7 +264,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 - Forgetting the +1 for SYN and FIN.
 - Mixing up whose Seq goes into the Ack. The Ack always refers to the *other* side's bytes.
 
-**Read more:** [[CN 07 Transport Layer#4.1 Three-way handshake|CN 07 §4.1 — handshake]] · CN 07 §4.2 (the Seq/Ack rules) · [[CN 07 Transport Layer#4.3 Connection termination|CN 07 §4.3 — termination]] · drill 32 in [[CN Formula Sheet]]
+**Read more:** [[CN 07 Transport Layer#4.1 Three-way handshake|CN 07 §4.1 — handshake]] · [[CN 07 Transport Layer#4.2 Data transfer the Seq/ACK rules|CN 07 §4.2]] (the Seq/Ack rules) · [[CN 07 Transport Layer#4.3 Connection termination|CN 07 §4.3 — termination]] · drill 32 in [[CN Formula Sheet]]
 
 ---
 
@@ -277,6 +285,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 
 > [!success]- Solution
 > **a)**
+>
 > | Step | Visit | B | C | D | E | F |
 > |---|---|---|---|---|---|---|
 > | 1 | **A** (0) | 3, A | 5, A | ∞ | ∞ | ∞ |
@@ -379,7 +388,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 - Putting 20 (dB) into Shannon instead of 100. Always convert first.
 - Rounding bits per symbol down. 9 bits per symbol would only give 30.9 kbit/s.
 
-**Read more:** [[CN 02 Physical Layer#1.4 Symbols, bit rate and symbol rate|CN 02 §1.4 — bit rate and symbol rate]] · CN 02 §1.5 (Hartley) and §1.7 (Shannon) · [[CN Formula Sheet]] §4
+**Read more:** [[CN 02 Physical Layer#1.4 Symbols, bit rate and symbol rate|CN 02 §1.4 — bit rate and symbol rate]] · [[CN 02 Physical Layer#1.5 Data rate on a noiseless channel Hartley's law (1924)|CN 02 §1.5]] (Hartley) and §1.7 (Shannon) · [[CN Formula Sheet]] §4
 
 ---
 
@@ -590,7 +599,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 - Saying the *sender's* RTS silences the hidden station. It's the receiver's **CTS** that the hidden station hears.
 - Forgetting the ACK, which is the extra frame type CSMA/CA needs.
 
-**Read more:** [[CN 04 Data Link MAC and Error Control#2.3 CSMA/CA (Collision Avoidance), used by WLAN|CN 04 §2.3 — CSMA/CA]] · CN 04 §2.4 (MACA) · sheet 3 ex. 6
+**Read more:** [[CN 04 Data Link MAC and Error Control#2.3 CSMA/CA (Collision Avoidance), used by WLAN|CN 04 §2.3 — CSMA/CA]] · [[CN 04 Data Link MAC and Error Control#2.4 MACA / MACAW (Multiple Access with Collision Avoidance for Wireless )|CN 04 §2.4]] (MACA) · sheet 3 ex. 6
 
 ---
 
@@ -710,6 +719,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 
 > [!success]- Solution
 > **a)**
+>
 > | Step | Protocols and purpose |
 > |---|---|
 > | Boot | **DHCP** (over UDP, IPv4, Ethernet/WLAN) or **SLAAC** (IPv6) to get an IP address, gateway and DNS server; **ARP/NDP** to find the gateway's MAC address |
@@ -729,7 +739,7 @@ Fill the table row by row and write the calculation next to it in small print. T
 - Listing protocols without a purpose. The task asks for both.
 - Forgetting DNS or DHCP at the start. The story begins before the browser does anything.
 
-**Read more:** [[CN 08 Application Layer#Sheet 6 ex. 7–8 (official answers from WS25 exercise session 11)|CN 08 — sheet 6 ex. 7–8]] · CN 08 §7 (being online) · CN 08 §2.3 (DNS resolution)
+**Read more:** [[CN 08 Application Layer#Sheet 6 ex. 7–8 (official answers from WS25 exercise session 11)|CN 08 — sheet 6 ex. 7–8]] · [[CN 08 Application Layer#7. Putting it all together being online|CN 08 §7]] (being online) · [[CN 08 Application Layer#2.3 How a name is resolved|CN 08 §2.3]] (DNS resolution)
 
 ---
 
@@ -741,6 +751,7 @@ These rarely make up a whole task, but they show up as a part (b) or (c).
 
 > [!success]- Solution
 > Maximum data per fragment: 1000 − 20 = 980 bytes, rounded **down to a multiple of 8** → **976**. The packet carries 2400 − 20 = 2380 bytes of data.
+>
 > | Fragment | Data | Total length | Offset field (bytes ÷ 8) | MF |
 > |---|---|---|---|---|
 > | 1 | 976 | 996 | **0** | 1 |
@@ -775,7 +786,7 @@ These rarely make up a whole task, but they show up as a part (b) or (c).
 > a) The whole packet succeeds with probability $0.9^{10}$: $\frac{10}{0.9^{10}} \approx$ **28.7 frames**.
 > b) Each frame needs on average $\frac{1}{0.9}$ tries: $\frac{10}{0.9} \approx$ **11.1 frames**.
 
-**Read more:** [[CN 05 Network Layer IP#4.9 Fragmentation|CN 05 §4.9 — fragmentation]] · CN 06 §3.1 (longest prefix match) · [[CN 03 Data Link Framing and Switching#3.1 Interframe spacing (interframe gap)|CN 03 §3.1 — interframe gap]] · [[CN Formula Sheet]]
+**Read more:** [[CN 05 Network Layer IP#4.9 Fragmentation|CN 05 §4.9 — fragmentation]] · [[CN 06 Network Layer Routing#3.1 How a forwarding table is used longest prefix match|CN 06 §3.1]] (longest prefix match) · [[CN 03 Data Link Framing and Switching#3.1 Interframe spacing (interframe gap)|CN 03 §3.1 — interframe gap]] · [[CN Formula Sheet]]
 
 ---
 
@@ -815,6 +826,7 @@ These are worth more than you might think (around 38 of 90 points in the mock), 
 > |---|---|---|---|
 > | Network | IP (IPv4 / IPv6) | **packet** | routing and forwarding between networks using logical addresses |
 > | Physical | twisted pair, fibre, the 802.11 radio | **bits (signals)** | turning bits into signals on the medium (line coding, modulation) |
+>
 > For practice, also learn the other two: **data link** — Ethernet · frame · framing / MAC addressing / error control; **transport** — TCP · segment · reliable delivery / flow and congestion control.
 
 **Read more:** [[CN 01 Basics#3.2 ISO/OSI model|CN 01 §3.2 — ISO/OSI model]]
@@ -828,6 +840,7 @@ These are worth more than you might think (around 38 of 90 points in the mock), 
 
 > [!success]- Solution
 > **a)**
+>
 > | Criterion | TCP | UDP |
 > |---|---|---|
 > | Connection | connection-oriented (handshake) | connectionless |
@@ -837,6 +850,7 @@ These are worth more than you might think (around 38 of 90 points in the mock), 
 > | Cost | more overhead and latency | lightweight, low complexity |
 >
 > **b)**
+>
 > | Criterion | Distance vector (e.g. RIP) | Link state (e.g. OSPF) |
 > |---|---|---|
 > | Who talks to whom | only with direct neighbours | all routers (flooding) |
@@ -857,6 +871,7 @@ These are worth more than you might think (around 38 of 90 points in the mock), 
 
 > [!success]- Solution
 > **a)**
+>
 > | Application | Protocol | Deciding requirement |
 > |---|---|---|
 > | File transfer | **TCP** | every byte must arrive; throughput |

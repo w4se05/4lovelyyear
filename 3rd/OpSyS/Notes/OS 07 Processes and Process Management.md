@@ -1,13 +1,26 @@
 ---
-course: Operating Systems
-lecture: 7
 title: Process Management, Process State Models, fork/exec, Process Memory Layout, System Calls
+aliases:
+  - OS 07
+course: Operating Systems
+code: OS 07
+type: note
+lecture: 7
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_07_en.pdf
 sheet: 7
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 06 File Systems]]"
+next: "[[OS 08 Scheduling]]"
+clueless: "[[OS 07 Processes and Process Management - Clueless]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 07 — Processes and Process Management
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 06 File Systems|OS 06]] · → [[OS 08 Scheduling|OS 08]] · 🐣 [[OS 07 Processes and Process Management - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > A **process** is a program **in execution**: its code **plus its context**. The context has three parts:
@@ -22,12 +35,12 @@ tags: [os, note]
 > Programs reach the kernel only through **system calls**, which switch from **user mode (ring 3)** to **kernel mode (ring 0)**, usually via a **library** (glibc).
 
 > [!info] Exam focus
-> - **Draw / label** the process state models (2, 3, 5, 6, 7 states, plus Linux) with the transition names.
-> - Hardware / system / user context: **which part is not in the PCB, and why**.
-> - Dispatcher vs. scheduler; zombie; orphan → init; one blocked queue **per event**.
-> - **fork return values** (the PID/PPID/UID/return-value table); forking vs. chaining vs. creation.
-> - **Process memory layout**: what goes into text / data / BSS / heap / stack, with C examples.
-> - **ps -eFw columns**.
+> - ==Draw / label== the process state models (2, 3, 5, 6, 7 states, plus Linux) with the transition names.
+> - Hardware / system / user context: ==which part is not in the PCB, and why==.
+> - Dispatcher vs. scheduler; zombie; orphan → init; one blocked queue ==per event==.
+> - ==fork return values== (the PID/PPID/UID/return-value table); forking vs. chaining vs. creation.
+> - ==Process memory layout==: what goes into text / data / BSS / heap / stack, with C examples.
+> - ==ps -eFw columns==.
 > - Rings, system calls, why to use a library, and the **11 steps of `read()`**.
 > - Shell part: if/elif scripts, `tar -cjvf`, `test -e/-d/-L/-S/-p/-x/-w`, while/read/tr, cron with `1-5` (see [[OS Shell Reference]]).
 
@@ -37,6 +50,8 @@ tags: [os, note]
 > [!definition] Process
 > An **instance of a program that is running** (Latin *procedere* = proceed). Processes are **dynamic objects** and represent **sequential activities**. In multitasking the CPU switches back and forth between them.
 > A process = **program code + context**.
+
+^def-process
 
 | Context | What it is | Stored in the PCB? |
 |---|---|---|
@@ -70,6 +85,8 @@ tags: [os, note]
 > [!definition] Dispatcher vs. scheduler
 > - **Dispatcher:** **carries out the state transitions** of the processes.
 > - **Scheduler:** **specifies the execution order** of the processes, using a scheduling algorithm (see [[OS 08 Scheduling]]).
+
+^def-dispatcher-vs-scheduler
 
 ### 2.1 Two states (the minimum)
 - **running:** the CPU is allocated to the process.
@@ -115,7 +132,7 @@ tags: [os, note]
 - After suspending a process, it is better to use the freed RAM to **activate an already swapped-out process** than to start a new one. That only makes sense if that process is **no longer blocked**.
 - The 6-state model can't tell these apart → split **suspended** into **blocked suspended** and **ready suspended**.
 
-> [!example] Transitions of the 7-state model (from the slide diagram)
+> [!example]- Transitions of the 7-state model (from the slide diagram)
 > | From → To | Label |
 > |---|---|
 > | Creation → new | add |
@@ -145,6 +162,8 @@ tags: [os, note]
 > [!definition] Zombie process
 > It has **completed execution** (system call **`exit`**), but its **entry in the process table remains until the parent fetches the exit status (return code)** with the system call **`wait`**. Its **PID can't be reused** yet.
 
+^def-zombie-process
+
 ---
 
 ## 3. Creating and erasing processes
@@ -161,7 +180,7 @@ tags: [os, note]
 | **> 0** | we are in the **parent**; the value is the **PID of the new child**, which lets the parent **identify** its child |
 | **= 0** | we are in the **child** |
 
-> [!example] Sheet 7 table: parent PID 75 forks child PID 198
+> [!example]- Sheet 7 table: parent PID 75 forks child PID 198
 > | | Parent | Child |
 > |---|---|---|
 > | PPID | 72 | **75** |
@@ -181,6 +200,8 @@ tags: [os, note]
 > - Since Linux 3.4 (2012) and DragonFly BSD 4.2 (2015), other processes than PID 1 can become the new parent ("subreaper").
 > - If the OS has **no free PIDs** left, **no new process can be created**.
 
+^def-init-and-orphans
+
 ### 3.2 `exec()`
 - **`exec()` replaces a process with another one** ("concatenation"). The **new program gets the PID of the calling process**.
 - To start a *new* program **and keep the caller**, **fork first, then exec in the child**. exec without fork means **the parent is lost** (replaced).
@@ -189,7 +210,7 @@ tags: [os, note]
   2. the copy **execs** the program.
 - `exec` is not a single wrapper function. There are several variants, e.g. **`execl("/bin/date", "date", "-u", NULL)`**. After a successful exec, the following code (`printf("Program abort")`) **never runs in the child**.
 
-> [!example] `exec ps -f` in bash
+> [!example]- `exec ps -f` in bash
 > Bash with PID 12751 runs `exec ps -f`. The listing then shows **`ps -f` with PID 12751 and PPID 1772**: ps replaced the bash and took over its PID and PPID. After ps ends, that bash is gone.
 
 ### 3.3 Three ways to create a process
@@ -218,7 +239,7 @@ tags: [os, note]
 | **TIME** | **consumed CPU time** (HH:MM:SS) |
 | **CMD** | the command |
 
-> [!example] Who printed the list?
+> [!example]- Who printed the list?
 > The `ps -eFw` line has **PPID 3568**, and PID 3568 is **bash** → **bash (PID 3568) is the parent of ps (PID 94414)**.
 
 ---
@@ -246,7 +267,7 @@ tags: [os, note]
 - **`/proc/<pid>/maps`** lists a process's virtual address ranges, permissions and use (heap, stack, files, libraries).
 - Reminder: through virtual memory, a process is **not stored contiguously** and **not always in RAM**.
 
-> [!example] Classify these C variables
+> [!example]- Classify these C variables
 > ```c
 > const int MAX = 100;   // text segment (constant)
 > int sum = 0;           // data segment (initialized global)
@@ -275,8 +296,12 @@ tags: [os, note]
 > When a user-mode process must do something **higher-privileged** (e.g. access hardware), it asks the kernel through a **system call**: a **function call into the OS that switches from user mode to kernel mode**.
 > System calls are **the interface the OS provides to user-mode processes**. Through them, programs create and manage processes and files and access hardware. In short: **a request from a user-mode process to use a kernel service.**
 
+^def-system-call
+
 > [!definition] Mode switch / context switch (as the sheet asks it)
 > The process **passes control of the CPU to the kernel** and is **suspended until the request is completely processed**. Then the kernel **returns control** to the process, which **continues where the switch was requested**. The system call's functionality lives **in the kernel**, outside the caller's address space.
+
+^def-mode-switch-context-switch-as-the-sheet
 
 - **System call vs. interrupt:** **interrupts** are triggered by events **outside** the user-mode process; a **system call is requested by the process itself**.
 - **Example `ioctl(fd, request code, int or pointer)`:** device-specific instructions for **character devices** (mouse, keyboard, printer, terminals) and **block devices** (HDD/SSD, CD/DVD). For example: format a floppy track, initialize a modem or sound card, **eject a CD**, read WLAN status, access sensors over I²C.
@@ -339,7 +364,7 @@ tags: [os, note]
 > **new:** the PCB exists but the process isn't in the ready queue yet; some systems **limit the number of executable processes** to save memory and set the degree of multitasking. **exit:** finished or terminated, but the **PCB still exists** (resources not released, or the parent hasn't fetched the return value).
 
 > [!question]- 8. Name the states of the 6-state model, then the 7-state model with all transition labels.
-> 6: **new, ready, running, blocked, suspended, exit**. 7: suspended → **blocked suspended + ready suspended**. Labels: add, enter, dispatch, timeout, wait for event, event has occurred, suspend, activate, exit, retire (see the table in §2.5).
+> 6: **new, ready, running, blocked, suspended, exit**. 7: suspended → **blocked suspended + ready suspended**. Labels: add, enter, dispatch, timeout, wait for event, event has occurred, suspend, activate, exit, retire (see the table in [[#2.5 Seven states suspended split into blocked suspended / ready suspended|§2.5]]).
 
 > [!question]- 9. What is a zombie process?
 > It has **finished (exit)**, but its **process-table entry remains until the parent fetches the exit status with `wait`**. Its PID can't be reassigned yet.
@@ -458,4 +483,4 @@ tags: [os, note]
 - [ ] write the sheet's if/elif, tar, test, while/read and cron scripts from memory
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_07_en.pdf` · Sheet 7 + solution · Previous: [[OS 06 File Systems]] · Next: [[OS 08 Scheduling]] · [[OS Shell Reference]]
+Slides: [bts_WS2627_slideset_07_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_07_en.pdf) · Sheet 7 + solution · Previous: [[OS 06 File Systems]] · Next: [[OS 08 Scheduling]] · [[OS Shell Reference]]

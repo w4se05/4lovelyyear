@@ -1,7 +1,16 @@
 ---
+title: Memory Management (flashcards)
+aliases:
+  - OS-05 cards
 course: Operating Systems
+type: cards
 source: "[[OS 05 Memory Management]]"
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - cards
 ---
+
 #flashcards/os/05-memory
 
 # OS-05 Memory Management — Cards

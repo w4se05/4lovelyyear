@@ -1,8 +1,11 @@
 ---
+title: Every OS calculation type, with method and fresh drills
 course: Operating Systems
 type: practice
-title: Every OS calculation type, with method and fresh drills
-tags: [os, practice]
+up: "[[00 OpSys Plan]]"
+tags:
+  - os
+  - practice
 ---
 
 # OS Calculations — every calculation type in one place
@@ -80,6 +83,7 @@ tags: [os, practice]
 > | 1 | $S$ (the smallest drive) | $n - 1$ |
 > | 5 | $(n - 1) \cdot S$ | 1 |
 > | 6 | $(n - 2) \cdot S$ | 2 |
+>
 > **Parity** $P = D_1 \oplus D_2 \oplus \dots \oplus D_k$ (bitwise XOR; the result is 1 if the number of 1s is odd). **A lost block = XOR of all remaining blocks including P.**
 
 > [!question]- Drill: (a) 5 drives × 4 TB → net capacity for RAID 0, 1, 5, 6? (b) $D_1 = 1101$, $D_2 = 0011$, $D_3 = 1000$ → parity? Then $D_3$'s drive fails: rebuild it.

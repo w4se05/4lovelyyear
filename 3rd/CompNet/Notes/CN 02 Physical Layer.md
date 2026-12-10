@@ -1,13 +1,28 @@
 ---
+title: 'Physical Layer: Signals, Data Rate Limits, Line Codes, Modulation, Media, Last Mile, Ethernet and WLAN'
+aliases:
+  - CN 02
 course: Computer Networks
+code: CN 02
+type: note
 lecture: 3
-title: Physical Layer: Signals, Data Rate Limits, Line Codes, Modulation, Media, Last Mile, Ethernet and WLAN
 source: WS2627/CompNet/Lect/compnet-ws26-03.pdf
 sheet: 2 (solutions in exercise session 04)
-tags: [cn, note]
+status:
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 01 Basics]]"
+next: "[[CN 03 Data Link Framing and Switching]]"
+clueless: "[[CN 02 Physical Layer - Clueless]]"
+cards:
+  - "[[CN-02 Physical Layer]]"
+tags:
+  - cn
+  - note
 ---
 
 # CN 02 — Physical Layer
+
+> [!nav] ↑ [[00 CompNet Plan|Plan]] · ← [[CN 01 Basics|CN 01]] · → [[CN 03 Data Link Framing and Switching|CN 03]] · 🐣 [[CN 02 Physical Layer - Clueless|Clueless version]] · 🃏 [[CN-02 Physical Layer|Cards CN-02]]
 
 > [!abstract] The big picture
 > The physical layer **transmits the ones and zeros**. It turns bits into **signals** on a medium and back. Its specifications cover:
@@ -22,12 +37,12 @@ tags: [cn, note]
 > 4. **Which technologies?** **Ethernet (IEEE 802.3)** and **WLAN (IEEE 802.11)**.
 
 > [!info] Exam focus
-> - **Bit rate vs. symbol rate (baud)**: $\text{bit rate} = \text{symbol rate} \times \text{bits per symbol}$. When are they equal? When is the bit rate *smaller*? (Manchester.)
-> - **Calculations**: Hartley $2 \cdot H \cdot \log_2 V$, Shannon $H \cdot \log_2(1 + S/N)$, **dB ↔ ratio**, and the **33.6k modem** task (bits per symbol, required SNR, signal power).
-> - **NRZ and Manchester**: draw the signal for a bit string; name NRZ's **two problems** (baseline wander, clock recovery).
-> - **ASK / FSK / PSK**: one advantage and one drawback each; why use modulation instead of a line code.
-> - **Media**: coax vs. twisted pair vs. fiber; cable categories; **wireless challenges** (hidden / exposed terminal, multipath, fading, interference).
-> - **WLAN channel planning**: only **1, 6, 11** (and 14 in Japan) do not overlap in 802.11b. Expect a channel-scan picture to judge.
+> - ==Bit rate vs. symbol rate (baud)==: $\text{bit rate} = \text{symbol rate} \times \text{bits per symbol}$. When are they equal? When is the bit rate *smaller*? (Manchester.)
+> - ==Calculations==: Hartley $2 \cdot H \cdot \log_2 V$, Shannon $H \cdot \log_2(1 + S/N)$, ==dB ↔ ratio==, and the ==33.6k modem== task (bits per symbol, required SNR, signal power).
+> - ==NRZ and Manchester==: draw the signal for a bit string; name NRZ's ==two problems== (baseline wander, clock recovery).
+> - ==ASK / FSK / PSK==: one advantage and one drawback each; why use modulation instead of a line code.
+> - ==Media==: coax vs. twisted pair vs. fiber; cable categories; ==wireless challenges== (hidden / exposed terminal, multipath, fading, interference).
+> - ==WLAN channel planning==: only ==1, 6, 11== (and 14 in Japan) do not overlap in 802.11b. Expect a channel-scan picture to judge.
 > - The script's closing questions (in ✍️ Practice below).
 
 ---
@@ -39,6 +54,8 @@ tags: [cn, note]
 > A **signal** is the **physical representation of data**: a chronological sequence of physical values measured on the medium (voltage, light intensity, field strength).
 > - **Analog signal** → a sequence of **continuous** values.
 > - **Digital signal** → a sequence of **discrete** values.
+
+^def-signal
 
 - The sending **NIC** (network interface controller) works as **coder and decoder → CODEC**.
 - **Telephone example:** data is converted into a signal and sent over a **transmission channel**. The channel = the **access points** + the **physical medium** that carries the signal.
@@ -58,7 +75,7 @@ General form of an electromagnetic signal:
 
 $$s(t) = A \cdot \sin(2\pi \cdot f \cdot t + \varphi)$$
 
-Modulation changes **$A$, $f$ or $\varphi$** (§3).
+Modulation changes **$A$, $f$ or $\varphi$** ([[#3. Data encoding in broadband modulation|§3]]).
 
 ### 1.3 Quantization, sampling and coding
 Computers work with **discrete values at discrete times**; physical media are **continuous in value and time**. So two conversions are needed:
@@ -86,6 +103,8 @@ Computers work with **discrete values at discrete times**; physical media are **
 > - **Bit rate $<$ symbol rate** if the line code needs more than one symbol per bit (efficiency below 100 %), e.g. **Manchester**: 2 signal levels per bit → 10 Mbit/s Ethernet runs at **20 Mbaud**.
 > - A symbol **cannot carry an arbitrary number of bits** because of **noise**: more levels lie closer together and become indistinguishable. The upper bound is the **Shannon-Hartley theorem**.
 
+^def-the-key-relation
+
 > [!info] Line code (script INFO box)
 > The line code specifies the maximum number of signals that can be transmitted via the medium. It is defined by the protocol of the layer used.
 
@@ -95,6 +114,8 @@ Computers work with **discrete values at discrete times**; physical media are **
 > - **$H$** = channel bandwidth in Hz; **$V$** = number of different symbol values.
 > - Valid for a **finite-bandwidth, noiseless** channel.
 > - Consequence: with unlimited symbol levels you would get unlimited data rate. Real channels have noise, so Shannon gives the real limit.
+
+^def-hartley
 
 > [!example]- Worked example: Hartley on a phone line
 > POTS bandwidth $H = 3100\,\text{Hz}$.
@@ -124,6 +145,8 @@ Other distortions: **echoes**, **extreme low frequency** (e.g. AC mains), **dela
 > [!definition] Bit error rate
 > $$\text{BER} = \frac{\text{number of erroneous bits}}{\text{number of transmitted bits}}$$
 
+^def-bit-error-rate
+
 | Link type | Typical BER |
 |---|---|
 | POTS (Plain Old Telephone System) | $2 \cdot 10^{-4}$ |
@@ -141,6 +164,8 @@ Memory hook: **the more "air" in the path, the worse**; fiber is best, radio wor
 > - SNR is usually quoted in **decibel**, and back:
 > $$\text{SNR}_{\text{dB}} = 10 \cdot \log_{10}\left(\frac{S}{N}\right) \qquad \Longleftrightarrow \qquad \frac{S}{N} = 10^{\text{dB}/10}$$
 > - It is the basis of **information theory** (Shannon 1948: "reproducing on one side exactly or approximately a message selected on the other side").
+
+^def-shannon-hartley-theorem
 
 > [!warning] The classic trap
 > Never put the dB value into Shannon's formula. Convert first: 30 dB → $S/N = 10^3 = 1000$. Useful anchors: **10 dB = 10×, 20 dB = 100×, 30 dB = 1000×, 3 dB $\approx$ 2×**.
@@ -179,6 +204,8 @@ Memory hook: **the more "air" in the path, the worse**; fiber is best, radio wor
 > | Needs | a **line code** (which symbol = 0, which = 1) | a **modulation** scheme |
 > | Used in | **LANs**, inside a computer | **optical** networks, **radio**, **cable TV** distribution |
 > | Notes | needs **high frequencies** to send square waves | several carriers → **several transmissions at once**; better over **long distances** |
+
+^def-baseband-vs-broadband
 
 ### 2.1 Requirements on an encoding
 An encoding must be:
@@ -406,7 +433,7 @@ Key distribution: **PSK** (pre-shared key), a **RADIUS** server (**WPA-Enterpris
 ## ✍️ Practice (exercise sheet 2 + script summary, answers hidden)
 
 > [!question]- 1. Name the OSI and TCP/IP layers and assign frames, packets, segments and signals. Why are the presentation and session layers rarely used?
-> Signals → **physical**, frames → **data link**, packets → **network**, segments → **transport**. Session and presentation functions are usually **built into transport- or application-layer protocols** (e.g. TLS, HTTP), so separate layers are not needed. Layer list: see [[CN 01 Basics]] §3.
+> Signals → **physical**, frames → **data link**, packets → **network**, segments → **transport**. Session and presentation functions are usually **built into transport- or application-layer protocols** (e.g. TLS, HTTP), so separate layers are not needed. Layer list: see [[CN 01 Basics#3. Reference models|CN 01 §3]].
 
 > [!question]- 2. How are bit/s and baud related? When are they equal? Can the bit rate be smaller? Why can a symbol not carry arbitrarily many bits?
 > **$\text{bit rate} = \text{symbol rate} \times \text{bits per symbol}$.** Equal when **one symbol = one bit**. Smaller when the line code's efficiency is below 100 %, e.g. **Manchester** (2 symbols per bit). Not arbitrarily many bits because of **noise**; the limit is **Shannon-Hartley**.
@@ -422,6 +449,7 @@ Key distribution: **PSK** (pre-shared key), a **RADIUS** server (**WPA-Enterpris
 > |---|---|---|---|---|---|---|---|---|
 > | NRZ | H | H | L | L | H | L | H | L |
 > | Manchester | L\|H | L\|H | H\|L | H\|L | L\|H | H\|L | L\|H | H\|L |
+>
 > Extra boundary transitions only between **equal** neighbours (1→1 and 0→0).
 
 > [!question]- 6. Shannon drill: a 20 MHz channel with 25 dB SNR. Max. data rate?
@@ -468,4 +496,4 @@ Key distribution: **PSK** (pre-shared key), a **RADIUS** server (**WPA-Enterpris
 - [ ] state Ethernet and WLAN history, the **802.11 rate table**, **channels 1/6/11**, WEP vs. WPA2
 
 ## 🔗 Sources
-Script: `WS2627/CompNet/Lect/compnet-ws26-03.pdf` · Sheet 2 · Solutions: `compnet-ws26-exercise-04.pdf` · Previous: [[CN 01 Basics]] · Next: [[CN 03 Data Link Framing and Switching]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]
+Script: [compnet-ws26-03.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Lect/compnet-ws26-03.pdf) · Sheet 2 · Solutions: [compnet-ws26-exercise-04.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf) · Previous: [[CN 01 Basics]] · Next: [[CN 03 Data Link Framing and Switching]] · [[CN Formula Sheet]] · Plan: [[00 CompNet Plan]]

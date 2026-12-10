@@ -1,3 +1,13 @@
+---
+title: Databases knowledge graph report
+course: Databases
+type: graph-report
+up: "[[00 DB Plan]]"
+tags:
+  - db
+  - graph
+---
+
 # Graph Report - g-DB  (2026-12-04)
 
 ## Corpus Check

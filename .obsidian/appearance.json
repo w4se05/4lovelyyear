@@ -5,5 +5,8 @@
   "baseFontSize": 23,
   "baseFontSizeAction": true,
   "theme": "obsidian",
-  "showRibbon": true
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "study-callouts"
+  ]
 }

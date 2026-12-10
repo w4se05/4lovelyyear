@@ -1,7 +1,16 @@
 ---
+title: ER Model (flashcards)
+aliases:
+  - DB-3 cards
 course: Databases
+type: cards
 source: "[[DB 07 ER Model and Conceptual Design]]"
+up: "[[00 DB Plan]]"
+tags:
+  - db
+  - cards
 ---
+
 #flashcards/db/3-er
 
 # DB-3 ER Model — Cards (Database Design 1–2)

@@ -1,13 +1,28 @@
 ---
-course: Statistics
-part: 1 (Probability), chapter 1
 title: Probability Models, Counting, Conditional Probability, Bayes and Independence
+aliases:
+  - ST 01
+course: Statistics
+code: ST 01
+type: note
+part: 1 (Probability), chapter 1
 source: WS2627/Statistics/Lect/Statistics_Part_1_Nov_19_2026.pdf, chapter 1 (printed p. 5–18)
 sheet: Ex01 (Intro to R), Ex02 (all 10 exercises), Monty Hall script
-tags: [st, note]
+status:
+up: "[[00 Statistics Plan]]"
+prev:
+next: "[[ST 02 Random Variables and Distributions]]"
+clueless: "[[ST 01 Probability Models, Counting and Bayes - Clueless]]"
+cards:
+  - "[[ST-P1 Probability]]"
+tags:
+  - st
+  - note
 ---
 
 # ST 01 — Probability Models, Counting and Bayes
+
+> [!nav] ↑ [[00 Statistics Plan|Plan]] · → [[ST 02 Random Variables and Distributions|ST 02]] · 🐣 [[ST 01 Probability Models, Counting and Bayes - Clueless|Clueless version]] · 🃏 [[ST-P1 Probability|Cards ST-P1]]
 
 > [!abstract] The big picture
 > A **probability model** describes a random experiment with three things: the set of all outcomes **$\Omega$**, the collection of events **$\mathcal{F}$** we may ask about, and a rule **$P$** that gives every event a number between 0 and 1.
@@ -21,10 +36,10 @@ tags: [st, note]
 
 > [!info] Exam focus (computer-based, R Markdown, 90 min, notes allowed)
 > - Recognise the structure: ordered or not, with or without replacement, stages (tree), independence.
-> - Write the exact formula **and** the R line. A probability from simulation is always `mean(<logical vector>)`.
-> - Bayes questions: build the **tree / table**, then $P(\text{cause} \mid \text{evidence}) = \dfrac{\text{joint}}{\text{total}}$.
-> - Explain in **one sentence** what a result means (e.g. "only 1 in 6 positive tests comes from a sick person because the disease is rare").
-> - The notes are on the PC: you do not need to memorise formulas, but you must know **which** one to use, fast.
+> - Write the exact formula ==and== the R line. A probability from simulation is always `mean(<logical vector>)`.
+> - Bayes questions: build the ==tree / table==, then $P(\text{cause} \mid \text{evidence}) = \dfrac{\text{joint}}{\text{total}}$.
+> - Explain in ==one sentence== what a result means (e.g. "only 1 in 6 positive tests comes from a sick person because the disease is rare").
+> - The notes are on the PC: you do not need to memorise formulas, but you must know ==which== one to use, fast.
 
 ---
 
@@ -40,6 +55,8 @@ tags: [st, note]
 > - **Probability measure $P: \mathcal{F} \to [0, 1]$** with
 >   1. $P(\Omega) = 1$;
 >   2. **countable additivity**: for pairwise **disjoint** $A_1, A_2, \dots$: $P\left(\bigcup_i A_i\right) = \sum_i P(A_i)$.
+
+^def-probability-model-omega-mathcalf-p
 
 > [!tip] Why a $\sigma$-algebra at all?
 > On a finite $\Omega$ it is never a problem. On $\Omega = [0, 1]$ one cannot assign a "length" to every weird subset consistently, so we restrict to the Borel sets. Exam-wise: know the three closure properties and that the power set is the default for finite $\Omega$.
@@ -97,6 +114,8 @@ tags: [st, note]
 > If $\Omega$ is finite and all outcomes are equally likely: **$P(A) = \dfrac{|A|}{|\Omega|}$** = favourable / possible.
 > Everything is then a counting problem. **Choose $\Omega$ so that outcomes really are equally likely** (two dice: 36 *ordered* pairs, not 21 unordered ones).
 
+^def-uniform-laplace-model
+
 ### 2.1 The counting table
 | Select $k$ from $n$ | Order matters | Order does not matter |
 |---|---|---|
@@ -117,12 +136,14 @@ R: `factorial(n)`, `choose(n, k)`, `prod(n:(n-k+1))`, all subsets of size k: `co
 
 > [!example]- Ex02 ex. 4 = Exercise 1.4.13 (five-card poker hands)
 > $|\Omega| = \binom{52}{5} = 2\,598\,960$.
+>
 > | Event | Count | Probability |
 > |---|---|---|
 > | (a) four aces + king of spades | 1 | $3.85 \cdot 10^{-7}$ |
 > | (b) all spades | $\binom{13}{5} = 1287$ | **0.000495** |
 > | (c) no pair (5 different values) | $\binom{13}{5} \cdot 4^5$ | **0.5071** |
 > | (d) full house | $13 \cdot \binom{4}{3} \cdot 12 \cdot \binom{4}{2} = 3744$ | **0.001441** |
+>
 > Logic of (c): choose 5 different values, then one of 4 suits for each card. Logic of (d): value of the triple (13), which 3 suits ($\binom{4}{3}$), value of the pair (12 left), which 2 suits ($\binom{4}{2}$).
 > ```r
 > total <- choose(52, 5)
@@ -158,12 +179,16 @@ R: `factorial(n)`, `choose(n, k)`, `prod(n:(n-k+1))`, all subsets of size k: `co
 > Meaning: we learn that $B$ happened, so $B$ becomes the new sample space and we renormalise.
 > **Multiplication rule:** $P(A \cap B) = P(B) \cdot P(A \mid B) = P(A) \cdot P(B \mid A)$ (this is how you read a tree diagram).
 
+^def-conditional-probability
+
 > [!definition] Law of total probability and Bayes' theorem
 > Let $B_1, \dots, B_k$ be a **partition** of $\Omega$ (disjoint, together all of $\Omega$), all with $P(B_i) > 0$.
 > - **Total probability:** $P(A) = \sum_i P(A \mid B_i) \cdot P(B_i)$.
 > - **Bayes:**
 > $$P(B_j \mid A) = \frac{P(A \mid B_j) \cdot P(B_j)}{\sum_i P(A \mid B_i) \cdot P(B_i)}$$
 > In words: **$\text{posterior} = \dfrac{\text{likelihood} \times \text{prior}}{\text{total}}$**. Bayes "turns the condition around": from $P(\text{evidence} \mid \text{cause})$ to $P(\text{cause} \mid \text{evidence})$.
+
+^def-law-of-total-probability-and-bayes-theor
 
 > [!example]- Ex02 ex. 6 = Exercise 1.5.4 (three coins, first is H given exactly two H)
 > $B$ = exactly two heads $= \{HHT, HTH, THH\}$ (3 equally likely outcomes); first H in HHT, HTH $\Rightarrow \mathbf{2/3}$.
@@ -188,11 +213,13 @@ R: `factorial(n)`, `choose(n, k)`, `prod(n:(n-k+1))`, all subsets of size k: `co
 
 > [!example]- Gold example: medical test (base-rate effect)
 > Prevalence 1 %, sensitivity $P(+ \mid \text{sick}) = 99\,\%$, false-positive rate $P(+ \mid \text{healthy}) = 5\,\%$.
+>
 > | | test + | test − | total |
 > |---|---|---|---|
 > | sick | $0.99 \cdot 0.01 = 0.0099$ | 0.0001 | 0.01 |
 > | healthy | $0.05 \cdot 0.99 = 0.0495$ | 0.9405 | 0.99 |
 > | total | **0.0594** | 0.9406 | 1 |
+>
 > $P(\text{sick} \mid +) = 0.0099 / 0.0594 = \mathbf{0.1667}$. **Interpretation:** only about 1 in 6 people with a positive test is sick, because healthy people are 99 times more common, so their 5 % false positives outnumber the true positives.
 > ```r
 > set.seed(1); B <- 1e6
@@ -236,8 +263,11 @@ R: `factorial(n)`, `choose(n, k)`, `prod(n:(n-k+1))`, all subsets of size k: `co
 > **Pairwise independence does not imply mutual independence.**
 > ⚠️ Independent $\neq$ disjoint. Disjoint events with positive probability are always **dependent** (if one happens the other cannot).
 
+^def-independent-events
+
 > [!example]- Ex02 ex. 8 = Exercise 1.5.13 (red and blue die)
 > A: equal numbers ($P = 6/36 = 1/6$), B: sum 12 ($1/36$), C: red = 4 ($1/6$), D: blue = 4 ($1/6$).
+>
 > | Pair | $P(\text{intersection})$ | Product | Independent? |
 > |---|---|---|---|
 > | (a) A, B | $P(6,6) = 1/36$ | $1/216$ | **no** ($B \subset A$) |
@@ -253,6 +283,7 @@ R: `factorial(n)`, `choose(n, k)`, `prod(n:(n-k+1))`, all subsets of size k: `co
 
 > [!example]- Ex02 ex. 9 = Challenge 1.5.19 (urn 8 red, 12 blue, draw 5 without replacement)
 > $P(k \text{ red}) = \dfrac{\binom{8}{k} \binom{12}{5-k}}{\binom{20}{5}}$ (hypergeometric):
+>
 > | $k$ | 0 | 1 | 2 | 3 | 4 | 5 |
 > |---|---|---|---|---|---|---|
 > | $P$ | 0.0511 | 0.2554 | **0.3973** | 0.2384 | 0.0542 | 0.0036 |

@@ -1,3 +1,12 @@
+---
+title: 3rd Year project map
+type: map
+up: "[[00 Start Here]]"
+tags:
+  - graph
+  - map
+---
+
 # 3rd Year: project map (read this, not the folders)
 
 One-page index of the whole vault. Built 4 Dec 2026 by merging the 5 course graphs; re-merged 8 Dec 2026 after CN 06–08 were added (now 1622 concepts, 3087 links). OOP Java is not included.

@@ -1,8 +1,18 @@
 ---
+title: Transport Layer (explained from zero)
+aliases:
+  - CN 07 Clueless
 course: Computer Networks
+code: CN 07
+type: clueless
 companion-to: "[[CN 07 Transport Layer]]"
-assumes: "CN 01–06, original and Clueless versions"
-tags: [cn, clueless]
+assumes: CN 01–06, original and Clueless versions
+up: "[[00 CompNet Plan]]"
+prev: "[[CN 06 Network Layer Routing - Clueless]]"
+next: "[[CN 08 Application Layer - Clueless]]"
+tags:
+  - cn
+  - clueless
 ---
 
 # CN 07 — Transport Layer: TCP and UDP, explained from zero
@@ -11,7 +21,7 @@ tags: [cn, clueless]
 > **Companion to:** [[CN 07 Transport Layer]]
 > **Assumes you know:** CN 01–06, especially CN 05 (IP addresses, the IPv4/IPv6 headers, MTU, NAT) and CN 04 (checksums, acknowledgements).
 >
-> 1. Read **§0** first: processes, buffers, timers and round trips, what "flags" are, and how to read the header picture and the code.
+> 1. Read **[[#0. New tools for this lecture|§0]]** first: processes, buffers, timers and round trips, what "flags" are, and how to read the header picture and the code.
 > 2. Then go section by section; the numbers match the original.
 > 3. Unknown word? See the **📖 Mini-dictionary** at the bottom.
 >
@@ -31,11 +41,11 @@ tags: [cn, clueless]
 - A **timeout** is a timer running out: "if no answer arrives within this time, assume something was lost".
 - **RTT** (*round-trip time*) = the time from sending something until the answer comes back: there and back again.
 - An **acknowledgement (ACK)** is a "got it" message (CN 04).
-- Sizes: here **kB** means 1024 bytes, so $2^{16}$ bytes = 64 kB (CN 01 §0 explained kB vs. KiB).
+- Sizes: here **kB** means 1024 bytes, so $2^{16}$ bytes = 64 kB (CN 01 [[#0. New tools for this lecture|§0]] explained kB vs. KiB).
 
 ### 0.3 Flags
 - A **flag** is a single bit used as a yes/no switch: **1 = set** ("yes, this applies"), **0 = not set**.
-- TCP's header has six of them (§3.2). "SYN=1" means "the SYN flag is set in this message".
+- TCP's header has six of them ([[#3.2 The TCP header, decoded|§3.2]]). "SYN=1" means "the SYN flag is set in this message".
 
 ### 0.4 Reading the header picture
 - The original draws the TCP header as a box diagram. Each row is **32 bits** (4 bytes) wide; the numbers along the top (0, 8, 16, 24, 31) are **bit positions**.
@@ -55,16 +65,16 @@ tags: [cn, clueless]
 - **The source warning:** like CN 06, this is built from **last year's** script 08 and sheet 6, with last year's **official answers** (exercise session 11), because this year's course hasn't reached the chapter yet. Check it against this year's script when it appears.
 - **Big picture:**
   - IP delivers packets from **computer to computer**, **connectionless** and **best effort** (CN 05): packets can be **lost**, arrive in the **wrong order**, or arrive **twice**.
-  - Applications want more: reach **one program** on that computer; get **all** the data, **in order**; without flooding the receiver or the network. That's the **transport layer**, the first **end-to-end** layer (§0.1).
-  - **Ports** address the programs; a **socket** (IP address + port) is how a program uses the network (§2).
-  - **TCP**: **connection-oriented**, **reliable**, delivers an **ordered** stream of bytes. Its tools: sequence and ACK numbers, the **three-way handshake**, **flow control** (§5) and **congestion control** (§6).
-  - **UDP**: **connectionless**, best effort, a tiny header, **low delay**, can send to groups (multicast/broadcast) (§9).
-  - Newer protocols fix TCP's limits: **SCTP**, **DCCP** and **QUIC**, which is the base of HTTP/3 (§10).
+  - Applications want more: reach **one program** on that computer; get **all** the data, **in order**; without flooding the receiver or the network. That's the **transport layer**, the first **end-to-end** layer ([[#0.1 Processes and end-to-end|§0.1]]).
+  - **Ports** address the programs; a **socket** (IP address + port) is how a program uses the network ([[#2. Addressing ports and sockets|§2]]).
+  - **TCP**: **connection-oriented**, **reliable**, delivers an **ordered** stream of bytes. Its tools: sequence and ACK numbers, the **three-way handshake**, **flow control** ([[#5. Flow control don't overload the receiver|§5]]) and **congestion control** ([[#6. Congestion control don't overload the network|§6]]).
+  - **UDP**: **connectionless**, best effort, a tiny header, **low delay**, can send to groups (multicast/broadcast) ([[#9. UDP, decoded|§9]]).
+  - Newer protocols fix TCP's limits: **SCTP**, **DCCP** and **QUIC**, which is the base of HTTP/3 ([[#10. Other transport protocols, decoded|§10]]).
 - **Exam focus:**
-  - the **TCP table fill-in**: flags, payload length, Seq and ACK numbers for setup, data and teardown. Mock exam question 6 is worth **14 of 90 points**; sheet 6 ex. 3 practises it (§4). The most likely task from this chapter;
-  - **TCP vs. UDP**, and which protocol suits which application, with a reason (§9.1);
-  - the definitions in exam wording: Seq number, ACK number, socket, silly window syndrome and its avoidance, why two windows (§3, §5, §6);
-  - **congestion control**: slow start, congestion avoidance, threshold, timeout reaction, fast retransmit, fast recovery, AIMD; marking the phases in a plot (§6);
+  - the **TCP table fill-in**: flags, payload length, Seq and ACK numbers for setup, data and teardown. Mock exam question 6 is worth **14 of 90 points**; sheet 6 ex. 3 practises it ([[#4. How TCP works connection setup, data, teardown|§4]]). The most likely task from this chapter;
+  - **TCP vs. UDP**, and which protocol suits which application, with a reason ([[#9.1 TCP vs. UDP, decoded|§9.1]]);
+  - the definitions in exam wording: Seq number, ACK number, socket, silly window syndrome and its avoidance, why two windows ([[#3. TCP basics and segment structure|§3]], [[#5. Flow control don't overload the receiver|§5]], [[#6. Congestion control don't overload the network|§6]]);
+  - **congestion control**: slow start, congestion avoidance, threshold, timeout reaction, fast retransmit, fast recovery, AIMD; marking the phases in a plot ([[#6. Congestion control don't overload the network|§6]]);
   - **calculations**: slow-start ramp-up time, window after a timeout, throughput = window / RTT, efficiency, header overhead (practice ex. 4–5);
   - port ranges and well-known ports; MSS = MTU − 40; header sizes (TCP 20, IPv4 20, IPv6 40, UDP 8 bytes); protocol numbers 6 (TCP) and 17 (UDP);
   - the **SYN flood** attack.
@@ -74,13 +84,13 @@ tags: [cn, clueless]
 
 ## 1. Tasks of the transport layer
 - **Layer 4** holds the **end-to-end** protocols that let **processes** on different computers talk ("inter-process communication").
-- Processes are addressed by **port numbers** (§2).
+- Processes are addressed by **port numbers** ([[#2. Addressing ports and sockets|§2]]).
 - Application data is cut into smaller pieces: **segments** (in TCP) or **datagrams** (in UDP).
 - Its device is the **gateway** (a box that connects networks up to this layer). Its protocols: **TCP**, **UDP**, **QUIC** (plus SCTP and DCCP).
 
 ### 1.1 Why it's needed: IP's weaknesses, decoded
 - IP works **connectionless** and **best effort**: every packet is routed **on its own** (CN 06). That's simple and cheap, but from an application's point of view:
-  - packets get **lost**: thrown away by an overloaded router, or because their **TTL ran out** (CN 05 §6.1);
+  - packets get **lost**: thrown away by an overloaded router, or because their **TTL ran out** ([[CN 05 Network Layer IP#6.1 IPv4 header|CN 05 §6.1]]);
   - packets arrive in the **wrong order** (different packets may take different routes);
   - packets arrive **several times** (duplicates).
 - **Why:** large networks keep changing (equipment and routes change), cables and radio links fail, and the load varies, so the delays vary. Depending on the application, a transport protocol has to **make up for** these problems.
@@ -90,8 +100,8 @@ tags: [cn, clueless]
 - **guaranteed delivery**: end-to-end **reliability**;
 - delivery in the **correct order**;
 - support for data of **any size**;
-- not flooding the **receiver**: **flow control** (§5);
-- not flooding the **network**: **congestion control** (§6).
+- not flooding the **receiver**: **flow control** ([[#5. Flow control don't overload the receiver|§5]]);
+- not flooding the **network**: **congestion control** ([[#6. Congestion control don't overload the network|§6]]).
 
 TCP offers **all** of them. UDP offers only multiplexing (ports) and a checksum.
 
@@ -109,14 +119,14 @@ TCP offers **all** of them. UDP offers only multiplexing (ports) and a checksum.
 | 1024–49151 | **registered** (user) ports | developers can **register** a port for their own program |
 | 49152–65535 | **ephemeral** (private, dynamic) ports | free for anyone, unregistered. A client takes its own (temporary) port from here |
 
-- **IANA** (CN 06 §0.4) assigns the well-known and registered ports. Every computer keeps a local copy of the list: the file `/etc/services` on Linux, and a file called `services` in a Windows system folder.
-- **The well-known ports to know:** 21 FTP (file transfer), 22 **SSH** (secure remote login), 23 Telnet (the old, unencrypted remote login), 25 **SMTP** (sending e-mail), 53 **DNS**, 67/68 **DHCP** (server/client, CN 05 §8.2), 80 **HTTP** (the web), 110 POP3 and 143 IMAP (fetching e-mail), 443 **HTTPS** (the encrypted web), 993 IMAPS and 995 POP3S (the encrypted versions). CN 08 explains these services.
+- **IANA** (CN 06 [[#0.4 Reading the header picture|§0.4]]) assigns the well-known and registered ports. Every computer keeps a local copy of the list: the file `/etc/services` on Linux, and a file called `services` in a Windows system folder.
+- **The well-known ports to know:** 21 FTP (file transfer), 22 **SSH** (secure remote login), 23 Telnet (the old, unencrypted remote login), 25 **SMTP** (sending e-mail), 53 **DNS**, 67/68 **DHCP** (server/client, [[CN 05 Network Layer IP#8.2 DHCP|CN 05 §8.2]]), 80 **HTTP** (the web), 110 POP3 and 143 IMAP (fetching e-mail), 443 **HTTPS** (the encrypted web), 993 IMAPS and 995 POP3S (the encrypted versions). CN 08 explains these services.
 
 **A socket, decoded:**
-- A **socket** is the **standard interface** (§0.5: an API) between the operating system's implementation of TCP/UDP and the programs that want to use them. It's the same on every platform.
+- A **socket** is the **standard interface** ([[#0.5 Words from other topics|§0.5]]: an API) between the operating system's implementation of TCP/UDP and the programs that want to use them. It's the same on every platform.
 - A socket is identified by an **IP address and a port number**.
 - **Stream sockets** use **TCP** (connection-oriented); **datagram sockets** use **UDP** (connectionless).
-- The tools `ss`, `netstat`, `lsof` and `nmap` (§0.5) show the open ports and sockets.
+- The tools `ss`, `netstat`, `lsof` and `nmap` ([[#0.5 Words from other topics|§0.5]]) show the open ports and sockets.
 
 **The tip, decoded:** one TCP connection is identified by **four numbers**: source IP, source port, destination IP, destination port (plus the protocol). That's why one web server can serve thousands of clients on the **same** port 443: each client brings a different IP/port pair, so each connection's four numbers are different.
 
@@ -134,7 +144,7 @@ TCP offers **all** of them. UDP offers only multiplexing (ports) and a checksum.
 - The **ACK number** = the sequence number of the **next byte expected**. It means "I've received everything **before** this number" (a **cumulative** acknowledgement: one number acknowledges everything up to it).
 
 **MTU vs. MSS, decoded:**
-- **MTU** (*Maximum Transmission Unit*, CN 05 §4.9): the biggest **IP packet** a link carries. Ethernet 1500 bytes; PPPoE (DSL) 1492 bytes.
+- **MTU** (*Maximum Transmission Unit*, [[CN 05 Network Layer IP#4.9 Fragmentation|CN 05 §4.9]]): the biggest **IP packet** a link carries. Ethernet 1500 bytes; PPPoE (DSL) 1492 bytes.
 - **MSS** (*Maximum Segment Size*): the biggest **payload** one TCP segment may carry. The IPv4 header (20 bytes) and the TCP header (20 bytes) must also fit inside the MTU, so
 $$\text{MSS} = \text{MTU} - 40\ \text{bytes}$$
   For Ethernet: 1500 − 40 = **1460 bytes**.
@@ -144,17 +154,17 @@ $$\text{MSS} = \text{MTU} - 40\ \text{bytes}$$
 - segment 2: bytes 1460–2919 → Seq **1460**;
 - segment 3: bytes 2920–4379 → Seq **2920**;
 - segment 4: the remaining 620 bytes, 4380–4999 → Seq **4380**.
-- In reality, every number is shifted by a random starting value (§4.1); counting from 0 is "relative numbering".
+- In reality, every number is shifted by a random starting value ([[#4.1 The three-way handshake, decoded|§4.1]]); counting from 0 is "relative numbering".
 
 ### 3.2 The TCP header, decoded
-Field by field (using §0.4):
+Field by field (using [[#0.4 Reading the header picture|§0.4]]):
 - **Source / destination port** (16 bits each): the sending and the receiving **program**.
-- **Sequence number** (32 bits): the number of the segment's first byte (§3.1).
+- **Sequence number** (32 bits): the number of the segment's first byte ([[#3.1 Sequence numbers, decoded|§3.1]]).
 - **Acknowledgement number** (32 bits): the next byte expected. Only valid if the ACK flag is set.
 - **Length**, also called the "data offset" (4 bits): the **header's length in 32-bit words**, so the receiver knows where the payload starts. It's needed because the options make the header's length vary.
 - **Reserved** (6 bits): unused, always `000000`.
-- **Control bits** (6 flags, §0.3): URG, **ACK**, PSH, RST, **SYN**, **FIN**.
-- **Receive window** (16 bits): how many bytes are **free in the receive buffer** of whoever sends this segment. This is **flow control** (§5).
+- **Control bits** (6 flags, [[#0.3 Flags|§0.3]]): URG, **ACK**, PSH, RST, **SYN**, **FIN**.
+- **Receive window** (16 bits): how many bytes are **free in the receive buffer** of whoever sends this segment. This is **flow control** ([[#5. Flow control don't overload the receiver|§5]]).
 - **Checksum** (16 bits): a check over the header, the payload **and a pseudo-header** (below).
 - **Urgent pointer, options, padding:** not covered in this course.
 
@@ -167,7 +177,7 @@ Field by field (using §0.4):
 **The pseudo-header, decoded:**
 - It's a small header that is **built but never sent**: the **source and destination IP addresses**, a zero byte, the **protocol number** (TCP = **6**) and the segment's length.
 - Both sides include it when computing the checksum. So a segment that arrives at the **wrong IP address** fails the check.
-- The consequence: a **NAT** router (CN 05 §4.8), which changes IP addresses, must also **recompute the TCP (and UDP) checksum**.
+- The consequence: a **NAT** router ([[CN 05 Network Layer IP#4.8 Network Address Translation (NAT)|CN 05 §4.8]]), which changes IP addresses, must also **recompute the TCP (and UDP) checksum**.
 
 **The overhead box, decoded:** the TCP header is 20 bytes, the IPv4 header 20 bytes, the IPv6 header 40 bytes (without options). A TCP segment can carry up to 64 kB of payload, but on Ethernet it's usually at most 1500 bytes. For big packets the headers are a small share; for tiny payloads they're a huge share (practice ex. 5).
 
@@ -221,10 +231,10 @@ It works like the setup, but with **FIN** instead of SYN, and **each direction i
 - message 10: the server's own FIN: still Seq **2342**, because message 9 carried no payload; Ack still **2**;
 - message 11: the client acknowledges that FIN: Seq **2**, Ack = 2342 + 1 = **2343**.
 
-**The warning about the ACK flag, decoded:** real TCP sets ACK=1 on **every** segment after the first SYN. But the course's diagrams and official solutions sometimes show pure data segments, and FIN segments, with **ACK=0** (sheet 6 ex. 3, mock question 6). **In the exam, copy the convention of the diagram you're given:** if it doesn't mark ACK on a data segment, write 0. The **numbers** follow the rules of §4.2 either way.
+**The warning about the ACK flag, decoded:** real TCP sets ACK=1 on **every** segment after the first SYN. But the course's diagrams and official solutions sometimes show pure data segments, and FIN segments, with **ACK=0** (sheet 6 ex. 3, mock question 6). **In the exam, copy the convention of the diagram you're given:** if it doesn't mark ACK on a data segment, write 0. The **numbers** follow the rules of [[#4.2 Data transfer the Seq/ACK rules, decoded|§4.2]] either way.
 
 ### 4.4 The simplified TCP state machine, decoded
-The states (§0.5) a connection passes through:
+The states ([[#0.5 Words from other topics|§0.5]]) a connection passes through:
 - **CLOSED**: no connection.
 - **LISTEN** (server): waiting for a SYN.
 - **SYN-SENT** (client): SYN sent, waiting for the SYN-ACK.
@@ -257,10 +267,10 @@ The states (§0.5) a connection passes through:
 - **The goal:** keep the receiver and the line well used.
 - The sender gets a **window**: an amount of data it may send **before** it must wait for an acknowledgement.
 - When an ACK arrives, the window **slides** forward, and more data may be sent. Picture a frame sliding along the numbered byte stream: everything inside the frame may be "in flight" at once.
-- The receiver can acknowledge several segments with one ACK (**cumulative** acknowledgement, §3.1).
+- The receiver can acknowledge several segments with one ACK (**cumulative** acknowledgement, [[#3.1 Sequence numbers, decoded|§3.1]]).
 - On a **timeout**, the sender sends **everything from the last unacknowledged byte** onwards again ("go-back-N").
 
-**The two buffers (§0.2), decoded:**
+**The two buffers ([[#0.2 Buffers, timers and round trips|§0.2]]), decoded:**
 - **The sender's transmit buffer** holds data **sent but not yet acknowledged** (it may be needed again), plus data **ready but not yet sent**.
 - **The receiver's receive buffer** holds data that arrived **in order but hasn't been read** by the program yet, plus data that arrived **out of order** (waiting for the gap to be filled).
 
@@ -283,7 +293,7 @@ The states (§0.5) a connection passes through:
 
 ## 6. Congestion control: don't overload the network
 **There are two possible reasons for congestion:**
-1. the **receiver** can't process data fast enough and its buffer fills up → already solved by **flow control** (§5);
+1. the **receiver** can't process data fast enough and its buffer fills up → already solved by **flow control** ([[#5. Flow control don't overload the receiver|§5]]);
 2. the **network** gets more traffic than it can carry → **congestion control**. The only useful reaction is to **send more slowly**, which TCP does by changing its window size continuously.
 
 **The signs of network congestion:**
@@ -292,7 +302,7 @@ The states (§0.5) a connection passes through:
 - **frequent retransmissions** (timeouts, lost segments).
 
 ### 6.1 Two windows, decoded
-- **The receive window** is announced by the **receiver** → it protects the **receiver** (§5.2).
+- **The receive window** is announced by the **receiver** → it protects the **receiver** ([[#5.2 The sliding window, decoded|§5.2]]).
 - **The congestion window (cwnd)** is worked out by the **sender** itself → it protects the **network**.
 - The sender may send at most the **smaller** of the two:
 $$\text{window} = \min(\text{receive window},\ \text{congestion window})$$
@@ -324,7 +334,7 @@ The careful **linear** phase is called **congestion avoidance**.
 - **After that timeout:** threshold = 48 / 2 = 24 kB, cwnd = 1. Slow start 1, 2, 4, 8, 16, then **24** (capped at the threshold), then linear up to about **40**, then a timeout. The threshold becomes 20 kB, and so on.
 - **The shape:** each timeout is a sharp drop to 1 MSS (**multiplicative decrease**), followed by a fast doubling climb back to half the previous peak, then a slow straight climb (**additive increase**). The curve looks like the teeth of a saw: a **saw-tooth**.
 
-**What a timeout can mean:** congestion (delay), a lost segment, or a lost ACK. Tahoe treats **every** loss as congestion and drops to 1 MSS. Modern versions tell the difference between a **timeout** (probably congestion) and **duplicate ACKs** (§6.5: a single loss, while the network still delivers).
+**What a timeout can mean:** congestion (delay), a lost segment, or a lost ACK. Tahoe treats **every** loss as congestion and drops to 1 MSS. Modern versions tell the difference between a **timeout** (probably congestion) and **duplicate ACKs** ([[#6.5 TCP enhancements, decoded|§6.5]]: a single loss, while the network still delivers).
 
 ### 6.4 AIMD, decoded
 **AIMD** = *Additive Increase, Multiplicative Decrease*: TCP's rule of thumb.
@@ -366,9 +376,9 @@ In both cases, the window actually used is min(receive window, congestion window
 ---
 
 ## 7. Sockets with TCP, decoded
-The order of the socket calls (§2):
+The order of the socket calls ([[#2. Addressing ports and sockets|§2]]):
 - **Server:** `socket()` (create one) → `bind()` (attach it to a port) → `listen()` (start waiting for connection requests, which queue up) → `accept()` (take one request; this returns a **new** socket just for that client) → `send()` / `recv()` (exchange data) → `close()`.
-- **Client:** `socket()` → `connect()` (to the server's socket; this triggers the three-way handshake, §4.1) → `send()` / `recv()` → `close()`.
+- **Client:** `socket()` → `connect()` (to the server's socket; this triggers the three-way handshake, [[#4.1 The three-way handshake, decoded|§4.1]]) → `send()` / `recv()` → `close()`.
 
 **The Python echo example, decoded** (an "echo" server sends back whatever it receives):
 - `socket.socket(socket.AF_INET, socket.SOCK_STREAM)` creates a socket for **IPv4** (`AF_INET`) using **TCP** (`SOCK_STREAM`, a stream socket);
@@ -376,16 +386,16 @@ The order of the socket calls (§2):
 - `conn, addr = sd.accept()` waits for a client and returns the new socket `conn` plus the client's address `addr`;
 - the loop: `conn.recv(1024)` receives up to 1024 bytes; when nothing comes back, the client has closed, so stop; otherwise `conn.send(data)` sends the same bytes back;
 - the client: `connect(('localhost', 50007))` (`localhost` = this same computer, CN 01), sends the bytes `b'Hello, world'` (`b` = raw bytes, not text), prints the echo, closes.
-- The server prints the client's address, e.g. `('127.0.0.1', 49898)`: 127.0.0.1 is the loopback address (CN 05 §4.3), and 49898 is an **ephemeral** port (§2) the client was given automatically.
+- The server prints the client's address, e.g. `('127.0.0.1', 49898)`: 127.0.0.1 is the loopback address ([[CN 05 Network Layer IP#4.3 Address classes (historic)|CN 05 §4.3]]), and 49898 is an **ephemeral** port ([[#2. Addressing ports and sockets|§2]]) the client was given automatically.
 
 ## 8. Denial of service via SYN flood, decoded
-- **The goal:** make a server or service **unreachable** (a DoS, §0.5).
+- **The goal:** make a server or service **unreachable** (a DoS, [[#0.5 Words from other topics|§0.5]]).
 - **How:**
-  - the attacker sends **lots of SYNs** (§4.1), but **never** answers the server's SYN-ACKs with the final ACK;
+  - the attacker sends **lots of SYNs** ([[#4.1 The three-way handshake, decoded|§4.1]]), but **never** answers the server's SYN-ACKs with the final ACK;
   - the server **waits** for each ACK (it could just be a slow network), keeping the client's address and the **half-open connection** in its memory;
   - the table of connections fills up, so the server **can't accept any new connections**, including real ones. Memory use can grow until the server stops responding or crashes.
 - **Like** someone ringing every doorbell in a building and running off: the residents keep waiting at their doors, and real visitors can't get through.
-- **The countermeasures:** the script names **real-time analysis** of the traffic by **intelligent firewalls** (§0.5). Others: **SYN cookies** (the server encodes the half-open connection's details into its own starting sequence number, so it needn't store anything until the final ACK arrives) and shorter timeouts.
+- **The countermeasures:** the script names **real-time analysis** of the traffic by **intelligent firewalls** ([[#0.5 Words from other topics|§0.5]]). Others: **SYN cookies** (the server encodes the half-open connection's details into its own starting sequence number, so it needn't store anything until the final ACK arrives) and shorter timeouts.
 
 ---
 
@@ -395,14 +405,14 @@ The order of the socket calls (§2):
 - **simpler and lighter** than TCP: it only **addresses** datagrams to ports and gives **no guarantees** (best effort). Datagrams can be **lost, duplicated or reordered**, which some applications accept (e.g. video streaming);
 - **less delay** than TCP: no handshake, and no waiting for resends;
 - supports **multicast and broadcast** (sending to a group or to everyone; CN 01). TCP can't, because a TCP connection is always one-to-one;
-- a datagram can be at most **65 535 bytes** (the length field has 16 bits); IP fragments big datagrams (CN 05 §4.9).
+- a datagram can be at most **65 535 bytes** (the length field has 16 bits); IP fragments big datagrams ([[CN 05 Network Layer IP#4.9 Fragmentation|CN 05 §4.9]]).
 - Like sending postcards (UDP) versus registered letters with a delivery receipt (TCP).
 
 **The UDP header** (4 fields of 16 bits = **8 bytes**):
 - **source port**: may be **0** if no answer is needed;
 - **destination port**;
 - **length**: of the whole datagram (header + data, without the pseudo-header);
-- **checksum**: over the whole datagram **plus the pseudo-header** (§3.2), with the protocol number **17**. So, as with TCP, NAT routers must recompute it.
+- **checksum**: over the whole datagram **plus the pseudo-header** ([[#3.2 The TCP header, decoded|§3.2]]), with the protocol number **17**. So, as with TCP, NAT routers must recompute it.
 
 **Sockets with UDP:**
 - the client calls `socket()` → `sendto()` / `recvfrom()` → `close()`;
@@ -419,7 +429,7 @@ The order of the socket calls (§2):
 | Flow and congestion control | **yes** | **no** |
 | Data unit | a byte stream, cut into **segments** | separate messages: **datagrams** |
 | Header | **20 bytes** (+ options) | **8 bytes** |
-| Delay | higher: the handshake, waiting for resends, and **head-of-line blocking** (§10) | **low** |
+| Delay | higher: the handshake, waiting for resends, and **head-of-line blocking** ([[#10. Other transport protocols, decoded\|§10]]) | **low** |
 | Multicast / broadcast | no | **yes** |
 | Protocol number | **6** | **17** |
 | Typical uses | the web (HTTP/1.1, HTTP/2), e-mail (SMTP, IMAP), file transfer, SSH | DNS, DHCP, NTP (clock synchronisation), VoIP (Internet telephony), video conferencing, live streaming, gaming, IoT (CoAP, CN 08), QUIC |
@@ -433,7 +443,7 @@ The order of the socket calls (§2):
   - connection-oriented, but **message-oriented**: it keeps the application's messages separate, instead of one byte stream;
   - messages of any size (it fragments them); small messages are bundled together;
   - **several independent streams in one connection**, each with its own reliability, order, flow and congestion control, and priority;
-  - SACK (§6.5); **mobility**: one connection can use several addresses (**multi-homing**);
+  - SACK ([[#6.5 TCP enhancements, decoded|§6.5]]); **mobility**: one connection can use several addresses (**multi-homing**);
   - used in **WebRTC** (real-time audio, video and data directly between two browsers).
 - **DCCP** (*Datagram Congestion Control Protocol*, RFC 4340):
   - connection-oriented, with a reliable connection setup;
@@ -441,7 +451,7 @@ The order of the socket calls (§2):
   - for **real-time** applications, which would rather skip lost data than wait for it.
 - **QUIC** (*Quick UDP Internet Connections*, RFC 8999 and 9000):
   - runs **on top of UDP**, with its own connection management;
-  - its goal is **low delay**: fast connection setup, **fully independent streams** (no head-of-line blocking), better handling of losses and congestion, **built-in TLS** encryption (§0.5), and using several network paths at once (**multipath**);
+  - its goal is **low delay**: fast connection setup, **fully independent streams** (no head-of-line blocking), better handling of losses and congestion, **built-in TLS** encryption ([[#0.5 Words from other topics|§0.5]]), and using several network paths at once (**multipath**);
   - it's the base of **HTTP/3** (CN 08).
 
 **Head-of-line blocking, decoded (why QUIC exists):**
@@ -454,14 +464,14 @@ The order of the socket calls (§2):
 ## ✍️ The practice questions, decoded
 
 **The script's summary questions:**
-1. **Characteristics of a transport protocol** → §1: end-to-end communication between processes addressed by ports, multiplexing; optionally reliability, order, any data size, flow control, congestion control.
-2. **What a socket is** → §2.
+1. **Characteristics of a transport protocol** → [[#1. Tasks of the transport layer|§1]]: end-to-end communication between processes addressed by ports, multiplexing; optionally reliability, order, any data size, flow control, congestion control.
+2. **What a socket is** → [[#2. Addressing ports and sockets|§2]].
 3. **Why several transport protocols?** Applications need different things:
    - file transfer, the web and e-mail need **reliability and order** → TCP;
    - real-time audio and video, DNS and IoT need **low delay and little overhead**, and can live with losses → UDP;
    - special needs (several streams, no head-of-line blocking, congestion control without reliability) → SCTP, QUIC, DCCP.
-4. **TCP vs. UDP** → §9.1.
-5. **Flow control and congestion control in TCP** → §5 and §6; the sender uses min(receive window, congestion window).
+4. **TCP vs. UDP** → [[#9.1 TCP vs. UDP, decoded|§9.1]].
+5. **Flow control and congestion control in TCP** → [[#5. Flow control don't overload the receiver|§5]] and [[#6. Congestion control don't overload the network|§6]]; the sender uses min(receive window, congestion window).
 
 **Sheet 6** (the original's answers come from last year's official solution, exercise session 11):
 - **1.1 Which protocol for which application, and why** (the official keyword in brackets):
@@ -473,14 +483,14 @@ The order of the socket calls (§2):
   - clock synchronisation → **UDP**, as NTP does: low, predictable delay, and a resent time stamp would arrive outdated (the original's own answer);
   - video streaming → **UDP** for live streams; on-demand streaming over HTTP uses **TCP**, because buffering hides the delays (the original's own answer).
 - **1.2 Why IoT uses UDP:** it needs **fewer resources**: less memory and code on tiny devices, and less from the network (no handshake, a small header, no ACK traffic). Both are often scarce in IoT.
-- **2.1 TCP vs. UDP** → §9.1, in the official wording: UDP is connectionless, only addresses, doesn't secure the transmission, and the receiver doesn't acknowledge; TCP is connection-oriented, makes IP reliable, and guarantees complete delivery in order.
+- **2.1 TCP vs. UDP** → [[#9.1 TCP vs. UDP, decoded|§9.1]], in the official wording: UDP is connectionless, only addresses, doesn't secure the transmission, and the receiver doesn't acknowledge; TCP is connection-oriented, makes IP reliable, and guarantees complete delivery in order.
 - **2.2–2.3 Two examples each:**
   - TCP: **SMTP** (it needs reliable transport, because the protocol is a strict sequence of steps, a state machine) and **file transfer** (order, reliability, throughput);
   - UDP: **video conferencing** and **live streaming**: a lost segment only costs one picture, while waiting for a resend would be worse.
-- **2.4–2.6 Socket, Seq number, ACK number** → §2 and §3.1.
-- **2.7–2.8 The silly window syndrome and its avoidance** → §5.3.
-- **2.9–2.10 The two causes of congestion, and why two windows** → §6 and §6.1.
-- **2.11 / 6.1–6.2 Slow start and congestion avoidance** → §6.2–6.3: the exponential start phase, and the linear phase after the threshold.
+- **2.4–2.6 Socket, Seq number, ACK number** → [[#2. Addressing ports and sockets|§2]] and [[#3.1 Sequence numbers, decoded|§3.1]].
+- **2.7–2.8 The silly window syndrome and its avoidance** → [[#5.3 The silly window syndrome, decoded|§5.3]].
+- **2.9–2.10 The two causes of congestion, and why two windows** → [[#6. Congestion control don't overload the network|§6]] and [[#6.1 Two windows, decoded|§6.1]].
+- **2.11 / 6.1–6.2 Slow start and congestion avoidance** → [[#6.2 Slow start, decoded|§6.2–6.3]]: the exponential start phase, and the linear phase after the threshold.
 - **3.1 The handshake:**
   1. message 1: SYN, Seq 500;
   2. message 2: SYN and ACK, Seq 1000 (the server's own start), Ack **501** (500 + 1 for the SYN);
@@ -515,9 +525,9 @@ $$\text{efficiency} = \frac{26.2\ \text{Mbit/s}}{1000\ \text{Mbit/s}} \approx 2.
   - headers: TCP 20 + IPv4 20 = 40 bytes, so the packet is 80 bytes;
   - **50 % header, 50 % payload**. With IPv6: 60 bytes of header in 100 bytes → 60 % / 40 %.
 - **6.3 Marking the phases in the figure:** **slow start** = the steep, curved (doubling) parts right after each drop to 1 MSS; **congestion avoidance** = the straight, rising parts after the threshold (the dashed line) is reached; the **vertical drops** are the timeouts.
-- **6.4–6.5 Fast retransmit and fast recovery** → §6.5.
-- **6.6 Why AIMD cuts hard and grows gently** → §6.4.
-- **6.7 SYN flood** → §8.
+- **6.4–6.5 Fast retransmit and fast recovery** → [[#6.5 TCP enhancements, decoded|§6.5]].
+- **6.6 Why AIMD cuts hard and grows gently** → [[#6.4 AIMD, decoded|§6.4]].
+- **6.7 SYN flood** → [[#8. Denial of service via SYN flood, decoded|§8]].
 
 **The extra drills, decoded:**
 - **Drill A (mock Q6a):**
@@ -537,23 +547,23 @@ $$\text{efficiency} = \frac{26.2\ \text{Mbit/s}}{1000\ \text{Mbit/s}} \approx 2.
 
 | Item | Section |
 |---|---|
-| the transport layer's tasks; IP's three weaknesses | §1 |
-| port ranges and well-known ports | §2 |
-| sockets (stream vs. datagram); the four numbers of a connection | §2 |
-| Seq number, ACK number, MSS = MTU − 40 | §3.1 |
-| the TCP header; the pseudo-header; why NAT recomputes checksums | §3.2 |
-| handshake and termination with all the numbers | §4.1, §4.3 |
-| filling in a TCP table | §4.2, practice ex. 3, drills A–B |
-| the TCP states and paths | §4.4 |
-| stop-and-wait, sliding window, cumulative ACKs, window = 0 | §5 |
-| the silly window syndrome and its avoidance | §5.3 |
-| two windows, slow start, threshold, congestion avoidance, the saw-tooth | §6.1–6.3 |
-| AIMD; fast retransmit, fast recovery, SACK | §6.4–6.5 |
+| the transport layer's tasks; IP's three weaknesses | [[#1. Tasks of the transport layer\|§1]] |
+| port ranges and well-known ports | [[#2. Addressing ports and sockets\|§2]] |
+| sockets (stream vs. datagram); the four numbers of a connection | [[#2. Addressing ports and sockets\|§2]] |
+| Seq number, ACK number, MSS = MTU − 40 | [[#3.1 Sequence numbers, decoded\|§3.1]] |
+| the TCP header; the pseudo-header; why NAT recomputes checksums | [[#3.2 The TCP header, decoded\|§3.2]] |
+| handshake and termination with all the numbers | [[#4.1 The three-way handshake, decoded\|§4.1]], [[#4.3 Connection termination, decoded\|§4.3]] |
+| filling in a TCP table | [[#4.2 Data transfer the Seq/ACK rules, decoded\|§4.2]], practice ex. 3, drills A–B |
+| the TCP states and paths | [[#4.4 The simplified TCP state machine, decoded\|§4.4]] |
+| stop-and-wait, sliding window, cumulative ACKs, window = 0 | [[#5. Flow control don't overload the receiver\|§5]] |
+| the silly window syndrome and its avoidance | [[#5.3 The silly window syndrome, decoded\|§5.3]] |
+| two windows, slow start, threshold, congestion avoidance, the saw-tooth | [[#6.1 Two windows, decoded\|§6.1–6.3]] |
+| AIMD; fast retransmit, fast recovery, SACK | [[#6.4 AIMD, decoded\|§6.4–6.5]] |
 | the calculations | practice ex. 4–5 |
-| SYN flood | §8 |
-| UDP; TCP vs. UDP; choosing a protocol | §9 |
-| the socket calls | §7, §9 |
-| SCTP, DCCP, QUIC; head-of-line blocking | §10 |
+| SYN flood | [[#8. Denial of service via SYN flood, decoded\|§8]] |
+| UDP; TCP vs. UDP; choosing a protocol | [[#9. UDP, decoded\|§9]] |
+| the socket calls | [[#7. Sockets with TCP, decoded\|§7]], [[#9. UDP, decoded\|§9]] |
+| SCTP, DCCP, QUIC; head-of-line blocking | [[#10. Other transport protocols, decoded\|§10]] |
 
 ---
 

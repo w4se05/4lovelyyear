@@ -1,7 +1,14 @@
 ---
-tags: [study-plan, computer-networks]
-course: "Computer Networks (WS2627) — Prof. Hahm"
+title: Computer Networks study plan
+course: Computer Networks
+type: plan
+lecturer: Prof. Hahm
+semester: WS2627
 updated: 2026-12-08
+up: "[[00 Start Here]]"
+tags:
+  - study-plan
+  - computer-networks
 ---
 
 # 🌐 Computer Networks — Study Plan (one loop)
@@ -12,6 +19,11 @@ updated: 2026-12-08
 > - Lecture **Tue 14:15–15:45**, 4-Audimax. Exercise groups **Mon 10:00–11:30** or **Tue 16:00–17:30**, room 1-237. The script says almost everyone who takes part regularly passes.
 > - Taught so far: scripts 02–06 (up to IP, 1 Dec). Routing, transport and application come in Dec/Jan. Notes [[CN 06 Network Layer Routing]], [[CN 07 Transport Layer]], [[CN 08 Application Layer]] are from WS25: **leave them until the lecture.**
 > - [Course page](https://teaching.dahahm.de/teaching/compnet_ws26.html) · [[00 Start Here]] · [[Master Calendar]] · [[Error Log]] · old plan: `.backup 2026-12-08/`
+
+## 📊 Dashboard
+Every note, practice page and card deck of this course. Set `status` in a note's properties (to-learn, learning, review, solid) and it shows here.
+
+![[Study Dashboard.base#CompNet]]
 
 ## 🧭 The rule
 **Study task types, not chapters.** The 18 types in the tracker below are the whole course. The notes are a **dictionary**: open one only when a problem goes wrong.
@@ -44,24 +56,24 @@ updated: 2026-12-08
 
 | # | Task type | Route | Worked solution | New problems | Redo 1 | Redo 2 | Done |
 |---|---|---|---|---|---|---|---|
-| 1 | Transfer time / latency | Floor | [[CN 01 Basics]] §1.9 · [session 02](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-02.pdf) | [sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-01.pdf) ex. 3–4 · [[CN Formula Sheet]] §2–3 · mock Q2a | ☐ | ☐ | ☐ |
-| 2 | Should the router forward it? (special / private ranges) | Floor | [[CN 05 Network Layer IP]] §4.7 + the printed ranges | mock Q4a · note ✍️ Practice | ☐ | ☐ | ☐ |
-| 3 | Subnet calculation (network, first/last host, broadcast, hosts, same subnet?) | Floor | [[CN 05 Network Layer IP]] §4.5–4.6 · [WS25 session 08](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-08.pdf) | [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-04.pdf) ex. 4 · [[CN Formula Sheet]] §8 · mock Q4b, Q5b | ☐ | ☐ | ☐ |
-| 4 | NAT table (4 messages) | Floor | [[CN 05 Network Layer IP]] §4.8 · [WS25 session 08](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-08.pdf) | sheet 4 ex. 6 · mock Q5a | ☐ | ☐ | ☐ |
-| 5 | ⏳ TCP table: flags, payload, Seq, Ack | Floor | [[CN 07 Transport Layer]] §4 · [WS25 session 11](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-11.pdf) | [WS25 sheet 6](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-06.pdf) ex. 3 · [[CN Formula Sheet]] §10 · mock Q6 | ☐ | ☐ | ☐ |
-| 6 | ⏳ Dijkstra step table | Floor | [[CN 06 Network Layer Routing]] §6.2 · [WS25 session 10](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-10.pdf) | [WS25 sheet 5](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-05.pdf) ex. 4 · [[CN Formula Sheet]] §9 · mock Q7 | ☐ | ☐ | ☐ |
-| 7 | Prussian semaphore: data rate + latency | Solid | [[CN 01 Basics]] §1.9 · session 02 | sheet 1 ex. 1 · [[CN Formula Sheet]] §2 | ☐ | ☐ | ☐ |
-| 8 | 33.6k modem: bits per symbol, SNR, power | Solid | [[CN 02 Physical Layer]] §1.7 · [session 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf) p. 31–38 | [sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-02.pdf) ex. 4 · [[CN Formula Sheet]] §4 | ☐ | ☐ | ☐ |
-| 9 | Draw NRZ / Manchester, NRZ's problem | Solid | [[CN 02 Physical Layer]] §2 · session 04 p. 23–30 | sheet 2 ex. 3 · note ✍️ Practice | ☐ | ☐ | ☐ |
-| 10 | Byte stuffing + bit stuffing | Solid | [[CN 03 Data Link Framing and Switching]] §2.2–2.3 · [session 06](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-06.pdf) | [sheet 3](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-03.pdf) ex. 1–2 · [[CN Formula Sheet]] §6 | ☐ | ☐ | ☐ |
-| 11 | Switch loop + STP root election | Solid | [[CN 03 Data Link Framing and Switching]] §6 · session 06 | sheet 3 ex. 4–5 | ☐ | ☐ | ☐ |
-| 12 | CRC: compute and check | Solid | [[CN 04 Data Link MAC and Error Control]] §4.5 | [[CN Formula Sheet]] §7 · note ✍️ Practice | ☐ | ☐ | ☐ |
-| 13 | Hamming distance (detect / correct k), Hamming(7,4) | Solid | [[CN 04 Data Link MAC and Error Control]] §4.3, §4.6 | [[CN Formula Sheet]] §7 · note ✍️ Practice | ☐ | ☐ | ☐ |
-| 14 | CSMA/CA vs. MACA timeline, hidden terminal | Solid | [[CN 04 Data Link MAC and Error Control]] §2.3–2.4 | note ✍️ Practice | ☐ | ☐ | ☐ |
-| 15 | IPv6 shorten / expand, address types | Solid | [[CN 05 Network Layer IP]] §5.2–5.4 · WS25 session 08 | sheet 4 ex. 5, 7 · [[CN Formula Sheet]] §8 | ☐ | ☐ | ☐ |
-| 16 | ⏳ Bellman-Ford / RIP tables, count-to-infinity | Solid | [[CN 06 Network Layer Routing]] §5 · WS25 session 10 | WS25 sheet 5 ex. 3 · [[CN Formula Sheet]] §9 | ☐ | ☐ | ☐ |
-| 17 | ⏳ Slow start, timeout, throughput = window ÷ RTT | Solid | [[CN 07 Transport Layer]] §6 · WS25 session 11 | WS25 sheet 6 ex. 4 · [[CN Formula Sheet]] §10 | ☐ | ☐ | ☐ |
-| 18 | ⏳ Opening a web page / sending webmail: every protocol and its job | Solid | [[CN 08 Application Layer]] §7 · WS25 session 11 | WS25 sheet 6 ex. 8 | ☐ | ☐ | ☐ |
+| 1 | Transfer time / latency | Floor | [[CN 01 Basics#1.9 Bandwidth, throughput, goodput, latency\|CN 01 §1.9]] · [session 02](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-02.pdf) | [sheet 1](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-01.pdf) ex. 3–4 · [[CN Formula Sheet]] §2–3 · mock Q2a | ☐ | ☐ | ☐ |
+| 2 | Should the router forward it? (special / private ranges) | Floor | [[CN 05 Network Layer IP#4.7 Private networks\|CN 05 §4.7]] + the printed ranges | mock Q4a · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 3 | Subnet calculation (network, first/last host, broadcast, hosts, same subnet?) | Floor | [[CN 05 Network Layer IP#4.5 Subnets and routing the AND test\|CN 05 §4.5–4.6]] · [WS25 session 08](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-08.pdf) | [sheet 4](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-04.pdf) ex. 4 · [[CN Formula Sheet]] §8 · mock Q4b, Q5b | ☐ | ☐ | ☐ |
+| 4 | NAT table (4 messages) | Floor | [[CN 05 Network Layer IP#4.8 Network Address Translation (NAT)\|CN 05 §4.8]] · [WS25 session 08](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-08.pdf) | sheet 4 ex. 6 · mock Q5a | ☐ | ☐ | ☐ |
+| 5 | ⏳ TCP table: flags, payload, Seq, Ack | Floor | [[CN 07 Transport Layer#4. How TCP works connection setup, data, teardown\|CN 07 §4]] · [WS25 session 11](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-11.pdf) | [WS25 sheet 6](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-06.pdf) ex. 3 · [[CN Formula Sheet]] §10 · mock Q6 | ☐ | ☐ | ☐ |
+| 6 | ⏳ Dijkstra step table | Floor | [[CN 06 Network Layer Routing#6.2 Dijkstra's algorithm\|CN 06 §6.2]] · [WS25 session 10](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Sessions/compnet-ws25-exercise-10.pdf) | [WS25 sheet 5](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/WS25%20reference/Ex/compnet-ws25-exercise-sheet-05.pdf) ex. 4 · [[CN Formula Sheet]] §9 · mock Q7 | ☐ | ☐ | ☐ |
+| 7 | Prussian semaphore: data rate + latency | Solid | [[CN 01 Basics#1.9 Bandwidth, throughput, goodput, latency\|CN 01 §1.9]] · session 02 | sheet 1 ex. 1 · [[CN Formula Sheet]] §2 | ☐ | ☐ | ☐ |
+| 8 | 33.6k modem: bits per symbol, SNR, power | Solid | [[CN 02 Physical Layer#1.7 Data rate on a noisy channel Shannon-Hartley\|CN 02 §1.7]] · [session 04](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-04.pdf) p. 31–38 | [sheet 2](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-02.pdf) ex. 4 · [[CN Formula Sheet]] §4 | ☐ | ☐ | ☐ |
+| 9 | Draw NRZ / Manchester, NRZ's problem | Solid | [[CN 02 Physical Layer#2. Data encoding in baseband line codes\|CN 02 §2]] · session 04 p. 23–30 | sheet 2 ex. 3 · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 10 | Byte stuffing + bit stuffing | Solid | [[CN 03 Data Link Framing and Switching#2.2 Byte / character stuffing (BISYNC)\|CN 03 §2.2–2.3]] · [session 06](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/compnet-ws26-exercise-06.pdf) | [sheet 3](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/CompNet/Ex/compnet-ws26-exercise-sheet-03.pdf) ex. 1–2 · [[CN Formula Sheet]] §6 | ☐ | ☐ | ☐ |
+| 11 | Switch loop + STP root election | Solid | [[CN 03 Data Link Framing and Switching#6. Loops and the Spanning Tree Protocol\|CN 03 §6]] · session 06 | sheet 3 ex. 4–5 | ☐ | ☐ | ☐ |
+| 12 | CRC: compute and check | Solid | [[CN 04 Data Link MAC and Error Control#4.5 Cyclic Redundancy Check (CRC)\|CN 04 §4.5]] | [[CN Formula Sheet]] §7 · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 13 | Hamming distance (detect / correct k), Hamming(7,4) | Solid | [[CN 04 Data Link MAC and Error Control#4.3 Hamming distance\|CN 04 §4.3]], §4.6 | [[CN Formula Sheet]] §7 · note ✍️ Practice | ☐ | ☐ | ☐ |
+| 14 | CSMA/CA vs. MACA timeline, hidden terminal | Solid | [[CN 04 Data Link MAC and Error Control#2.3 CSMA/CA (Collision Avoidance), used by WLAN\|CN 04 §2.3–2.4]] | note ✍️ Practice | ☐ | ☐ | ☐ |
+| 15 | IPv6 shorten / expand, address types | Solid | [[CN 05 Network Layer IP#5.2 Writing IPv6 addresses (RFC 5952)\|CN 05 §5.2–5.4]] · WS25 session 08 | sheet 4 ex. 5, 7 · [[CN Formula Sheet]] §8 | ☐ | ☐ | ☐ |
+| 16 | ⏳ Bellman-Ford / RIP tables, count-to-infinity | Solid | [[CN 06 Network Layer Routing#5. Distance vector routing\|CN 06 §5]] · WS25 session 10 | WS25 sheet 5 ex. 3 · [[CN Formula Sheet]] §9 | ☐ | ☐ | ☐ |
+| 17 | ⏳ Slow start, timeout, throughput = window ÷ RTT | Solid | [[CN 07 Transport Layer#6. Congestion control don't overload the network\|CN 07 §6]] · WS25 session 11 | WS25 sheet 6 ex. 4 · [[CN Formula Sheet]] §10 | ☐ | ☐ | ☐ |
+| 18 | ⏳ Opening a web page / sending webmail: every protocol and its job | Solid | [[CN 08 Application Layer#7. Putting it all together being online\|CN 08 §7]] · WS25 session 11 | WS25 sheet 6 ex. 8 | ☐ | ☐ | ☐ |
 
 **Explain checklist:** the **✅ Can I…?** list at the end of each note (99 items in total). Tick them in the notes. Do them inside the loop (step 5), plus two full passes (see the order below).
 

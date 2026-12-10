@@ -1,13 +1,26 @@
 ---
-course: Operating Systems
-lecture: 10
 title: Virtualization, Emulation, Partitioning, Full/Para/Hardware Virtualization, Containers, Storage and Network Virtualization
+aliases:
+  - OS 10
+course: Operating Systems
+code: OS 10
+type: note
+lecture: 10
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_10_en.pdf
 sheet: 10
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 09 Synchronization, Deadlocks and IPC]]"
+next:
+clueless: "[[OS 10 Virtualization - Clueless]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 10 — Virtualization
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 09 Synchronization, Deadlocks and IPC|OS 09]] · 🐣 [[OS 10 Virtualization - Clueless|Clueless version]]
 
 > [!abstract] The big picture
 > **Virtualization** splits one computer's resources among **several independent OS instances**.
@@ -83,6 +96,8 @@ tags: [os, note]
 > **Emulation ≠ virtualization.**
 > **Drawbacks:** **development is very expensive and challenging**, and **performance is low** compared with virtualization.
 
+^def-emulation
+
 - Examples: **QEMU**, Bochs, PearPC, Wabi, **DOSBox**, M.A.M.E., Hercules (IBM mainframes); JSNES and **JSLinux** (a PC emulated in JavaScript in the browser).
 - **Exception: Wine** doesn't emulate hardware, only the **interfaces of Windows**.
 
@@ -111,13 +126,17 @@ tags: [os, note]
 
 > [!definition] Rings in full virtualization
 > Recall: x86 has **4 rings**, but unmodified OSs use only **ring 0 (kernel)** and **ring 3 (applications)**. Full virtualization **exploits the two unused rings**:
+>
 > | Ring | Who |
 > |---|---|
 > | 0 | host OS kernel |
 > | **1** | **the VMs (guest OSs)**, less privileged |
 > | 2 | — |
 > | **3** | **the VMM, together with the applications** |
+>
 > The VMM has a **handler for every exception**, which **catches, interprets and executes the privileged operations** of the guests. → **VMs can access hardware only via the VMM**, which keeps access to shared resources controlled.
+
+^def-rings-in-full-virtualization
 
 | Advantages | Drawbacks |
 |---|---|
@@ -155,7 +174,9 @@ tags: [os, note]
 > - **Drawback:** **guest kernels must be modified**. Owners of proprietary OSs often **refuse** for strategic reasons, so it often **only works with open-source OSs**.
 > - **Advantage:** **better performance than VMM solutions.**
 
-> [!example] Full virtualization vs. paravirtualization
+^def-xen-dom0-and-domu
+
+> [!example]- Full virtualization vs. paravirtualization
 > | | Full virtualization | Paravirtualization |
 > |---|---|---|
 > | Guests | **unmodified** | **modified** |
@@ -301,4 +322,4 @@ tags: [os, note]
 - [ ] write the nested-loop pattern scripts
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_10_en.pdf` · Sheet 10 + solution · Previous: [[OS 09 Synchronization, Deadlocks and IPC]] · [[OS Shell Reference]] · [[OS A4 Sheet Draft]]
+Slides: [bts_WS2627_slideset_10_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_10_en.pdf) · Sheet 10 + solution · Previous: [[OS 09 Synchronization, Deadlocks and IPC]] · [[OS Shell Reference]] · [[OS A4 Sheet Draft]]

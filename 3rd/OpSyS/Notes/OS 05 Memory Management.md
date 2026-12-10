@@ -1,27 +1,42 @@
 ---
-course: Operating Systems
-lecture: 5
 title: Memory Management, Real/Protected Mode, Virtual Memory, Page Replacement
+aliases:
+  - OS 05
+course: Operating Systems
+code: OS 05
+type: note
+lecture: 5
 source: WS2627/OpSys/Slides/bts_WS2627_slideset_05_en.pdf
 sheet: 5
-tags: [os, note]
+status:
+up: "[[00 OpSys Plan]]"
+prev: "[[OS 04 HDD, SSD and RAID]]"
+next: "[[OS 06 File Systems]]"
+clueless: "[[OS 05 Memory Management - Clueless]]"
+cards:
+  - "[[OS-05 Memory Management]]"
+tags:
+  - os
+  - note
 ---
 
 # OS 05 — Memory Management, Real Mode, Protected Mode, Paging, Page Replacement
+
+> [!nav] ↑ [[00 OpSys Plan|Plan]] · ← [[OS 04 HDD, SSD and RAID|OS 04]] · → [[OS 06 File Systems|OS 06]] · 🐣 [[OS 05 Memory Management - Clueless|Clueless version]] · 🃏 [[OS-05 Memory Management|Cards OS-05]]
 
 > [!abstract] The big picture
 > The OS must hand out main memory to processes and take it back. Three old **allocation concepts**: **static partitioning** (internal fragmentation), **dynamic partitioning** (external fragmentation; first/next/best fit) and the **buddy method** (powers of two).
 > Then: how processes **address** memory. In **real mode** every process sees all physical memory, with no protection, so it is useless for multitasking. **Protected mode** gives each process its own **virtual address space**; the CPU's **MMU** translates virtual to physical addresses using **page tables** (**paging**). If a page isn't in RAM → **page fault** → the OS loads it from swap. When RAM (or a cache) is full, a **replacement strategy** (OPT, LRU, LFU, FIFO, Clock…) decides which page goes.
 
 > [!info] Exam focus
-> This is the most **calculation-heavy** slide set. Expect at least one of these:
-> - **Buddy allocation trace** (draw the memory after each request/free; show where a request is impossible).
-> - **First / next / best fit**: which free block does each pick?
-> - **Page replacement table** (FIFO, LRU, LFU, OPT) with **hit and miss rate**; **Belady's anomaly** with FIFO.
-> - **Paging address translation** (copy the page-table entry's physical page number, keep the offset), **page-table size**, multi-level split (10/10/12).
-> - **Real mode** address $= \text{segment} \times 16 + \text{offset}$.
+> This is the most ==calculation-heavy== slide set. Expect at least one of these:
+> - ==Buddy allocation trace== (draw the memory after each request/free; show where a request is impossible).
+> - ==First / next / best fit==: which free block does each pick?
+> - ==Page replacement table== (FIFO, LRU, LFU, OPT) with ==hit and miss rate==; ==Belady's anomaly== with FIFO.
+> - ==Paging address translation== (copy the page-table entry's physical page number, keep the offset), ==page-table size==, multi-level split (10/10/12).
+> - ==Real mode== address $= \text{segment} \times 16 + \text{offset}$.
 > - Definitions / true-false: fragmentation types, virtual memory, MMU, PTBR/PTLR, page fault steps, access violation, kernelspace/userspace, page-table bits.
-> Segmentation (as a memory-management method) is **struck through** on the slides → not required.
+> Segmentation (as a memory-management method) is ==struck through== on the slides → not required.
 
 ---
 
@@ -29,9 +44,13 @@ tags: [os, note]
 > [!definition] Memory management
 > An essential OS function: **allocating portions of memory to programs at their request**, and **freeing** portions that are no longer needed. Three (older) concepts: **static partitioning**, **dynamic partitioning**, **buddy memory allocation**.
 
+^def-memory-management
+
 > [!definition] Internal vs. external fragmentation
 > - **Internal fragmentation:** memory **inside an allocated block** stays unused (the block is bigger than needed).
 > - **External fragmentation:** free memory is split into **many small gaps between blocks**, none big enough for a request, although the total would be.
+
+^def-internal-vs-external-fragmentation
 
 ### 1.1 Static partitioning
 - Main memory is split into partitions of **equal or different sizes** (IBM OS/360 **MFT**).
@@ -84,6 +103,7 @@ tags: [os, note]
 > | free A | A 128 + buddy 128 → **256**: 256 · G · E · 256 |
 > | free G | 256 + G's 256 → **512**: 512 · E · 256 |
 > | free E | E + buddy 256 → 512; 512 + 512 → **1024** |
+>
 > Rules that cost points: always **round up** (65 → 128, 130 → 256), take the **leftmost** fitting block, merge **only buddies** (the two halves of the same split).
 
 > [!example]- Worked example: buddy trace, second version (sheet 5, ex. 3)
@@ -99,10 +119,14 @@ tags: [os, note]
 > - The term "real mode" came with the **80286**; in real mode a CPU accesses memory **like an 8086**. **Every x86 CPU starts in real mode.** With BIOS, the boot loader/OS switches to protected mode; with **UEFI**, the firmware does it.
 > - Default mode of MS-DOS (PC-DOS, DR-DOS, FreeDOS). Windows 2.0 only real mode; 2.1/3.0 either; **3.1+ only protected mode**.
 
+^def-real-mode-real-address-mode
+
 > [!definition] Real-mode addressing: segment and offset
 > Memory is split into **segments of 64 KB**. An address is two 16-bit values in the **segment register** and the **offset register**:
 > $$\text{physical address} = \text{segment} \times 16 + \text{offset}$$
 > (offset $0 \dots 2^{16} - 1 = 65{,}535$). Segment registers of the 8086: **CS** (code), **DS** (global data), **SS** (stack, local data), **ES** (extra); since the 80386 also **FS, GS**. Real-mode segmentation **organises addresses but gives no protection**.
+
+^def-real-mode-addressing-segment-and-offset
 
 > [!example]- Worked example: real-mode address
 > Segment = 0x1234, offset = 0x0010 → $\texttt{0x1234} \times 16 = \texttt{0x12340}$; $+\ \texttt{0x0010} = \mathbf{\texttt{0x12350}}$.
@@ -116,23 +140,33 @@ tags: [os, note]
 | **Protection:** areas must be protected from other processes | **every access must be checked (by the CPU)** |
 | **Shared use:** processes must still be able to cooperate | shared memory (→ OS 09) |
 | **Increased capacity:** 1 MB isn't enough; use more than physically present | **swap** parts out when RAM is full |
+
 **Solution: protected mode and virtual memory.**
 
 > [!definition] Protected mode
 > Operating mode of x86 CPUs, introduced with the **80286**. Increases addressable memory (16-bit protected mode on 80286 → **16 MB**; 32-bit on 80386 → **4 GB**; later CPUs → depends on the address-bus lines) and **implements virtual memory**: **each process can only access its own virtual memory**; the CPU translates virtual addresses into physical ones with the **MMU**.
 
+^def-protected-mode
+
 > [!definition] Virtual memory
 > **Each process has a separate address space**, an **abstraction of the physical memory**. It consists of **logical addresses numbered from 0 upwards** and is **independent of the storage technology and expansion options**. Address spaces can be created and erased as needed and are **protected**: no process can access another's without agreement.
 > **Why it uses RAM better:** processes **don't need to be in one piece** in main memory → **external fragmentation is not a problem**. And **more memory can be used than physically exists**; **swapping** happens transparently.
 
+^def-virtual-memory
+
 > [!definition] Mapping / swapping / MMU
 > **Mapping:** the virtual memory is **mapped to the physical memory**. **Swapping:** relocating data **from main memory to SSD/HDD and back**. **MMU (Memory Management Unit):** the CPU component that **translates virtual addresses into physical addresses**.
+
+^def-mapping-swapping-mmu
+
 In protected mode the CPU supports **segmentation** (since 80286) and **paging** (since 80386). **Modern x86 OSs run in protected mode and use only paging.**
 
 ## 4. Paging
 > [!definition] Paging (paged memory management)
 > **Virtual pages** of processes are mapped onto **physical pages** in main memory. **All pages have the same length** (usually **4 KB**; 8 KB Alpha/UltraSPARC; 16 KB Apple Silicon). The OS keeps **one page table per process**, recording where each page is. Processes work only with **virtual addresses**, which have two parts: the **more significant part = page number**, the **less significant part = offset** (address inside the page). Address length: 16, 32 or 64 bits.
 > **Benefits:** **external fragmentation is irrelevant**; **internal fragmentation only in the last, partially used page** of a process.
+
+^def-paging-paged-memory-management
 
 ### 4.1 Address translation by the MMU
 1. The CPU issues a **virtual address**. The MMU uses the **page number** as an index into the page table.
@@ -141,6 +175,8 @@ In protected mode the CPU supports **segmentation** (since 80286) and **paging**
 
 > [!definition] PTBR and PTLR
 > **Page-Table Base Register:** the address **where the page table of the current process starts**. **Page-Table Length Register:** the **length of the page table** of the current process. They let the MMU find the page table.
+
+^def-ptbr-and-ptlr
 
 > [!example]- Worked example: single-level translation (sheet 5, ex. 4.16)
 > 16-bit virtual address `000101 1101110101`: **6 bits page number = 000101 (5)**, **10 bits offset = 1101110101**.
@@ -175,6 +211,7 @@ $$\text{max. page-table size} = \frac{\text{virtual address space}}{\text{page s
 | PPC64 | 3 | 41 bit | 10 + 10 + 9 + 12 |
 | **AMD64 (x86-64)** | 4 | 48 bit | **9 + 9 + 9 + 9 + 12** |
 | Intel Ice Lake Xeon | 5 | 57 bit | 9 + 9 + 9 + 9 + 9 + 12 |
+
 PAE (Pentium Pro) lets the OS use $>$ 4 GB RAM, but each process is still limited to 4 GB.
 
 > [!example]- Worked example: 10/10/12 split
@@ -189,17 +226,25 @@ PAE (Pentium Pro) lets the OS use $>$ 4 GB RAM, but each process is still limite
 > Caused when **a process tries to access a page that is not in physical main memory** (the **present bit** is 0).
 > **Steps:** (1) the process requests a page that isn't in RAM → (2) the **MMU triggers a page-fault exception**; the CPU switches to **kernel mode** and runs the kernel's page-fault handler → (3) the OS **locates the page** on the swap (SSD/HDD) via controller and driver → (4) **copies it into a free page** of main memory → (5) **updates the page table** → (6) **returns control** to the process, which **re-executes the instruction** that caused the fault.
 
+^def-page-fault-exception
+
 > [!definition] Access violation / general protection fault
 > Also called **segmentation fault / violation**, but it's a **paging** issue, unrelated to segmentation. A process tries to access a **virtual address it is not allowed to access** (e.g. **write to a read-only page**). Result: legacy Windows **crashed (blue screen)**; **Linux sends the signal SIGSEGV**.
 
+^def-access-violation-general-protection-faul
+
 > [!definition] Kernelspace and userspace
 > **Kernelspace:** the **OS kernel and kernel extensions (drivers)**. **Userspace:** the **currently running process**, extended by **swap memory** (Windows: page file).
+
+^def-kernelspace-and-userspace
 
 ## 5. Hit, miss and page replacement
 > [!definition] Hit / miss, hit rate / miss rate
 > A request either finds the data (**hit**) or not (**miss**).
 > $$\text{hit rate} = \frac{\#\text{hits}}{\#\text{requests}} \in [0,1], \qquad \text{miss rate} = \frac{\#\text{misses}}{\#\text{requests}} = 1 - \text{hit rate}$$
 > A good strategy keeps **frequently requested** pages and replaces those **unlikely to be needed soon**.
+
+^def-hit-miss-hit-rate-miss-rate
 
 | Strategy | Replaces… | Notes |
 |---|---|---|
@@ -214,26 +259,32 @@ PAE (Pentium Pro) lets the OS use $>$ 4 GB RAM, but each process is still limite
 > [!definition] Belady's anomaly (1969)
 > The common assumption: more memory → fewer (or equal) misses. **Laszlo Belady showed that for certain request patterns, FIFO causes *more* misses with *more* memory.** (Sheet: "FIFO produces worse results for certain access patterns with increased memory.") Until then FIFO was considered good.
 
+^def-belady-s-anomaly-1969
+
 > [!example]- Worked example: Belady's anomaly (sheet 5, ex. 6.4)
 > Requests: **3 2 1 0 3 2 4 3 2 1 0 4**, FIFO.
 > **3 frames:**
+>
 > | Req | 3 | 2 | 1 | 0 | 3 | 2 | 4 | 3 | 2 | 1 | 0 | 4 |
 > |---|---|---|---|---|---|---|---|---|---|---|---|---|
 > | F1 | **3** | 3 | 3 | **0** | 0 | 0 | **4** | 4 | 4 | 4 | 4 | 4✓ |
 > | F2 | | **2** | 2 | 2 | **3** | 3 | 3 | 3✓ | 3 | **1** | 1 | 1 |
 > | F3 | | | **1** | 1 | 1 | **2** | 2 | 2 | 2✓ | 2 | **0** | 0 |
+>
 > Hits: 3 (the 3, the 2, the 4) → hit rate **$3/12 = 25\,\%$**, miss rate **75 %**.
 > **4 frames:** misses on 3, 2, 1, 0, then 3 ✓, 2 ✓, 4 (evicts 3), 3 (evicts 2), 2 (evicts 1), 1 (evicts 0), 0 (evicts 4), 4 (evicts 3) → **2 hits** → **$2/12 = 16.7\,\%$**, miss rate **83.3 %**.
 > **More frames, more misses** → Belady's anomaly.
 
 > [!example]- Worked example: the 24-request sequence (sheet 5, ex. 6.2)
 > Requests: **1 3 5 4 2 4 3 2 1 0 5 3 5 0 4 3 5 4 3 2 1 3 4 5**
+>
 > | Strategy | 4 frames: hits / hit rate | 5 frames: hits / hit rate |
 > |---|---|---|
 > | **OPT** | $15/24 =$ **0.625** | $17/24 =$ **0.708** |
 > | **LRU** | $11/24 =$ **0.458** | $14/24 =$ **0.583** |
 > | **LFU** | $12/24 =$ **0.5** | $15/24 =$ **0.625** |
 > | **FIFO** | $11/24 =$ **0.458** | $15/24 =$ **0.625** |
+>
 > $\text{Miss rate} = 1 - \text{hit rate}$. The first **4 (or 5) distinct pages are always misses** (cold start).
 > **How to do the LRU table on paper:** keep a small "queue" column under each request, most recently used on top. On a hit, move that page to the top. On a miss with full frames, replace the **bottom** page *in the frame where it sits* (pages never move between frames).
 > **LFU detail used in the solution:** the counter of a page **starts at 1 when it is loaded** and is **reset when the page is evicted**; ties are broken by **FIFO**.
@@ -352,4 +403,4 @@ PAE (Pentium Pro) lets the OS use $>$ 4 GB RAM, but each process is still limite
 - [ ] fill **OPT, LRU, LFU, FIFO** tables with hit/miss rates, explain **Clock**, and demonstrate **Belady's anomaly**
 
 ## 🔗 Sources
-Slides: `WS2627/OpSys/Slides/bts_WS2627_slideset_05_en.pdf` · Sheet 5 + solution (the tables are on pp. 9–12 of the solution) · Previous: [[OS 04 HDD, SSD and RAID]] · Next: [[OS 06 File Systems]] · [[OS Calculations]] · [[OS Shell Reference]]
+Slides: [bts_WS2627_slideset_05_en.pdf](file:///C:/Users/hongp/OneDrive/Desktop/WS2627/OpSys/Slides/bts_WS2627_slideset_05_en.pdf) · Sheet 5 + solution (the tables are on pp. 9–12 of the solution) · Previous: [[OS 04 HDD, SSD and RAID]] · Next: [[OS 06 File Systems]] · [[OS Calculations]] · [[OS Shell Reference]]

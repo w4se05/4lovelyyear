@@ -1,8 +1,12 @@
 ---
+title: Timed exam-style tasks in R (Parts 1 and 2) with checked answers
 course: Statistics
 type: practice
-title: Timed exam-style tasks in R (Parts 1 and 2) with checked answers
-tags: [st, practice, exam]
+up: "[[00 Statistics Plan]]"
+tags:
+  - st
+  - practice
+  - exam
 ---
 
 # ST Timed Tasks
